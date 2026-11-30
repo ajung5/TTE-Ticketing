@@ -15,7 +15,9 @@ class Element {
         this.textContent = '';
         this.handlers = new Map();
         this.focused = 0;
-        this.scrolled = 0;
+        this.open = false;
+        this.opened = 0;
+        this.closed = 0;
     }
     addEventListener(type, fn) {
         const list = this.handlers.get(type) || [];
@@ -32,7 +34,8 @@ class Element {
         return event;
     }
     focus() { this.focused++; }
-    scrollIntoView() { this.scrolled++; }
+    showModal() { assert.equal(this.open, false); this.open = true; this.opened++; }
+    close() { assert.equal(this.open, true); this.open = false; this.closed++; }
     checkValidity() { return true; }
     setPointerCapture() {}
     getBoundingClientRect() { return { left: 0, top: 0, width: 620, height: 185 }; }
@@ -61,7 +64,8 @@ async function setup(state, serverError = false) {
     form.querySelector = get;
     get('email-help-modal').querySelector = get;
     get('email-help-modal').hidden = true;
-    get('certificate-warning').hidden = true;
+    get('certificate-warning').querySelector = () => get('certificate-close');
+    if (serverError) get('certificate-server-warning').querySelector = () => get('certificate-server-close');
     get('signature-pad').width = 620;
     get('signature-pad').height = 185;
     const jobs = [];
@@ -93,12 +97,11 @@ for (const [state, wrong] of [['expired', 'Reset Passphrase'], ['active', 'Pemba
         choose(wrong);
         const warning = get('certificate-warning');
         const submit = get('public-submit');
-        assert.equal(warning.hidden, true);
+        assert.equal(!warning.open, true);
         assert.equal(submit.disabled, false);
         assert.equal(submit.emit('click').defaultPrevented, true);
-        assert.equal(warning.hidden, false);
-        assert.equal(warning.focused, 1);
-        assert.equal(warning.scrolled, 1);
+        assert.equal(!warning.open, false);
+        assert.equal(warning.opened, 1);
         assert.match(get('certificate-warning-message').textContent, /Silakan pilih layanan/);
         const expiry = get('certificate-warning-expiry');
         assert.equal(expiry.hidden, states[state].expires_label === null);
@@ -106,7 +109,7 @@ for (const [state, wrong] of [['expired', 'Reset Passphrase'], ['active', 'Pemba
         assert.equal(get('signature_data').value, '');
         get('certificate-warning-action').emit('click');
         assert.equal(get('layanan').value, states[state].recommended_service);
-        assert.equal(warning.hidden, true);
+        assert.equal(!warning.open, true);
         assert.equal(submit.disabled, false);
         assert.equal(submit.emit('click').defaultPrevented, false);
         assert.equal(form.emit('submit').defaultPrevented, false);
@@ -119,14 +122,14 @@ test('keyboard submit blocks mismatch; changing identity or service resets the w
     const { get, form, choose } = await setup('expired');
     choose('Reset Passphrase');
     assert.equal(form.emit('submit').defaultPrevented, true);
-    assert.equal(get('certificate-warning').hidden, false);
+    assert.equal(!get('certificate-warning').open, false);
     choose('Pendaftaran');
-    assert.equal(get('certificate-warning').hidden, true);
+    assert.equal(!get('certificate-warning').open, true);
     assert.equal(form.emit('submit').defaultPrevented, true);
-    assert.equal(get('certificate-warning').hidden, false);
+    assert.equal(!get('certificate-warning').open, false);
     get('nik').value = '123';
     get('nik').emit('input');
-    assert.equal(get('certificate-warning').hidden, true);
+    assert.equal(!get('certificate-warning').open, true);
     assert.equal(get('public-submit').disabled, true);
 });
 
@@ -135,7 +138,7 @@ test('correct service submits without certificate warning', async () => {
     choose('Reset Passphrase');
     assert.equal(get('public-submit').emit('click').defaultPrevented, false);
     assert.equal(form.emit('submit').defaultPrevented, false);
-    assert.equal(get('certificate-warning').hidden, true);
+    assert.equal(!get('certificate-warning').open, true);
 });
 
 test('unknown status preserves existing manual verification policy', async () => {
@@ -143,16 +146,44 @@ test('unknown status preserves existing manual verification policy', async () =>
     choose('Pembaruan');
     assert.equal(get('public-submit').emit('click').defaultPrevented, false);
     assert.equal(form.emit('submit').defaultPrevented, false);
-    assert.equal(get('certificate-warning').hidden, true);
+    assert.equal(!get('certificate-warning').open, true);
 });
 
 test('server-side mismatch fallback remains accessible and clears on edit', async () => {
-    assert.match(blade, /id="certificate-warning"[^>]*role="alert"[^>]*tabindex="-1"[^>]*hidden/);
-    assert.match(blade, /id="certificate-server-warning"[^>]*role="alert"[^>]*tabindex="-1"/);
+    assert.match(blade, /<dialog\s+id="certificate-warning"[^>]*role="alertdialog"[^>]*aria-modal="true"/);
+    assert.match(blade, /<dialog\s+id="certificate-server-warning"[^>]*role="alertdialog"[^>]*aria-modal="true"/);
     const { get, choose } = await setup('active', true);
     const warning = get('certificate-server-warning');
-    assert.equal(warning.hidden, false);
-    assert.equal(warning.focused, 1);
+    assert.equal(!warning.open, false);
+    assert.equal(warning.opened, 1);
     choose('Reset Passphrase');
-    assert.equal(warning.hidden, true);
+    assert.equal(!warning.open, true);
+});
+
+
+test('close and Escape dismiss dialog without changing service or allowing mismatch', async () => {
+    const { get, form, choose } = await setup('expired');
+    choose('Reset Passphrase');
+    const warning = get('certificate-warning');
+    assert.equal(form.emit('submit').defaultPrevented, true);
+    get('certificate-close').emit('click');
+    assert.equal(warning.open, false);
+    assert.equal(get('layanan').value, 'Reset Passphrase');
+    assert.equal(get('layanan').focused, 1);
+    assert.equal(form.emit('submit').defaultPrevented, true);
+    assert.equal(warning.emit('cancel').defaultPrevented, true);
+    assert.equal(warning.open, false);
+    assert.equal(get('layanan').focused, 2);
+    assert.equal(form.emit('submit').defaultPrevented, true);
+    assert.equal(warning.opened, 3);
+    assert.equal(get('signature_data').value, '');
+});
+
+test('server rejection modal supports dismissal without changing service', async () => {
+    const { get } = await setup('active', true);
+    const warning = get('certificate-server-warning');
+    assert.equal(warning.open, true);
+    get('certificate-server-close').emit('click');
+    assert.equal(warning.open, false);
+    assert.equal(get('layanan').focused, 1);
 });

@@ -160,18 +160,7 @@
                                 </select>
                             </label>
                         </div>
-                        <div id="certificate-warning" class="certificate-warning" role="alert" tabindex="-1" hidden>
-                            <strong id="certificate-warning-title"></strong>
-                            <p id="certificate-warning-message"></p>
-                            <p id="certificate-warning-expiry" hidden></p>
-                            <button type="button" id="certificate-warning-action" class="btn btn-outline btn-small" hidden></button>
-                        </div>
-                        @error ('layanan')
-                            <div id="certificate-server-warning" class="certificate-warning" role="alert" tabindex="-1">
-                                <strong>Periksa jenis layanan</strong>
-                                <p>{{ $message }}</p>
-                            </div>
-                        @enderror
+
                     </section>
 
                     <p id="request-details-pending" class="request-pending-note small muted" role="status">Data pemohon tampil otomatis setelah NIK/NIP ditemukan.</p>
@@ -340,6 +329,45 @@
             </section>
         </div>
     </div>
+
+    <dialog
+        id="certificate-warning"
+        class="certificate-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="certificate-warning-title"
+        aria-describedby="certificate-warning-message certificate-warning-expiry">
+        <div class="certificate-dialog__icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                <path d="M12 9v4m0 4h.01" />
+            </svg>
+        </div>
+        <h2 id="certificate-warning-title">Jenis layanan tidak sesuai</h2>
+        <p id="certificate-warning-message"></p>
+        <p id="certificate-warning-expiry" class="certificate-dialog__expiry" hidden></p>
+        <p class="certificate-dialog__note">Permohonan belum dikirim. Sesuaikan jenis layanan untuk melanjutkan.</p>
+        <div class="certificate-dialog__actions">
+            <button type="button" id="certificate-warning-action" class="btn certificate-dialog__primary" hidden></button>
+            <button type="button" class="btn btn-outline" data-certificate-close autofocus>Kembali ke formulir</button>
+        </div>
+    </dialog>
+    @error ('layanan')
+        <dialog
+            id="certificate-server-warning"
+            class="certificate-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="certificate-server-title"
+            aria-describedby="certificate-server-message">
+            <div class="certificate-dialog__icon" aria-hidden="true">!</div>
+            <h2 id="certificate-server-title">Periksa jenis layanan</h2>
+            <p id="certificate-server-message">{{ $message }}</p>
+            <div class="certificate-dialog__actions">
+                <button type="button" class="btn certificate-dialog__primary" data-certificate-close autofocus>Kembali ke formulir</button>
+            </div>
+        </dialog>
+    @enderror
 
     <div
         class="directory-modal"

@@ -50,23 +50,36 @@
     const certificateExpiry = document.getElementById('certificate-warning-expiry');
     const certificateAction = document.getElementById('certificate-warning-action');
     let certificate = null;
-    let certificateWarningRequested = false;
     const serverCertificateWarning = document.getElementById('certificate-server-warning');
 
+    function closeCertificateDialog(dialog, focusService = false) {
+        if (dialog?.open) dialog.close();
+        if (focusService) layanan.focus();
+    }
+
     function clearCertificateWarning() {
-        certificateWarningRequested = false;
-        if (serverCertificateWarning) serverCertificateWarning.hidden = true;
+        closeCertificateDialog(certificateWarning);
+        closeCertificateDialog(serverCertificateWarning);
     }
 
     function revealCertificateWarning(event) {
         if (!matched || !certificateMismatch()) return false;
         event.preventDefault();
-        clearCertificateWarning();
-        certificateWarningRequested = true;
-        refreshSubmit();
-        certificateWarning.focus({ preventScroll: true });
-        certificateWarning.scrollIntoView({ block: 'center' });
+        closeCertificateDialog(serverCertificateWarning);
+        renderCertificateWarning();
+        if (!certificateWarning.open) certificateWarning.showModal();
         return true;
+    }
+
+    for (const dialog of [certificateWarning, serverCertificateWarning]) {
+        if (!dialog) continue;
+        dialog.querySelector('[data-certificate-close]').addEventListener('click', () => {
+            closeCertificateDialog(dialog, true);
+        });
+        dialog.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeCertificateDialog(dialog, true);
+        });
     }
 
     function certificateMismatch() {
@@ -74,7 +87,6 @@
     }
     function renderCertificateWarning() {
         const mismatch = certificateMismatch();
-        certificateWarning.hidden = !certificateWarningRequested || !matched || !mismatch;
         certificateAction.hidden = !mismatch;
         certificateTitle.textContent = mismatch ? 'Jenis layanan tidak sesuai' : 'Informasi Sertifikat Elektronik';
         certificateMessage.textContent = certificate ? certificate.message + (mismatch ? ' Silakan pilih layanan ' + certificate.recommended_label + '.' : '') : '';
@@ -326,9 +338,8 @@
     if ([16, 18].includes(nik.value.length)) lookupNik(wasRestored);
     refreshSubmit();
     // A server-side mismatch can happen if the directory changed since lookup.
-    if (serverCertificateWarning && !serverCertificateWarning.hidden) {
-        serverCertificateWarning.focus({ preventScroll: true });
-        serverCertificateWarning.scrollIntoView({ block: 'center' });
+    if (serverCertificateWarning && !serverCertificateWarning.open) {
+        serverCertificateWarning.showModal();
     }
 })();
 /* ===== END public/js/public-request.js ===== */
