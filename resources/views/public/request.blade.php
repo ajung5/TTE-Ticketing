@@ -160,14 +160,17 @@
                                 </select>
                             </label>
                         </div>
-                        <div id="certificate-warning" class="certificate-warning" role="status" aria-live="polite" hidden>
+                        <div id="certificate-warning" class="certificate-warning" role="alert" tabindex="-1" hidden>
                             <strong id="certificate-warning-title"></strong>
                             <p id="certificate-warning-message"></p>
                             <p id="certificate-warning-expiry" hidden></p>
                             <button type="button" id="certificate-warning-action" class="btn btn-outline btn-small" hidden></button>
                         </div>
                         @error ('layanan')
-                            <p class="small" role="alert">{{ $message }}</p>
+                            <div id="certificate-server-warning" class="certificate-warning" role="alert" tabindex="-1">
+                                <strong>Periksa jenis layanan</strong>
+                                <p>{{ $message }}</p>
+                            </div>
                         @enderror
                     </section>
 

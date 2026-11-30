@@ -50,15 +50,31 @@
     const certificateExpiry = document.getElementById('certificate-warning-expiry');
     const certificateAction = document.getElementById('certificate-warning-action');
     let certificate = null;
+    let certificateWarningRequested = false;
+    const serverCertificateWarning = document.getElementById('certificate-server-warning');
+
+    function clearCertificateWarning() {
+        certificateWarningRequested = false;
+        if (serverCertificateWarning) serverCertificateWarning.hidden = true;
+    }
+
+    function revealCertificateWarning(event) {
+        if (!matched || !certificateMismatch()) return false;
+        event.preventDefault();
+        clearCertificateWarning();
+        certificateWarningRequested = true;
+        refreshSubmit();
+        certificateWarning.focus({ preventScroll: true });
+        certificateWarning.scrollIntoView({ block: 'center' });
+        return true;
+    }
 
     function certificateMismatch() {
         return Boolean(certificate?.recommended_service && layanan.value && certificate.recommended_service !== layanan.value);
     }
     function renderCertificateWarning() {
         const mismatch = certificateMismatch();
-        const advisory = certificate && (certificate.state === 'unknown' || certificate.state === 'revoked' ||
-            (['active', 'expired'].includes(certificate.state) && !certificate.expires_label));
-        certificateWarning.hidden = !matched || !certificate || (!mismatch && !advisory);
+        certificateWarning.hidden = !certificateWarningRequested || !matched || !mismatch;
         certificateAction.hidden = !mismatch;
         certificateTitle.textContent = mismatch ? 'Jenis layanan tidak sesuai' : 'Informasi Sertifikat Elektronik';
         certificateMessage.textContent = certificate ? certificate.message + (mismatch ? ' Silakan pilih layanan ' + certificate.recommended_label + '.' : '') : '';
@@ -77,7 +93,7 @@
     function refreshSubmit() {
         renderCertificateWarning();
         submit.disabled =
-            !matched || !signed || !consent.checked || !layanan.value || certificateMismatch() || !whatsapp.checkValidity();
+            !matched || !signed || !consent.checked || !layanan.value || !whatsapp.checkValidity();
     }
     function setMatch(value) {
         matched = value;
@@ -133,7 +149,12 @@
         }
     });
     consent.addEventListener('change', refreshSubmit);
-    layanan.addEventListener('change', refreshSubmit);
+    layanan.addEventListener('change', () => {
+        clearCertificateWarning();
+        refreshSubmit();
+    });
+    // Check on explicit click, before native constraint validation can suppress submit.
+    submit.addEventListener('click', revealCertificateWarning);
 
     // Field memakai nomor lokal (8...), sedangkan +62 ditampilkan secara terpisah.
     // Nilai lama dan nomor yang ditempel dengan awalan 08/628 tetap ditangani.
@@ -236,6 +257,7 @@
     }
 
     nik.addEventListener('input', () => {
+        clearCertificateWarning();
         nik.value = nik.value.replace(/\D/g, '').slice(0, 18);
         for (const key of profileKeys) profileInputs[key].value = '';
         wasRestored = false;
@@ -283,12 +305,13 @@
         refreshSubmit();
     });
     form.addEventListener('submit', (e) => {
+        // Also handle keyboard/implicit submission and requestSubmit().
+        if (revealCertificateWarning(e)) return;
         if (
             !matched ||
             !signed ||
             !consent.checked ||
             !layanan.value ||
-            certificateMismatch() ||
             !whatsapp.checkValidity()
         ) {
             e.preventDefault();
@@ -302,6 +325,11 @@
     // A failed POST may redirect back with old input; restore corrections, then recheck NIK/NIP.
     if ([16, 18].includes(nik.value.length)) lookupNik(wasRestored);
     refreshSubmit();
+    // A server-side mismatch can happen if the directory changed since lookup.
+    if (serverCertificateWarning && !serverCertificateWarning.hidden) {
+        serverCertificateWarning.focus({ preventScroll: true });
+        serverCertificateWarning.scrollIntoView({ block: 'center' });
+    }
 })();
 /* ===== END public/js/public-request.js ===== */
 
