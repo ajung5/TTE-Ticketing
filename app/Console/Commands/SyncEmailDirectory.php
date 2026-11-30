@@ -8,12 +8,23 @@ use Illuminate\Console\Command;
 
 class SyncEmailDirectory extends Command {
     protected $signature = 'tte:sync-email-directory
+        {--diagnose-expiry : Periksa kolom R dan database tanpa mengubah data}
         {--csv= : CSV lokal untuk uji/fallback}
         {--allow-large-removal : Izinkan penghapusan massal setelah pemeriksaan spreadsheet manual}';
     protected $description = 'Sinkronisasi inkremental direktori email Google Sheets atau CSV';
 
     public function handle(EmailDirectorySync $sync, GoogleSheetDirectoryReader $google): int {
         try {
+            if ($this->option('diagnose-expiry')) {
+                if ($this->option('csv') || $this->option('allow-large-removal')) {
+                    throw new \RuntimeException('Gunakan --diagnose-expiry tanpa opsi lain.');
+                }
+                $this->line('Diagnostik kolom R (read-only):');
+                foreach ($google->diagnoseExpiry($google->rows()) as $key => $value) {
+                    $this->line($key . ': ' . $value);
+                }
+                return self::SUCCESS;
+            }
             $allowRemoval = (bool) $this->option('allow-large-removal');
             $count = $this->option('csv')
                 ? $sync->fromCsv((string) $this->option('csv'), $allowRemoval)
