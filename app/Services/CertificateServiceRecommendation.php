@@ -6,17 +6,76 @@ use DateTimeImmutable;
 use DateTimeZone;
 
 class CertificateServiceRecommendation {
-    /** Spreadsheet dates are day precision (valid through the stated date, WIB). */
+    /** Normalize the source header, including NBSP, line breaks and BOM. */
+    public static function normalizeHeader(string $raw): string {
+        return strtolower(trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', str_replace("\xEF\xBB\xBF", '', $raw))));
+    }
+
+    /** Match a named expiry column, or physical R in the verified P/Q/R layout. */
+    public static function expiryColumn(array $header): ?int {
+        $aliases = ['tanggal berakhir', 'tanggal berakhir se', 'tanggal berakhir sertifikat', 'tanggal berakhir sertifikat elektronik', 'tanggal kedaluwarsa', 'tanggal expired', 'tanggal akhir', 'masa berlaku sampai', 'expiry date', 'expiration date', 'valid until', 'valid to'];
+        $matches = array_keys(array_filter($header, static fn($name) => in_array($name, $aliases, true)));
+        if (count($matches) > 1) {
+            throw new \RuntimeException('Lebih dari satu kolom tanggal berakhir ditemukan. Periksa header spreadsheet.');
+        }
+        if ($matches !== []) return (int) $matches[0];
+        if (($header[15] ?? null) === 'status sertifikat' && ($header[16] ?? null) === 'tanggal terbit' && array_key_exists(17, $header)) {
+            // User-confirmed physical R, but never guess a different nonempty header.
+            if ($header[17] === '') return 17;
+        }
+        return null;
+    }
+
+    /** Spreadsheet dates use day precision, with day/month/year for ambiguous text. */
     public static function normalizeDate(?string $raw): ?string {
-        $raw = trim((string) $raw);
+        $raw = trim((string) preg_replace('/[\s\p{Z}]+/u', ' ', (string) $raw));
         if ($raw === '') return null;
-        foreach (['Y-m-d', 'Y/m/d', 'd/m/Y', 'j/n/Y', 'd/n/Y', 'j/m/Y', 'd-m-Y', 'j-n-Y', 'd-n-Y', 'j-m-Y', 'd.m.Y', 'j.n.Y', 'd.n.Y', 'j.m.Y'] as $format) {
-            $date = DateTimeImmutable::createFromFormat('!' . $format, $raw, new DateTimeZone('Asia/Jakarta'));
-            $errors = DateTimeImmutable::getLastErrors();
-            if ($date && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
-                && $date->format($format) === $raw && (int) $date->format('Y') >= 1900) {
-                return $date->format('Y-m-d');
+        $valid = static function (int $year, int $month, int $day): ?string {
+            return $year >= 1900 && $year <= 9999 && checkdate($month, $day, $year)
+                ? sprintf('%04d-%02d-%02d', $year, $month, $day) : null;
+        };
+        // Google Sheets serial day (fractional part = time of day). Reject small
+        // numbers, years and oversized values rather than inventing a date.
+        if (preg_match('/\A\d{5,7}(?:[.,]\d+)?\z/', $raw)) {
+            $serial = (float) str_replace(',', '.', $raw);
+            if ($serial >= 20000 && $serial < 2958466) {
+                return (new DateTimeImmutable('1899-12-30', new DateTimeZone('Asia/Jakarta')))
+                    ->modify('+' . (int) floor($serial) . ' days')->format('Y-m-d');
             }
+            return null;
+        }
+        // A date/time printed by Sheets or AMS: retain the displayed calendar day.
+        // Validate the time before stripping it; no permissive strtotime rollover.
+        if (preg_match('/\A(.+?)[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:\s*(AM|PM))?(?:\s*(Z|[+-]\d{2}:?\d{2}|WIB))?\z/i', $raw, $m)) {
+            $hour = (int) $m[2];
+            $ampm = $m[5] ?? '';
+            if ((int) $m[3] > 59 || (int) ($m[4] ?? 0) > 59 || ($ampm !== '' ? ($hour < 1 || $hour > 12) : $hour > 23)) return null;
+            $raw = trim($m[1]);
+        }
+        if (preg_match('/\A(\d{4})([-\/.])(\d{1,2})\2(\d{1,2})\z/', $raw, $m)) {
+            return $valid((int) $m[1], (int) $m[3], (int) $m[4]);
+        }
+        if (preg_match('/\A(\d{1,2})([-\/.])(\d{1,2})\2(\d{4})\z/', $raw, $m)) {
+            $first = (int) $m[1]; $second = (int) $m[3];
+            // DMY by existing Indonesian convention. Recognize unambiguous US MDY.
+            return $first <= 12 && $second > 12
+                ? $valid((int) $m[4], $first, $second)
+                : $valid((int) $m[4], $second, $first);
+        }
+        $months = [
+            'jan'=>1,'januari'=>1,'january'=>1,'feb'=>2,'februari'=>2,'february'=>2,
+            'mar'=>3,'maret'=>3,'march'=>3,'apr'=>4,'april'=>4,'mei'=>5,'may'=>5,
+            'jun'=>6,'juni'=>6,'june'=>6,'jul'=>7,'juli'=>7,'july'=>7,
+            'agu'=>8,'ags'=>8,'agt'=>8,'agustus'=>8,'aug'=>8,'august'=>8,
+            'sep'=>9,'sept'=>9,'september'=>9,'okt'=>10,'oktober'=>10,'oct'=>10,'october'=>10,
+            'nov'=>11,'november'=>11,'des'=>12,'desember'=>12,'dec'=>12,'december'=>12,
+        ];
+        $text = strtolower($raw);
+        if (preg_match('/\A(\d{1,2})[ .\/-]+([a-z]+)[ .\/-]+(\d{4})\z/', $text, $m)) {
+            return $valid((int) $m[3], $months[$m[2]] ?? 0, (int) $m[1]);
+        }
+        if (preg_match('/\A([a-z]+)[ .\/-]+(\d{1,2}),?\s+(\d{4})\z/', $text, $m)) {
+            return $valid((int) $m[3], $months[$m[1]] ?? 0, (int) $m[2]);
         }
         return null;
     }

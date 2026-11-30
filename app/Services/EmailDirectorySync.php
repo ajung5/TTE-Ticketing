@@ -38,7 +38,7 @@ class EmailDirectorySync {
             throw new \RuntimeException('Batas 100.000 baris direktori terlampaui.');
         }
         $header = array_map(
-            fn($name) => mb_strtolower(trim(str_replace("\xEF\xBB\xBF", '', (string) $name))),
+            fn($name) => CertificateServiceRecommendation::normalizeHeader((string) $name),
             $rows[0],
         );
         if (!in_array('email gov', $header, true)) {
@@ -48,6 +48,8 @@ class EmailDirectorySync {
             throw new \RuntimeException('Spreadsheet harus memiliki kolom NIK atau NIP.');
         }
         $index = array_flip($header);
+        $expiryIndex = CertificateServiceRecommendation::expiryColumn($header);
+        $invalidExpiryCount = 0;
         $get = static fn(array $row, string $key) => trim(
             (string) ($row[$index[$key] ?? -1] ?? ''),
         );
@@ -95,6 +97,11 @@ class EmailDirectorySync {
                 );
             }
 
+            $rawExpiry = $expiryIndex === null ? '' : trim((string) ($row[$expiryIndex] ?? ''));
+            $expiry = CertificateServiceRecommendation::normalizeDate($rawExpiry);
+            if ($expiry === null && !in_array(strtolower($rawExpiry), ['', '-', '—', 'n/a'], true)) {
+                $invalidExpiryCount++;
+            }
             $records[$hash] = [
                 'nik_hash' => $hash,
                 'nik' => $nik !== '' ? $nik : null,
@@ -107,7 +114,7 @@ class EmailDirectorySync {
                 'uptd' => in_array($get($row, 'uptd'), ['', '-'], true) ? null : $get($row, 'uptd'),
                 'status_pengguna' => $get($row, 'status pengguna') ?: null,
                 'status_sertifikat' => $get($row, 'status sertifikat') ?: null,
-                'certificate_expires_at' => CertificateServiceRecommendation::normalizeDate($get($row, 'tanggal berakhir')),
+                'certificate_expires_at' => $expiry,
             ];
         }
 
@@ -199,6 +206,9 @@ class EmailDirectorySync {
                 'deleted' => $removeCount,
             ];
         });
+        if ($invalidExpiryCount > 0) {
+            \Illuminate\Support\Facades\Log::warning('Direktori SE: tanggal berakhir tidak dapat dibaca.', ['invalid_count' => $invalidExpiryCount]);
+        }
         $this->lastStats = $stats;
         return count($records);
     }

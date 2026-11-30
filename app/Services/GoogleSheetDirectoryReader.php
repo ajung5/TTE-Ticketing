@@ -10,6 +10,8 @@ class GoogleSheetDirectoryReader {
         $path = (string) config('email_directory.service_account_json');
         $id = (string) config('email_directory.spreadsheet_id');
         $range = (string) config('email_directory.range');
+        // Extend legacy A:P / A:Q ranges to physical R; keep the sheet and row bounds.
+        $range = (string) preg_replace('/((?:^|!)\$?A\$?\d*:\$?)[PQ](\$?\d*)$/i', '${1}R${2}', $range);
         if (!preg_match('/^[\w\-]{20,}$/', $id) || $path === '' || !is_readable($path)) {
             throw new \RuntimeException(
                 'TTE_EMAIL_SHEET_ID atau path JSON service account belum dikonfigurasi.',
@@ -75,6 +77,14 @@ class GoogleSheetDirectoryReader {
             ->throw()
             ->json();
 
-        return $response['values'] ?? [];
+        $rows = $response['values'] ?? [];
+        if (count($rows) >= 2) {
+            $header = array_map(static fn($name) => CertificateServiceRecommendation::normalizeHeader((string) $name), $rows[0]);
+            // An incomplete Google range must not overwrite the saved expiry with null.
+            if (CertificateServiceRecommendation::expiryColumn($header) === null) {
+                throw new \RuntimeException('Kolom Tanggal berakhir tidak ditemukan. Pastikan range Google Sheets mencakup kolom R dan header sesuai.');
+            }
+        }
+        return $rows;
     }
 }
