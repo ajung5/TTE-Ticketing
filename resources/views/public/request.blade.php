@@ -160,6 +160,15 @@
                                 </select>
                             </label>
                         </div>
+                        <div id="certificate-warning" class="certificate-warning" role="status" aria-live="polite" hidden>
+                            <strong id="certificate-warning-title"></strong>
+                            <p id="certificate-warning-message"></p>
+                            <p id="certificate-warning-expiry" hidden></p>
+                            <button type="button" id="certificate-warning-action" class="btn btn-outline btn-small" hidden></button>
+                        </div>
+                        @error ('layanan')
+                            <p class="small" role="alert">{{ $message }}</p>
+                        @enderror
                     </section>
 
                     <p id="request-details-pending" class="request-pending-note small muted" role="status">Data pemohon tampil otomatis setelah NIK/NIP ditemukan.</p>

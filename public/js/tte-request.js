@@ -44,9 +44,40 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    const certificateWarning = document.getElementById('certificate-warning');
+    const certificateTitle = document.getElementById('certificate-warning-title');
+    const certificateMessage = document.getElementById('certificate-warning-message');
+    const certificateExpiry = document.getElementById('certificate-warning-expiry');
+    const certificateAction = document.getElementById('certificate-warning-action');
+    let certificate = null;
+
+    function certificateMismatch() {
+        return Boolean(certificate?.recommended_service && layanan.value && certificate.recommended_service !== layanan.value);
+    }
+    function renderCertificateWarning() {
+        const mismatch = certificateMismatch();
+        const advisory = certificate && (certificate.state === 'unknown' || certificate.state === 'revoked' ||
+            (['active', 'expired'].includes(certificate.state) && !certificate.expires_label));
+        certificateWarning.hidden = !matched || !certificate || (!mismatch && !advisory);
+        certificateAction.hidden = !mismatch;
+        certificateTitle.textContent = mismatch ? 'Jenis layanan tidak sesuai' : 'Informasi Sertifikat Elektronik';
+        certificateMessage.textContent = certificate ? certificate.message + (mismatch ? ' Silakan pilih layanan ' + certificate.recommended_label + '.' : '') : '';
+        const showExpiry = certificate && (certificate.expires_label || ['active', 'expired', 'revoked'].includes(certificate.state));
+        certificateExpiry.hidden = !showExpiry;
+        certificateExpiry.textContent = showExpiry ? 'Tanggal berakhir SE: ' + (certificate.expires_label || 'Belum tersedia di direktori') : '';
+        certificateAction.textContent = mismatch ? 'Pilih ' + certificate.recommended_label : '';
+    }
+    certificateAction.addEventListener('click', () => {
+        if (!certificateMismatch()) return;
+        layanan.value = certificate.recommended_service;
+        layanan.dispatchEvent(new Event('change', { bubbles: true }));
+        layanan.focus();
+    });
+
     function refreshSubmit() {
+        renderCertificateWarning();
         submit.disabled =
-            !matched || !signed || !consent.checked || !layanan.value || !whatsapp.checkValidity();
+            !matched || !signed || !consent.checked || !layanan.value || certificateMismatch() || !whatsapp.checkValidity();
     }
     function setMatch(value) {
         matched = value;
@@ -143,6 +174,7 @@
         controller?.abort();
         const currentSequence = ++sequence;
         const currentNik = nik.value;
+        certificate = null;
         setMatch(false);
         helpTrigger.hidden = true;
         email.value = '';
@@ -172,6 +204,7 @@
                     if (currentSequence !== sequence || currentNik !== nik.value) return;
 
                     if (response.ok && result.status === 'found' && result.email) {
+                        certificate = result.certificate || null;
                         setProfile(result, preserveExisting);
                         nikStatus.textContent = 'Data pegawai ditemukan.';
                         setMatch(true);
@@ -255,6 +288,7 @@
             !signed ||
             !consent.checked ||
             !layanan.value ||
+            certificateMismatch() ||
             !whatsapp.checkValidity()
         ) {
             e.preventDefault();

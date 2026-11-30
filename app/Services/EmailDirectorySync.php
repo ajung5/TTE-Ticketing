@@ -107,6 +107,7 @@ class EmailDirectorySync {
                 'uptd' => in_array($get($row, 'uptd'), ['', '-'], true) ? null : $get($row, 'uptd'),
                 'status_pengguna' => $get($row, 'status pengguna') ?: null,
                 'status_sertifikat' => $get($row, 'status sertifikat') ?: null,
+                'certificate_expires_at' => CertificateServiceRecommendation::normalizeDate($get($row, 'tanggal berakhir')),
             ];
         }
 

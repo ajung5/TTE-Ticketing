@@ -17,6 +17,7 @@ class EmailDirectory extends Model {
         'uptd',
         'status_pengguna',
         'status_sertifikat',
+        'certificate_expires_at',
         'sync_batch',
         'synced_at',
     ];

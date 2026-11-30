@@ -1042,3 +1042,13 @@
         font-size: 14px;
     }
 }
+
+/* Certificate directory guidance */
+.certificate-warning[hidden], .certificate-warning [hidden] { display: none !important; }
+.certificate-warning {
+    margin-top: 1rem; padding: .875rem 1rem; border: 1px solid #d6a84c;
+    border-left: 4px solid #b7791f; border-radius: .5rem;
+    background: #fffbeb; color: #78350f; overflow-wrap: anywhere;
+}
+.certificate-warning p { margin: .4rem 0; color: inherit; }
+.certificate-warning button { margin-top: .5rem; color: #78350f; border-color: #b7791f; white-space: normal; }

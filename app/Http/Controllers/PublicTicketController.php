@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ticket;
 use App\Services\ActiveTicketGuard;
 use App\Services\DailyTicketNumber;
+use App\Services\CertificateServiceRecommendation;
 use App\Services\EmailDirectoryService;
 use App\Services\NewTicketEmailNotifier;
 use Illuminate\Database\QueryException;
@@ -64,6 +65,7 @@ class PublicTicketController extends Controller {
                 'jabatan' => (string) ($record->jabatan ?? ''),
                 'opd' => (string) ($record->unit_kerja ?: $record->nama_unor ?? ''),
                 'uptd' => trim((string) ($record->uptd ?? '')),
+                'certificate' => app(CertificateServiceRecommendation::class)->evaluate($record->status_sertifikat, $record->certificate_expires_at),
             ])
             ->header('Cache-Control', 'private, no-store, max-age=0')
             ->header('X-Robots-Tag', 'noindex, nofollow');
@@ -122,6 +124,11 @@ class PublicTicketController extends Controller {
                 'nik' =>
                     'NIK/NIP atau username email belum terdaftar. Hubungi Pengelola Email Dinas.',
             ]);
+        }
+        $certificatePolicy = app(CertificateServiceRecommendation::class);
+        $certificate = $certificatePolicy->evaluate($person->status_sertifikat, $person->certificate_expires_at);
+        if ($message = $certificatePolicy->mismatch($certificate, $data['layanan'])) {
+            throw ValidationException::withMessages(['layanan' => $message]);
         }
         // Never use email supplied by browser; the authoritative value comes from the directory.
         // Input baru: 8..., format yang disimpan selalu 628...
@@ -206,7 +213,7 @@ class PublicTicketController extends Controller {
                         'external_submission_id' => $externalId,
                         'nama_user' => $data['nama_user'],
                         'nik' => $person->nik ?: null,
-                        'nip' => $data['nip'] ?: $person->nip,
+                        'nip' => ($data['nip'] ?? null) ?: $person->nip,
                         'email' => $person->email,
                         'directory_email' => $person->email,
                         'applicant_nik_hash' => $fingerprints['nik'],
