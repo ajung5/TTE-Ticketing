@@ -318,3 +318,38 @@ document.addEventListener('submit', (event) => {
         event.preventDefault();
     }
 });
+
+/* Catalog appearance preference, shared by authenticated and public pages. */
+(() => {
+    'use strict';
+    const root = document.documentElement;
+    const key = 'tte-theme-v1';
+    const toggles = [...document.querySelectorAll('[data-theme-toggle]')];
+    const apply = (value) => {
+        const theme = value === 'light' ? 'light' : 'dark';
+        root.dataset.theme = theme;
+        const dark = theme === 'dark';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#23272f' : '#f5f7fc';
+        for (const toggle of toggles) {
+            toggle.hidden = false;
+            toggle.setAttribute('aria-checked', String(dark));
+            toggle.title = dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+        }
+    };
+    apply(root.dataset.theme);
+    for (const toggle of toggles) {
+        toggle.addEventListener('click', () => {
+            const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            apply(theme);
+            try {
+                window.localStorage.setItem(key, theme);
+            } catch (_) {
+                /* Keep switching functional without persistence. */
+            }
+        });
+    }
+    window.addEventListener('storage', (event) => {
+        if (event.key === key || event.key === null) apply(event.newValue);
+    });
+})();

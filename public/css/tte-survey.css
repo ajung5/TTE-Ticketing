@@ -215,3 +215,29 @@
     }
 }
 /* ===== END public/css/survey.css ===== */
+
+@media screen {
+    html[data-theme='dark'] :is(.survey-ticket, .survey-score span) {
+        background: var(--catalog-raised);
+        color: var(--catalog-secondary);
+        border-color: var(--catalog-border);
+    }
+    html[data-theme='dark'] :is(.survey-question legend, .survey-feedback) {
+        color: var(--catalog-secondary);
+    }
+    html[data-theme='dark'] .survey-scale-caption {
+        color: var(--catalog-muted);
+    }
+    html[data-theme='dark'] .survey-score input:checked + span {
+        background: var(--catalog-primary);
+        border-color: #4881f5;
+        color: white;
+    }
+    html[data-theme='dark'] :is(.survey-error, .survey-question legend span) {
+        color: var(--catalog-danger);
+    }
+    html[data-theme='dark'] .survey-check {
+        color: var(--catalog-success);
+        background: var(--catalog-success-bg);
+    }
+}

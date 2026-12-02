@@ -122,3 +122,34 @@
     text-decoration: none;
 }
 /* ===== END public/css/ams-workflow.css ===== */
+
+@media screen {
+    html[data-theme='dark'] .ams-field legend {
+        color: var(--catalog-secondary);
+    }
+    html[data-theme='dark'] :is(.ams-summary, .ams-choices .ams-choice) {
+        background: var(--catalog-panel);
+        color: var(--catalog-secondary);
+        border-color: var(--catalog-border);
+    }
+    html[data-theme='dark'] .ams-choice:hover {
+        border-color: #8bb3ff;
+    }
+    html[data-theme='dark'] .ams-choice:has(input:checked) {
+        background: var(--catalog-info-bg);
+        color: #c7daff;
+        border-color: #4881f5;
+    }
+    html[data-theme='dark'] .ams-choice:has(input:focus-visible) {
+        outline: 2px solid #8bb3ff;
+        outline-offset: 3px;
+    }
+    html[data-theme='dark'] .ams-choice input {
+        accent-color: var(--catalog-primary);
+    }
+    html[data-theme='dark'] #ams-decision-preview {
+        background: var(--catalog-success-bg);
+        color: var(--catalog-success);
+        border-color: #2a6753;
+    }
+}
