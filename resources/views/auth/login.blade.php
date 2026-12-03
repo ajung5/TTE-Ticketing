@@ -2,7 +2,6 @@
 @section ('title', 'Masuk')
 @section ('content')
     <div class="auth-card">
-        <div class="auth-logo">T</div>
         <h1>Selamat datang</h1>
         <p class="muted">Masuk untuk mengelola permohonan sertifikat elektronik.</p>
         <form method="post" action="{{ route('login.submit') }}" class="stack mt-lg" autocomplete="off">
@@ -28,7 +27,7 @@
             </div>
             @if ($captchaReady ?? false)
                 <div class="login-captcha">
-                    <div class="cf-turnstile" data-sitekey="{{ config('tte.turnstile.site_key') }}" data-action="tte_login" data-size="flexible"></div>
+                    <div class="cf-turnstile" data-sitekey="{{ config('tte.turnstile.site_key') }}" data-action="tte_login" data-size="flexible" data-theme="dark"></div>
                     @error ('cf-turnstile-response')
                         <p class="small" role="alert">{{ $message }}</p>
                     @enderror

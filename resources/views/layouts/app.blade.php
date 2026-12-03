@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <meta name="theme-color" content="#23272f" />
+    @unless (request()->routeIs('login'))
     <script>
         // Apply the saved preference before styles load; dark is the default.
         try {
@@ -16,6 +17,7 @@
             /* The default also works when storage is blocked. */
         }
     </script>
+    @endunless
     <title>
         @yield ('title', 'Layanan TTE')
         · TTE Ticketing
@@ -266,6 +268,28 @@
                 </div>
             </main>
         </div>
+    @elseif (request()->routeIs('login'))
+        <main class="auth-page tte-login-page">
+            @include ('auth.login-brand')
+            <div class="tte-login-panel">
+                <div class="tte-login-content">
+                    @if (session('success'))
+                        <div class="alert success" role="status">{{ session('success') }}</div>
+                    @endif
+                    @if ($errors->any())
+                        <div class="alert error" role="alert">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    @yield ('content')
+                </div>
+                @include ('layouts.footer')
+            </div>
+        </main>
     @else
         <main class="auth-page {{ request()->routeIs('public.*') ? 'public-auth-page' : '' }}">
             <div class="tte-guest-tools">@include ('layouts.theme-toggle')</div>
