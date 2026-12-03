@@ -42,9 +42,9 @@
         <div class="tte-login-emblem">
             <img src="{{ \App\Support\VersionedAsset::url('images/lambang-kabupaten-subang.webp') }}" alt="Lambang Kabupaten Subang" width="58" height="68" />
         </div>
-        <div>
-            <strong>Pemerintah Kabupaten Subang</strong>
-            <span>Dinas Komunikasi dan Informatika</span>
+        <div class="tte-login-letterhead">
+            <span class="tte-login-government">Pemerintah Kabupaten Subang</span>
+            <strong class="tte-login-department">Dinas Komunikasi dan Informatika</strong>
         </div>
     </div>
     <div class="tte-login-intro">

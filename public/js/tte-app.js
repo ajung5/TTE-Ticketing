@@ -325,6 +325,8 @@ document.addEventListener('submit', (event) => {
     const root = document.documentElement;
     const key = 'tte-theme-v1';
     const toggles = [...document.querySelectorAll('[data-theme-toggle]')];
+    // Login is always dark: ignore cross-tab theme changes on this page.
+    if (document.querySelector('.tte-login-page')) return;
     const apply = (value) => {
         const theme = value === 'light' ? 'light' : 'dark';
         root.dataset.theme = theme;
@@ -334,7 +336,7 @@ document.addEventListener('submit', (event) => {
         for (const toggle of toggles) {
             toggle.hidden = false;
             toggle.setAttribute('aria-checked', String(dark));
-            toggle.title = dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+            toggle.title = dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap';
         }
     };
     apply(root.dataset.theme);

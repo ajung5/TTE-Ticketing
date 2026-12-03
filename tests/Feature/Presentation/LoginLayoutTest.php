@@ -31,3 +31,31 @@ it('keeps theme preference and toggle on other guest pages', function () {
         ->assertSee("localStorage.getItem('tte-theme-v1')", false)
         ->assertDontSee('tte-login-brand', false);
 });
+
+it('renders the letterhead and icon-only theme control without the old label or switch track', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('class="tte-login-letterhead"', false)
+        ->assertSee('class="tte-login-government"', false)
+        ->assertSee('Pemerintah Kabupaten Subang')
+        ->assertSee('class="tte-login-department"', false)
+        ->assertSee('Dinas Komunikasi dan Informatika')
+        ->assertDontSee('data-theme-toggle', false);
+
+    $this->get(route('password.request'))
+        ->assertOk()
+        ->assertSee('tte-theme-moon', false)
+        ->assertSee('tte-theme-sun', false)
+        ->assertSee('role="switch"', false)
+        ->assertSee('aria-label="Tema gelap"', false)
+        ->assertDontSee('tte-theme-label', false)
+        ->assertDontSee('tte-theme-switch', false);
+
+    $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('tte-theme-moon', false)
+        ->assertSee('tte-theme-sun', false)
+        ->assertDontSee('tte-theme-label', false)
+        ->assertDontSee('tte-theme-switch', false);
+});

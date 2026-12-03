@@ -3717,50 +3717,38 @@ a.tte-page-item:focus-visible {
 .tte-theme-toggle {
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 42px;
-    padding: 9px 12px;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border: 1px solid #cbd8e9;
     border-radius: 9px;
     background: #fff;
     color: #243450;
-    font: inherit;
-    font-size: 12px;
     cursor: pointer;
 }
 .tte-theme-toggle[hidden] {
     display: none;
 }
-.tte-theme-toggle img {
+.tte-theme-toggle .tte-theme-icon {
+    display: none;
     flex: none;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
 }
-.tte-theme-switch {
-    flex: none;
-    width: 36px;
-    height: 21px;
-    padding: 3px;
-    border-radius: 20px;
-    background: #74819a;
-}
-.tte-theme-switch::after {
-    content: '';
+.tte-theme-toggle[aria-checked='true'] .tte-theme-moon,
+.tte-theme-toggle[aria-checked='false'] .tte-theme-sun {
     display: block;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: white;
-    transition: transform 150ms ease;
 }
-.tte-theme-toggle[aria-checked='true'] .tte-theme-switch {
-    background: #2f6fed;
-}
-.tte-theme-toggle[aria-checked='true'] .tte-theme-switch::after {
-    transform: translateX(15px);
+.tte-theme-toggle:focus-visible {
+    outline: 2px solid #2f6fed;
+    outline-offset: 3px;
 }
 .sidebar-bottom > .tte-theme-toggle {
-    width: 100%;
     margin-bottom: 14px;
+    vertical-align: top;
 }
 .sidebar .tte-theme-toggle {
     background: transparent;
@@ -3797,12 +3785,11 @@ a.tte-page-item:focus-visible {
     white-space: nowrap;
 }
 @media (min-width: 681px) {
-    .tte-sidebar-collapsed .tte-theme-toggle {
-        justify-content: center;
-        padding: 8px 0;
+    .tte-sidebar-collapsed .sidebar-bottom > .tte-theme-toggle {
+        display: flex;
+        margin-inline: auto;
     }
-    .tte-sidebar-collapsed .tte-theme-toggle > img,
-    .tte-sidebar-collapsed .tte-theme-toggle > .tte-theme-label {
+    .tte-sidebar-collapsed .sidebar-bottom > .tte-theme-toggle[hidden] {
         display: none;
     }
 }
@@ -3810,13 +3797,10 @@ a.tte-page-item:focus-visible {
     .tte-topbar-user > span:last-child {
         display: none;
     }
-    .tte-theme-toggle {
-        min-height: 44px;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .tte-theme-switch::after {
-        transition: none;
+    .sidebar-bottom > .tte-theme-toggle {
+        grid-column: 1 / -1;
+        justify-self: end;
+        margin-bottom: 0;
     }
 }
 @media print {
@@ -4453,13 +4437,32 @@ html[data-theme='dark'] .auth-page.tte-login-page {
     height: 68px;
     object-fit: contain;
 }
-.tte-login-identity strong,
-.tte-login-identity span {
-    display: block;
-    line-height: 1.5;
+/* Letterhead hierarchy: government 4 : department 5. */
+.tte-login-letterhead {
+    min-width: 0;
+    text-align: center;
+    font-size: clamp(12px, 1.08vw, 16px);
+    text-transform: uppercase;
 }
-.tte-login-identity strong { color: #f5f6fa; font-size: 16px; font-weight: 700; }
-.tte-login-identity span { color: #c0cfe5; font-size: 13px; }
+.tte-login-government,
+.tte-login-department {
+    display: block;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+}
+.tte-login-government {
+    color: #e1e6ef;
+    font-size: 1em;
+    font-weight: 500;
+    letter-spacing: .015em;
+}
+.tte-login-department {
+    margin-top: 4px;
+    color: #f5f6fa;
+    font-size: 1.25em;
+    font-weight: 800;
+    letter-spacing: .005em;
+}
 .tte-login-intro {
     position: relative;
     margin-top: clamp(38px, 7vh, 90px);
@@ -4567,8 +4570,7 @@ html[data-theme='dark'] .tte-login-page .auth-card {
     .tte-login-identity { gap: 12px; }
     .tte-login-emblem { width: 56px; height: 62px; border-radius: 10px; }
     .tte-login-emblem img { width: 42px; height: 50px; }
-    .tte-login-identity strong { font-size: 14px; }
-    .tte-login-identity span { font-size: 12px; }
+    .tte-login-letterhead { font-size: clamp(11px, 2.2vw, 14px); }
     .tte-login-intro { margin: 25px 0 0; }
     html[data-theme='dark'] .tte-login-intro h2 { font-size: 36px; margin: 9px 0 6px; }
     .tte-login-tagline { font-size: 17px; margin-bottom: 0; }

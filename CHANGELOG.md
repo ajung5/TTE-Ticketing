@@ -6,6 +6,10 @@ tidak dengan sendirinya menjadi rilis production.
 
 ## [Unreleased]
 
+### Perbaikan
+
+- **FIX-20261203-001 — Branding login dan pemilih tema.** Hierarki nama Pemkab dan Diskominfo mengikuti proporsi kop surat. Tombol tema hanya menampilkan ikon bulan atau matahari sesuai tema aktif, tetap dapat diakses dengan keyboard dan tidak tampil pada login. Perubahan tema dari tab lain tidak mengubah login yang dikunci gelap.
+
 ## [1.4.0] - 2026-11-21
 
 ### Fitur
