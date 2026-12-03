@@ -4663,3 +4663,75 @@ html[data-theme='dark'] .tte-login-page .auth-card {
         padding-inline: 16px;
     }
 }
+
+/* FIX-20261203-002: active theme icon + switch; no visible label. */
+.tte-theme-toggle {
+    width: auto;
+    min-width: 88px;
+    max-width: 100%;
+    gap: 10px;
+    padding: 0 10px;
+}
+.tte-theme-toggle > .tte-theme-switch {
+    display: block;
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: #74819a;
+    pointer-events: none;
+}
+.tte-theme-toggle > .tte-theme-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 150ms ease;
+}
+.tte-theme-toggle[aria-checked='true'] > .tte-theme-switch {
+    background: #2f6fed;
+}
+.tte-theme-toggle[aria-checked='true'] > .tte-theme-switch::after {
+    transform: translateX(14px);
+}
+/* The collapsed sidebar is only 76px wide (about 59px inside its padding). */
+@media screen and (min-width: 681px) {
+    .tte-internal.tte-sidebar-collapsed .sidebar-bottom > .tte-theme-toggle {
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 56px;
+        min-width: 0;
+        max-width: none;
+        margin-inline: 0;
+        gap: 4px;
+        padding: 0 3px;
+    }
+    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle .tte-theme-icon {
+        width: 18px;
+        height: 18px;
+    }
+    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle > .tte-theme-switch {
+        width: 26px;
+        height: 16px;
+    }
+    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle > .tte-theme-switch::after {
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+    }
+    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle[aria-checked='true'] > .tte-theme-switch::after {
+        transform: translateX(10px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tte-theme-toggle > .tte-theme-switch::after {
+        transition: none;
+    }
+}

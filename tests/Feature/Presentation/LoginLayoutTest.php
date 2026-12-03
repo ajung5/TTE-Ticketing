@@ -32,7 +32,7 @@ it('keeps theme preference and toggle on other guest pages', function () {
         ->assertDontSee('tte-login-brand', false);
 });
 
-it('renders the letterhead and icon-only theme control without the old label or switch track', function () {
+it('renders the letterhead and theme icons with a switch track but no visible label', function () {
     $this->get(route('login'))
         ->assertOk()
         ->assertSee('class="tte-login-letterhead"', false)
@@ -40,7 +40,8 @@ it('renders the letterhead and icon-only theme control without the old label or 
         ->assertSee('Pemerintah Kabupaten Subang')
         ->assertSee('class="tte-login-department"', false)
         ->assertSee('Dinas Komunikasi dan Informatika')
-        ->assertDontSee('data-theme-toggle', false);
+        ->assertDontSee('data-theme-toggle', false)
+        ->assertDontSee('tte-theme-switch', false);
 
     $this->get(route('password.request'))
         ->assertOk()
@@ -49,7 +50,7 @@ it('renders the letterhead and icon-only theme control without the old label or 
         ->assertSee('role="switch"', false)
         ->assertSee('aria-label="Tema gelap"', false)
         ->assertDontSee('tte-theme-label', false)
-        ->assertDontSee('tte-theme-switch', false);
+        ->assertSee('class="tte-theme-switch"', false);
 
     $admin = \App\Models\User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)->get(route('admin.dashboard'))
@@ -57,5 +58,5 @@ it('renders the letterhead and icon-only theme control without the old label or 
         ->assertSee('tte-theme-moon', false)
         ->assertSee('tte-theme-sun', false)
         ->assertDontSee('tte-theme-label', false)
-        ->assertDontSee('tte-theme-switch', false);
+        ->assertSee('class="tte-theme-switch"', false);
 });
