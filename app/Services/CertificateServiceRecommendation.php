@@ -160,13 +160,14 @@ class CertificateServiceRecommendation {
 
     /** Only directory values are trusted; an absent/ambiguous status is not "belum terbit". */
     public function evaluate(?string $rawStatus, ?string $rawExpiry, ?string $today = null): array {
-        $status = strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) $rawStatus)));
+        // TTE_CERTIFICATE_SERVICE_FILTER_V2: use the same whitespace normalization as the spreadsheet header.
+        $status = self::normalizeHeader((string) $rawStatus);
         $expiry = self::normalizeDate($rawExpiry);
         $today ??= (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format(
             'Y-m-d',
         );
         $state = match ($status) {
-            'aktif', 'active', 'valid', 'masih aktif' => 'active',
+            'issued', 'terbit', 'sudah terbit', 'sudah diterbitkan', 'aktif', 'active', 'valid', 'masih aktif' => 'active',
             'expired',
             'expire',
             'kedaluwarsa',
@@ -186,8 +187,8 @@ class CertificateServiceRecommendation {
         }
         $recommended = match ($state) {
             'active' => 'Reset Passphrase',
-            'expired' => 'Pembaruan',
-            'unissued', 'revoked' => 'Pendaftaran',
+            'expired', 'revoked' => 'Pembaruan',
+            'unissued' => 'Pendaftaran',
             default => null,
         };
         $label = match ($recommended) {
@@ -201,7 +202,7 @@ class CertificateServiceRecommendation {
             'expired' => 'Sertifikat Elektronik Anda telah kedaluwarsa.',
             'unissued' => 'Sertifikat Elektronik Anda belum pernah terbit.',
             'revoked'
-                => 'Sertifikat Elektronik Anda telah dicabut (revoke). Penerbitan ulang memerlukan pemeriksaan petugas.',
+                => 'Sertifikat Elektronik Anda telah dicabut (revoke). Petugas akan memeriksa kebutuhan penerbitan ulang melalui AMS BSrE.',
             default
                 => 'Status Sertifikat Elektronik belum dapat dipastikan dari direktori. Petugas akan memeriksa melalui AMS.',
         };

@@ -16,12 +16,17 @@ it(
         $service = app(CertificateServiceRecommendation::class);
         foreach (
             [
+                // TTE_CERTIFICATE_SERVICE_FILTER_V2
+                ['Issued', '2027-01-01', 'active', 'Reset Passphrase'],
+                ['ISSUED', null, 'active', 'Reset Passphrase'],
+                ['Issued', '29/11/2026', 'expired', 'Pembaruan'],
                 ['Aktif', '2027-01-01', 'active', 'Reset Passphrase'],
                 ['Aktif', '2026-11-30', 'active', 'Reset Passphrase'],
                 ['Aktif', '29/11/2026', 'expired', 'Pembaruan'],
                 ['Expired', '2026-11-29', 'expired', 'Pembaruan'],
                 ['Belum Terbit', null, 'unissued', 'Pendaftaran'],
-                ['Revoke', '2027-01-01', 'revoked', 'Pendaftaran'],
+                ['Revoke', '2027-01-01', 'revoked', 'Pembaruan'],
+                ['Revoked', null, 'revoked', 'Pembaruan'],
                 ['', null, 'unknown', null],
                 ['Belum Terbit', '2027-01-01', 'unknown', null],
             ]
@@ -127,3 +132,51 @@ it(
         expect(Ticket::firstOrFail()->nip)->toBe('198901012020011001');
     },
 );
+
+
+it('enforces the public certificate policy for every service choice and includes the expiry in errors', function (
+    string $status, string $date, string $state, string $allowed,
+) {
+    Storage::fake('local');
+    config(['applicant_notifications.whatsapp_enabled' => false, 'applicant_notifications.email_enabled' => false]);
+    app(EmailDirectorySync::class)->import(certificatePatchRows($status, $date));
+    $this->postJson(route('public.lookup-nik'), ['nik' => '3273010101010001'])
+        ->assertOk()
+        ->assertJsonPath('certificate.state', $state)
+        ->assertJsonPath('certificate.recommended_service', $allowed)
+        ->assertJsonPath('certificate.expires_label', '1 Januari 2099');
+    $payload = [
+        'nama_user' => 'Pemohon Uji',
+        'nik' => '3273010101010001',
+        'no_wa' => '85812341234',
+        'opd' => 'Diskominfo',
+        'jabatan' => 'Analis',
+        'persetujuan' => '1',
+        'submission_token' => (string) Str::uuid(),
+        'signature_data' => 'data:image/png;base64,' . base64_encode(file_get_contents(base_path('tests/Fixtures/signature-test.png'))),
+        // The client cannot override the trusted directory status.
+        'certificate_status' => 'active',
+    ];
+    foreach (['Reset Passphrase', 'Pembaruan', 'Pendaftaran'] as $choice) {
+        if ($choice === $allowed) continue;
+        $response = $this->postJson(route('public.submit'), $payload + ['layanan' => $choice]);
+        $response->assertUnprocessable()->assertJsonValidationErrors('layanan');
+        expect($response->json('errors.layanan.0'))->toContain('1 Januari 2099');
+        expect(Ticket::count())->toBe(0);
+    }
+    $this->post(route('public.submit'), $payload + ['layanan' => $allowed])
+        ->assertRedirect(route('public.success'));
+    expect(Ticket::sole()->layanan)->toBe($allowed);
+})->with([
+    'issued' => ['Issued', '2099-01-01', 'active', 'Reset Passphrase'],
+    'expired' => ['Expired', '2099-01-01', 'expired', 'Pembaruan'],
+    'revoke' => ['Revoke', '2099-01-01', 'revoked', 'Pembaruan'],
+]);
+
+it('retains the real certificate expiry warning even when the date is missing', function () {
+    $policy = app(CertificateServiceRecommendation::class);
+    foreach (['Issued', 'Expired', 'Revoke'] as $status) {
+        $result = $policy->evaluate($status, null, '2026-12-04');
+        expect($policy->mismatch($result, 'Pendaftaran'))->toContain('Tanggal berakhir SE belum tersedia di direktori');
+    }
+});

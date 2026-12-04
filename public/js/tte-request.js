@@ -82,23 +82,34 @@
         closeCertificateDialog(serverCertificateWarning);
     }
 
+    // TTE_CERTIFICATE_SERVICE_FILTER_V2: show the existing dialog as soon as a mismatch is detected.
     function revealCertificateWarning(event) {
         if (!matched || !certificateMismatch()) return false;
-        event.preventDefault();
+        event?.preventDefault();
         closeCertificateDialog(serverCertificateWarning);
         renderCertificateWarning();
         if (!certificateWarning.open) certificateWarning.showModal();
         return true;
     }
 
+    function dismissCertificateWarning(dialog) {
+        // Never leave a known invalid service selected after dismissing a warning.
+        // The server error can appear before the restored NIK/NIP lookup completes.
+        if (certificateMismatch() || dialog === serverCertificateWarning) {
+            layanan.value = '';
+        }
+        closeCertificateDialog(dialog, true);
+        refreshSubmit();
+    }
+
     for (const dialog of [certificateWarning, serverCertificateWarning]) {
         if (!dialog) continue;
         dialog.querySelector('[data-certificate-close]').addEventListener('click', () => {
-            closeCertificateDialog(dialog, true);
+            dismissCertificateWarning(dialog);
         });
         dialog.addEventListener('cancel', (event) => {
             event.preventDefault();
-            closeCertificateDialog(dialog, true);
+            dismissCertificateWarning(dialog);
         });
     }
 
@@ -112,8 +123,14 @@
     function renderCertificateWarning() {
         const mismatch = certificateMismatch();
         certificateAction.hidden = !mismatch;
+        const titles = {
+            active: 'Sertifikat Elektronik Masih Aktif',
+            expired: 'Sertifikat Elektronik Kedaluwarsa',
+            revoked: 'Sertifikat Elektronik Dicabut (Revoke)',
+            unissued: 'Sertifikat Elektronik Belum Terbit',
+        };
         certificateTitle.textContent = mismatch
-            ? 'Jenis layanan tidak sesuai'
+            ? (titles[certificate.state] || 'Jenis layanan tidak sesuai')
             : 'Informasi Sertifikat Elektronik';
         certificateMessage.textContent = certificate
             ? certificate.message +
@@ -202,6 +219,7 @@
     layanan.addEventListener('change', () => {
         clearCertificateWarning();
         refreshSubmit();
+        revealCertificateWarning();
     });
     // Check on explicit click, before native constraint validation can suppress submit.
     submit.addEventListener('click', revealCertificateWarning);
@@ -279,6 +297,9 @@
                         setProfile(result, preserveExisting);
                         nikStatus.textContent = 'Data pegawai ditemukan.';
                         setMatch(true);
+                        // A restored choice or a new identity can make the current choice invalid.
+                        // Do not stack a second dialog over the authoritative server warning.
+                        if (!serverCertificateWarning?.open) revealCertificateWarning();
                     } else if (result.status === 'not_found') {
                         helpTrigger.hidden = false;
                         nikStatus.textContent =

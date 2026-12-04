@@ -623,6 +623,27 @@ Bagikan Google Sheet kepada email service account sebagai **Viewer**. JSON servi
 
 Jika pemohon memasukkan NIK/NIP yang tidak ditemukan atau tidak memiliki email dinas, aplikasi menampilkan arahan menghubungi pengelola email. Email pada tiket selalu diambil dari direktori, bukan dari input browser.
 
+<!-- TTE_CERTIFICATE_SERVICE_FILTER_V2 -->
+### Penyaringan jenis permohonan berdasarkan status SE
+
+Setelah lookup NIK/NIP, formulir menggunakan status sertifikat dan tanggal berakhir dari direktori email (bukan nilai yang dikirim browser).
+
+| Status direktori | Pilihan layanan yang sesuai |
+| --- | --- |
+| `Issued` / Aktif (belum lewat tanggal berakhir) | Reset Passphrase |
+| `Expired` atau Issued/Aktif dengan tanggal berakhir telah lewat | Pembaruan Sertifikat Elektronik |
+| `Revoke` / `Revoked` | Pembaruan Sertifikat Elektronik |
+| Belum Terbit | Penerbitan Sertifikat Elektronik |
+| Tidak diketahui atau ambigu | Tidak dipaksakan; verifikasi AMS oleh petugas |
+
+Jika pilihan tidak sesuai, dialog peringatan tampil saat pilihan berubah atau lookup berhasil mengungkap ketidaksesuaian. Dialog memuat status dan tanggal berakhir SE (atau keterangan tanggal belum tersedia). Tombol **Pilih layanan yang sesuai** memperbarui pilihan; menutup dialog mengosongkan pilihan yang salah. Pengajuan tidak dikirim otomatis. Backend memeriksa kembali direktori saat submit, termasuk jika data berubah setelah lookup. Status Revoke tetap harus diperiksa melalui AMS untuk kebutuhan penerbitan ulang; pemilihan Pembaruan pada formulir tidak berarti sertifikat dicabut dapat langsung diperbarui. Tidak ada perubahan aturan AMS, auto-close, Fonnte, atau data historis.
+
+Uji pada database testing terisolasi:
+
+```bash
+php artisan test tests/Feature/Public/CertificateRecommendationTest.php
+```
+
 ### Pengamanan lookup NIK/NIP
 
 Pada versi ini, endpoint `/permohonan/cek-nik` menerima NIK/NIP dan dapat mengembalikan **nama, NIP, email dinas lengkap, jabatan, OPD, dan UPTD**. Pembatasan aplikatif yang ada adalah **6 pencarian/menit dan 120/hari per IP**, selain validasi dan session/CSRF. **Tidak terdapat OTP atau validasi email pemohon.**
