@@ -98,10 +98,9 @@
                             aria-hidden="true"><img src="{{ \App\Support\VersionedAsset::url('favicon.svg') }}" alt="" width="42" height="42" /></span>
                         <span>TTE Ticketing<small>Layanan Sertifikat Elektronik</small></span>
                     </a>
-                </div>
                 <button
                     type="button"
-                    class="tte-sidebar-toggle tte-sidebar-edge-toggle"
+                    class="tte-sidebar-toggle"
                     data-sidebar-toggle
                     aria-controls="tte-sidebar-menu"
                     aria-pressed="false"
@@ -113,6 +112,7 @@
                         <path class="tte-toggle-chevron" d="m15 9-3 3 3 3" />
                     </svg>
                 </button>
+                </div>
                 <button
                     type="button"
                     class="tte-mobile-menu-toggle"
@@ -138,6 +138,10 @@
                                 <use href="#tte-ico-users" />
                             </svg>
                             Manajemen Verifikator</a>
+                        <a class="nav-item {{ request()->routeIs('admin.leaders.*') ? 'active' : '' }}" href="{{ route('admin.leaders.index') }}">
+                            <svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-users" /></svg>
+                            Akun Pimpinan
+                        </a>
                         <a
                             class="nav-item {{ request()->routeIs('admin.transfers.*') ? 'active' : '' }}"
                             href="{{ route('admin.transfers.index') }}"

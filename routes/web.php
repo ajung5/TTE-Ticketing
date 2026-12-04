@@ -8,6 +8,7 @@ use App\Http\Controllers\ApplicantNotificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeaderDashboardController;
+use App\Http\Controllers\LeaderManagementController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\PublicTicketController;
 use App\Http\Controllers\PublicTrackingController;
@@ -175,6 +176,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/wa-templates/{template}', [WaTemplateController::class, 'update'])->name(
         'admin.templates.update',
     );
+    Route::get('/admin/pimpinan', [LeaderManagementController::class, 'index'])->name('admin.leaders.index');
+    Route::post('/admin/pimpinan', [LeaderManagementController::class, 'store'])
+        ->middleware('throttle:10,1')->name('admin.leaders.store');
     Route::get('/admin/verifiers', [VerifierManagementController::class, 'index'])->name(
         'admin.verifiers.index',
     );

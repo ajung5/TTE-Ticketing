@@ -68,6 +68,9 @@ async function setup(state, serverError = false) {
     if (serverError) get('certificate-server-warning').querySelector = () => get('certificate-server-close');
     get('signature-pad').width = 620;
     get('signature-pad').height = 185;
+    get('terms-content').clientHeight = 300;
+    get('terms-content').scrollHeight = 1500;
+    get('terms-content').scrollTop = 0;
     const jobs = [];
     const document = { getElementById: get, querySelector: () => null, addEventListener() {} };
     vm.runInNewContext(source, {
@@ -81,6 +84,8 @@ async function setup(state, serverError = false) {
         get('nik').emit('input');
         await jobs.shift()();
         get('no_wa').value = '85812341234';
+        get('terms-content').scrollTop = 1200;
+        get('terms-content').emit('scroll');
         const consent = get('[name="persetujuan"]');
         consent.checked = true;
         consent.emit('change');
@@ -186,4 +191,42 @@ test('server rejection modal supports dismissal without changing service', async
     get('certificate-server-close').emit('click');
     assert.equal(warning.open, false);
     assert.equal(get('layanan').focused, 1);
+});
+
+
+test('consent stays locked when hidden or partially read and unlocks only at the end', async () => {
+    const { get, form, choose } = await setup('active', true);
+    const terms = get('terms-content');
+    const consent = get('[name="persetujuan"]');
+    assert.equal(consent.disabled, true);
+    terms.clientHeight = 0;
+    terms.scrollHeight = 0;
+    terms.emit('scroll');
+    assert.equal(consent.disabled, true);
+    terms.clientHeight = 300;
+    terms.scrollHeight = 1500;
+    terms.scrollTop = 1000;
+    terms.emit('scroll');
+    assert.equal(consent.disabled, true);
+    consent.checked = true;
+    consent.emit('change');
+    assert.equal(consent.checked, false);
+    assert.equal(form.emit('submit').defaultPrevented, true);
+    terms.scrollTop = 1200;
+    terms.emit('scroll');
+    assert.equal(consent.disabled, false);
+    assert.equal(consent.checked, false);
+    terms.scrollTop = 0;
+    terms.emit('scroll');
+    assert.equal(consent.disabled, false);
+});
+
+test('short terms unlock only when the entire content is visible', async () => {
+    const { get } = await setup('active', true);
+    const terms = get('terms-content');
+    terms.clientHeight = 300;
+    terms.scrollHeight = 300;
+    terms.emit('scroll');
+    assert.equal(get('[name="persetujuan"]').disabled, false);
+    assert.equal(get('[name="persetujuan"]').checked, false);
 });

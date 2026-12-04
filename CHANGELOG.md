@@ -4,6 +4,13 @@ Format ini memisahkan **versi rilis aplikasi** dari **identitas perubahan**. Nom
 `VERSION` hanya naik saat sebuah rilis disetujui; perubahan pada branch `main`
 tidak dengan sendirinya menjadi rilis production.
 
+## [Belum dirilis] — 2026-12-04
+
+- Admin dapat menambahkan akun pimpinan melalui menu Akun Pimpinan, dengan validasi password/email, role tetap, dan audit log.
+- Checkbox persetujuan terkunci sampai akhir isi S&K terlihat, termasuk ketika formulir baru muncul setelah pencarian NIK/NIP.
+- Naskah S&K diperluas menjadi 10 bagian sesuai naskah pengelola; kontak PDP memakai diskominfo@subang.go.id.
+- Toggle sidebar dipindahkan ke sebelah nama aplikasi; tracking publik dibuat menonjol dan responsif.
+
 ## [1.6.0] - 2026-12-04
 
 ### Fitur

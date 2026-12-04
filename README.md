@@ -10,12 +10,20 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ## Baru pada v1.6.0
 
-- **Pimpinan:** hanya dashboard pemantauan dan pengaturan profil. Statistik harian, mingguan, bulanan, tahunan/custom serta performa tiap verifikator. Buat akun melalui `php artisan tte:create-leader`.
+- **Pimpinan:** hanya dashboard pemantauan dan pengaturan profil. Statistik harian, mingguan, bulanan, tahunan/custom serta performa tiap verifikator. Admin dapat membuat akun melalui **Akun Pimpinan → Tambah Akun Pimpinan** (`/admin/pimpinan`); perintah `php artisan tte:create-leader` tetap tersedia.
 - **Tanda terima pemohon:** nomor tiket + link tracking via Fonnte dan SMTP existing. Aktifkan kedua kanal melalui `.env`, jalankan queue worker `notifications,default` dan scheduler. Tindakan serta notifikasi tindak lanjut AMS tetap mengikuti alur existing.
 - **Tracking:** `/tracking`, dengan nomor tiket + email/NIP/NIK terverifikasi. Data pribadi lengkap dan catatan internal tidak ditampilkan.
 - **Form/UI:** hapus field NIP tambahan, pertahankan NIP direktori, area scroll ketentuan, tab ruang kerja verifikator dan grid AMS yang lebih ringkas.
 
 **Panduan lengkap:** [Pemasangan patch, Fonnte, SMTP, worker, akun pimpinan dan definisi statistik](docs/UPGRADE_1_6_0.md). Jalankan migrasi outbox sebelum mengaktifkan aplikasi. Tidak ada pengiriman massal ke tiket lama dan tidak ada perubahan otomatis pada `.env`.
+
+### Pembaruan akun dan formulir — 4 Desember 2026
+
+- Menu **Akun Pimpinan** hanya tersedia bagi admin. Password minimal 12 karakter dengan huruf besar/kecil, angka, dan simbol. Email harus unik, termasuk terhadap akun nonaktif; role ditetapkan server sebagai `leader` dan pembuatan dicatat di audit log.
+- Naskah S&K tanggal 4 Desember 2026 mencakup 10 bagian, nama layanan TTE Ticketing, dan kontak `diskominfo@subang.go.id`. Contoh kategori data spesifik yang tidak diminta formulir dihapus dari template. Isi lainnya mengikuti naskah pengelola, bukan hasil audit kepatuhan hukum.
+- Persetujuan baru bisa dicentang setelah seluruh isi S&K ditampilkan hingga bagian akhir. Checkbox tidak otomatis dicentang. Ini kontrol interaksi browser, bukan bukti bahwa pengguna memahami naskah; backend tetap mewajibkan persetujuan.
+- Tombol **Lacak Tiket** berada di bawah judul formulir dan melebar penuh pada mobile. Toggle sidebar desktop berada di dekat nama aplikasi.
+- Tidak memerlukan migrasi, perubahan `.env`, atau build Vite. Setelah memasang perubahan, jalankan `php artisan optimize:clear` dan `php artisan view:cache`. Versi rilis tetap 1.6.0 sampai rilis baru ditetapkan.
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 

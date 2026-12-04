@@ -4,7 +4,6 @@
     <link rel="stylesheet" href="{{ \App\Support\VersionedAsset::url('css/tte-request.css') }}" />
 @endpush
 @section ('content')
-    <p class="small"><a href="{{ route('public.tracking') }}">Sudah mengajukan? Lacak tiket Anda</a></p>
     <div class="public-request-wrap public-request-v5">
         <header class="public-header" aria-label="Identitas instansi">
             <div class="official-letterhead">
@@ -41,6 +40,14 @@
             <h1>Form Permohonan Layanan TTE</h1>
             <p>Lengkapi data berikut untuk mengajukan layanan Tanda Tangan Elektronik.</p>
         </div>
+
+        <nav class="request-tracking" aria-label="Pelacakan permohonan">
+            <div><strong>Sudah mengajukan permohonan?</strong><p>Periksa perkembangan layanan dengan nomor tiket Anda.</p></div>
+            <a href="{{ route('public.tracking') }}" class="btn btn-primary request-tracking-button">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+                Lacak Tiket
+            </a>
+        </nav>
 
         <div class="public-layout">
             <section class="card public-form-card">
@@ -271,26 +278,23 @@
                         <p class="terms-intro">Kami menghargai privasi Anda dan berkomitmen untuk melindungi data pribadi yang Anda berikan kepada kami. <span class="required-mark">*</span></p>
                         <div
                             class="terms-content"
+                            id="terms-content"
+                            aria-describedby="terms-read-status"
                             tabindex="0"
                             role="region"
                             aria-label="Isi syarat dan ketentuan">
-                            Dengan ini, saya menyatakan bahwa data yang saya berikan dalam
-                            formulir/dokumen ini adalah benar, lengkap, dan sesuai dengan keadaan
-                            yang sebenarnya dan saya memberikan persetujuan kepada
-                            <strong>Dinas Komunikasi dan Informatika Kabupaten Subang</strong> untuk
-                            mengumpulkan, menyimpan, dan memproses
-                            <strong>data pribadi saya</strong> sesuai dengan
-                            <strong>kebijakan privasi</strong> dan peraturan perundang-undangan yang
-                            berlaku.
-                            <p class="terms-notification">Saya juga bersedia menerima pemberitahuan terkait status permohonan layanan TTE melalui nomor WhatsApp yang saya cantumkan dan email kedinasan yang terdaftar.</p>
+                            @include ('public.terms')
                         </div>
+                        <p id="terms-read-status" class="terms-read-status" role="status" aria-live="polite">Gulir isi Syarat dan Ketentuan sampai akhir untuk mengaktifkan persetujuan.</p>
+                        <noscript><p>Aktifkan JavaScript untuk membaca dan menyetujui Syarat dan Ketentuan.</p></noscript>
                         <label class="public-check terms-agreement">
                             <input
                                 type="checkbox"
                                 name="persetujuan"
                                 value="1"
                                 required
-                                @checked (old('persetujuan')) />
+                                disabled
+                                aria-describedby="terms-read-status" />
                             <span>Saya setuju dengan Syarat dan Ketentuan yang berlaku.</span>
                         </label>
                     </section>

@@ -24,6 +24,26 @@
     const signatureInput = document.getElementById('signature_data');
     const signatureStatus = document.getElementById('signature-status');
     const consent = form.querySelector('[name="persetujuan"]');
+    const terms = document.getElementById('terms-content');
+    const termsStatus = document.getElementById('terms-read-status');
+    let termsRead = false;
+    consent.checked = false;
+    consent.disabled = true;
+
+    function checkTermsEnd() {
+        // Hidden form sections have zero dimensions and must never unlock consent.
+        if (termsRead || !terms || terms.clientHeight <= 0) return;
+        if (terms.scrollHeight - terms.scrollTop - terms.clientHeight > 2) return;
+        termsRead = true;
+        consent.disabled = false;
+        termsStatus.textContent = 'Seluruh Syarat dan Ketentuan telah ditampilkan. Centang persetujuan untuk melanjutkan.';
+        refreshSubmit();
+    }
+    terms?.addEventListener('scroll', checkTermsEnd, { passive: true });
+    if (terms && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(checkTermsEnd).observe(terms);
+    }
+
     const profileKeys = ['nama_user', 'jabatan', 'opd'];
     const profileInputs = Object.fromEntries(
         profileKeys.map((key) => [key, document.getElementById(key)]),
@@ -119,12 +139,13 @@
     function refreshSubmit() {
         renderCertificateWarning();
         submit.disabled =
-            !matched || !signed || !consent.checked || !layanan.value || !whatsapp.checkValidity();
+            !matched || !signed || !termsRead || consent.disabled || !consent.checked || !layanan.value || !whatsapp.checkValidity();
     }
     function setMatch(value) {
         matched = value;
         details.hidden = !value;
         pending.hidden = value;
+        checkTermsEnd();
         refreshSubmit();
     }
     let modalReturnFocus = nik;
@@ -174,7 +195,10 @@
             }
         }
     });
-    consent.addEventListener('change', refreshSubmit);
+    consent.addEventListener('change', () => {
+        if (!termsRead) consent.checked = false;
+        refreshSubmit();
+    });
     layanan.addEventListener('change', () => {
         clearCertificateWarning();
         refreshSubmit();
@@ -336,6 +360,8 @@
         if (
             !matched ||
             !signed ||
+            !termsRead ||
+            consent.disabled ||
             !consent.checked ||
             !layanan.value ||
             !whatsapp.checkValidity()

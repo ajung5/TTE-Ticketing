@@ -2,6 +2,7 @@
 
 use App\Models\Ticket;
 use App\Models\User;
+use App\Models\WaMessageTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -15,8 +16,7 @@ it('loads favicon concept A for admin, verifier and public form', function () {
             $this->actingAs($admin)->get(route('admin.dashboard')),
             $this->actingAs($verifier)->get(route('tickets.index')),
             $this->get(route('public.form')),
-        ]
-        as $response
+        ] as $response
     ) {
         $response
             ->assertOk()
@@ -27,12 +27,12 @@ it('loads favicon concept A for admin, verifier and public form', function () {
     }
 });
 
-it('places icon-only collapse button on the outer edge of desktop sidebar', function () {
+it('places icon-only collapse button beside the app name in the sidebar header', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $this->actingAs($admin)
         ->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertSee('class="tte-sidebar-toggle tte-sidebar-edge-toggle"', false)
+        ->assertSee('class="tte-sidebar-toggle"', false)
         ->assertSee('data-sidebar-toggle', false)
         ->assertSee('aria-pressed="false"', false)
         ->assertSee('favicon.svg')
@@ -40,10 +40,8 @@ it('places icon-only collapse button on the outer edge of desktop sidebar', func
     $css = file_get_contents(public_path('css/tte-app.css'));
     $js = file_get_contents(public_path('js/tte-app.js'));
     expect($css)
-        ->toContain('TTE v53: centered outer-edge toggle')
-        ->toContain('.sidebar > .tte-sidebar-edge-toggle')
-        ->toContain('top: 50%;')
-        ->toContain('transform: translateY(-50%);')
+        ->toContain('.tte-sidebar-head .tte-sidebar-toggle')
+        ->not->toContain('.sidebar > .tte-sidebar-edge-toggle {')
         ->and($js)
         ->toContain('tte-sidebar-collapsed-v1')
         ->toContain('aria-label');
@@ -183,7 +181,7 @@ it('keeps admin management forms in responsive dialogs and presets editable', fu
     $this->actingAs($admin)
         ->get(route('admin.verifiers.index'))
         ->assertOk()
-        ->assertSee('tte-edit-verifier-' . $verifier->id)
+        ->assertSee('tte-edit-verifier-'.$verifier->id)
         ->assertSee('Nonaktifkan')
         ->assertSee('Simpan Perubahan');
     $this->get(route('admin.templates.index'))
@@ -246,7 +244,7 @@ it('keeps a local placeholder guide available at the last WhatsApp preset editor
     $response = $this->actingAs($admin)->get(route('admin.templates.index'))->assertOk();
     $html = $response->getContent();
     expect(substr_count($html, 'class="tte-preset-inline-guide"'))->toBe(
-        count(\App\Models\WaMessageTemplate::EVENTS),
+        count(WaMessageTemplate::EVENTS),
     );
     expect($html)
         ->toContain('Semua Placeholder dan Panduan Penulisan')
