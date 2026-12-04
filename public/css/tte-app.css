@@ -4317,7 +4317,7 @@ a.tte-page-item:focus-visible {
 }
 
 /* TTE v1.5.3: dedicated dark login layout — isolated from other guest pages. */
-html[data-theme='dark'] .auth-page.tte-login-page {
+html[data-theme] .auth-page.tte-login-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
@@ -4325,7 +4325,7 @@ html[data-theme='dark'] .auth-page.tte-login-page {
     min-height: 100vh;
     min-height: 100dvh;
     padding: 0;
-    background: var(--catalog-bg, #1c1f26);
+    background: var(--catalog-bg, #f5f7fc);
 }
 .tte-login-brand {
     position: relative;
@@ -4423,7 +4423,7 @@ html[data-theme='dark'] .auth-page.tte-login-page {
     background: #8bb3ff;
     box-shadow: 0 0 0 4px #8bb3ff22;
 }
-html[data-theme='dark'] .tte-login-intro h2 {
+html[data-theme] .tte-login-intro h2 {
     margin: 17px 0 10px;
     font-size: clamp(40px, 4.4vw, 70px);
     font-weight: 800;
@@ -4473,7 +4473,7 @@ html[data-theme='dark'] .tte-login-intro h2 {
     width: min(100%, 430px);
     min-width: 0;
 }
-html[data-theme='dark'] .tte-login-page .auth-card {
+html[data-theme] .tte-login-page .auth-card {
     width: 100%;
     max-width: none;
     padding: 0;
@@ -4539,7 +4539,7 @@ html[data-theme='dark'] .tte-login-page .auth-card {
     }
 }
 @media (max-width: 900px) {
-    html[data-theme='dark'] .auth-page.tte-login-page {
+    html[data-theme] .auth-page.tte-login-page {
         grid-template-columns: minmax(0, 1fr);
     }
     .tte-login-brand {
@@ -4565,7 +4565,7 @@ html[data-theme='dark'] .tte-login-page .auth-card {
     .tte-login-intro {
         margin: 25px 0 0;
     }
-    html[data-theme='dark'] .tte-login-intro h2 {
+    html[data-theme] .tte-login-intro h2 {
         font-size: 36px;
         margin: 9px 0 6px;
     }
@@ -5291,5 +5291,22 @@ html[data-theme='dark'] .tte-login-page .auth-card {
     }
     html[data-theme='dark'] .tte-internal .tte-survey-response-table tr {
         border-color: var(--catalog-border);
+    }
+}
+
+/* TTE-SESSION-THEME-20261204: retain the split login in the light theme. */
+@media screen {
+    html[data-theme='light'] .tte-login-page .tte-login-panel {
+        background: #f5f7fc;
+        color: #192b43;
+    }
+    html[data-theme='light'] .tte-login-page .auth-card h1 {
+        color: #192b43;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-intro h2 {
+        color: #f5f6fa;
+    }
+    html[data-theme] .tte-theme-toggle:disabled {
+        cursor: wait;
     }
 }

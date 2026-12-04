@@ -22,6 +22,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function (Request $request) {
     return redirect()->route($request->user() !== null ? 'dashboard' : 'public.form');
 });
+// Theme preference belongs to the current web session (guest or authenticated).
+Route::post('/preferensi-tema', function (Request $request) {
+    $data = $request->validate(['theme' => ['required', 'string', 'in:light,dark']]);
+    $request->session()->put('tte.theme', $data['theme']);
+
+    return response()->json(['theme' => $data['theme']])->header('Cache-Control', 'no-store, private');
+})->name('theme.update');
 Route::get('/tracking', [PublicTrackingController::class, 'show'])->name('public.tracking');
 Route::post('/tracking', [PublicTrackingController::class, 'search'])
     ->middleware('throttle:tte-tracking')

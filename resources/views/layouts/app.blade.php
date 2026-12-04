@@ -1,23 +1,11 @@
 <!doctype html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="{{ session('tte.theme') === 'dark' ? 'dark' : 'light' }}">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <meta name="theme-color" content="#23272f" />
-    @unless (request()->routeIs('login'))
-        <script>
-            // Apply the saved preference before styles load; dark is the default.
-            try {
-                const theme = localStorage.getItem('tte-theme-v1') === 'light' ? 'light' : 'dark';
-                document.documentElement.dataset.theme = theme;
-                document.querySelector('meta[name="theme-color"]').content =
-                    theme === 'dark' ? '#23272f' : '#f5f7fc';
-            } catch (_) {
-                /* The default also works when storage is blocked. */
-            }
-        </script>
-    @endunless
+    <meta name="theme-color" content="{{ session('tte.theme') === 'dark' ? '#23272f' : '#f5f7fc' }}" />
+    <meta name="tte-theme-endpoint" content="{{ route('theme.update', [], false) }}" />
     <title>
         @yield ('title', 'Layanan TTE')
         · TTE Ticketing

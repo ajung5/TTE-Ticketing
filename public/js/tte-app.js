@@ -319,16 +319,17 @@ document.addEventListener('submit', (event) => {
     }
 });
 
-/* Catalog appearance preference, shared by authenticated and public pages. */
+/* TTE-SESSION-THEME-20261204: Laravel session is the source of truth. */
 (() => {
     'use strict';
     const root = document.documentElement;
-    const key = 'tte-theme-v1';
     const toggles = [...document.querySelectorAll('[data-theme-toggle]')];
-    // Login is always dark: ignore cross-tab theme changes on this page.
-    if (document.querySelector('.tte-login-page')) return;
+    const endpoint = document.querySelector('meta[name="tte-theme-endpoint"]')?.content;
+    let pending = false;
+    let feedbackTimer;
+
     const apply = (value) => {
-        const theme = value === 'light' ? 'light' : 'dark';
+        const theme = value === 'dark' ? 'dark' : 'light';
         root.dataset.theme = theme;
         const dark = theme === 'dark';
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -339,20 +340,57 @@ document.addEventListener('submit', (event) => {
             toggle.title = dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap';
         }
     };
+    const feedback = (message) => {
+        const status = document.getElementById('clipboard-status');
+        if (!status) return;
+        status.textContent = message;
+        status.classList.add('visible', 'is-error');
+        clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+            status.classList.remove('visible', 'is-error');
+        }, 5000);
+    };
+
     apply(root.dataset.theme);
     for (const toggle of toggles) {
-        toggle.addEventListener('click', () => {
+        toggle.addEventListener('click', async () => {
+            if (pending || !endpoint) return;
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+            if (!csrf) return;
             const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-            apply(theme);
+            pending = true;
+            for (const item of toggles) item.disabled = true;
             try {
-                window.localStorage.setItem(key, theme);
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                    },
+                    body: JSON.stringify({ theme }),
+                });
+                if (response.status === 419 || response.status === 401) {
+                    feedback('Sesi telah berubah atau berakhir. Muat ulang halaman.');
+                    return;
+                }
+                if (!response.ok) throw new Error('Theme update failed');
+                const result = await response.json();
+                if (result.theme !== theme) throw new Error('Unexpected theme response');
+                apply(result.theme);
             } catch (_) {
-                /* Keep switching functional without persistence. */
+                feedback('Preferensi tema gagal disimpan. Silakan coba kembali.');
+            } finally {
+                pending = false;
+                for (const item of toggles) item.disabled = false;
             }
         });
     }
-    window.addEventListener('storage', (event) => {
-        if (event.key === key || event.key === null) apply(event.newValue);
+    // A restored history snapshot must not revive a previous session's theme.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) window.location.reload();
     });
 })();
 
