@@ -565,7 +565,9 @@
             @endif
 
             @if ($ticket->status === 'Done' && $waMessage)
-                @php ($notification = $ticket->whatsappNotifications->firstWhere( 'event_type', 'completed' ))
+                @php
+                    $notification = $ticket->whatsappNotifications->firstWhere( 'event_type', 'completed' );
+                @endphp
                 <section
                     class="card whatsapp-card"
                     id="tte-final-notification"
@@ -729,7 +731,9 @@
                             </button>
                         </form>
                     @endif
-                    @php ($canRelease = !$ticket->activities ->whereNotIn('action', ['claimed', 'released']) ->count())
+                    @php
+                        $canRelease = !$ticket->activities ->whereNotIn('action', ['claimed', 'released']) ->count();
+                    @endphp
                     <form method="post" action="{{ route('tickets.release', $ticket) }}" class="mt">
                         @csrf
                         <button type="submit" class="btn btn-ghost full" @disabled (!$canRelease)>
