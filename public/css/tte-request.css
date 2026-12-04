@@ -1306,24 +1306,6 @@
         background: var(--catalog-warning-bg);
         color: var(--catalog-warning);
     }
-    html[data-theme='dark']
-        .public-success--blocked
-        :is(
-            .tte-request-blocked__body,
-            .tte-request-blocked__advice,
-            .tte-request-blocked--danger
-        ) {
-        background: var(--catalog-panel);
-        color: var(--catalog-text);
-        border-color: var(--catalog-border);
-    }
-    html[data-theme='dark'] .public-success--blocked .tte-request-blocked :is(h1, p),
-    html[data-theme='dark'] .public-success--blocked .tte-request-blocked__advice p {
-        color: var(--catalog-secondary);
-    }
-    html[data-theme='dark'] .public-ticket-number {
-        color: var(--catalog-link);
-    }
 }
 
 /* Keep consent checkbox and signature outside the scroll area. */
@@ -1424,4 +1406,101 @@
 }
 .public-request-v5 .consent-section .terms-read-status {
     color: #e3efe8;
+}
+
+/* TTE-CONTRAST-20261204: request form and certificate dialog states. */
+@media screen {
+    html[data-theme='dark'] .public-request-v5 .request-email-access-notice {
+        color: var(--catalog-text);
+    }
+    /* The yellow warning retains its own dark text in both modes. */
+    html[data-theme] .public-request-v5 .request-email-access-notice__toggle,
+    html[data-theme] .public-request-v5 .request-email-access-notice__icon {
+        color: #272b32;
+    }
+    html[data-theme='dark'] .public-request-v5 .request-email-access-notice__body {
+        color: var(--catalog-text);
+        background: var(--catalog-panel);
+    }
+    html[data-theme] .public-request-v5 .wa-phone-input #no_wa::placeholder {
+        color: var(--tte-readable-muted);
+        opacity: 1;
+    }
+    html[data-theme] .public-request-v5 :is(label input, label select, textarea, .wa-phone-input) {
+        border-color: var(--tte-control-border);
+    }
+    html[data-theme] .public-request-v5 .wa-phone-input #no_wa {
+        border: 0;
+        background: transparent;
+    }
+    html[data-theme='dark'] .public-request-v5 :is(.request-entry, .request-details) {
+        border-color: var(--catalog-border);
+    }
+    html[data-theme='dark'] .public-request-v5 .directory-lookup-status {
+        color: var(--catalog-link);
+    }
+    html[data-theme='dark'] .public-request-v5 #nik-status {
+        color: var(--catalog-link);
+    }
+    /* Consent is a deliberately dark inset even when the surrounding page is light. */
+    html[data-theme='light'] .public-request-v5 .consent-section {
+        color: #fff;
+    }
+    html[data-theme='dark'] .public-request-v5 .consent-section {
+        background: var(--catalog-panel);
+        border-color: var(--catalog-border);
+        color: var(--catalog-text);
+    }
+    html[data-theme='dark'] .public-request-v5 .terms-content {
+        background: var(--catalog-raised);
+        color: var(--catalog-text);
+        border-color: var(--tte-control-border);
+    }
+    html[data-theme='dark'] .public-request-v5 .terms-content a {
+        color: var(--catalog-link);
+    }
+    html[data-theme='dark'] .public-request-v5 .consent-section .terms-read-status {
+        color: var(--catalog-secondary);
+    }
+    html[data-theme] .public-request-v5 .terms-agreement:has(input:disabled) {
+        opacity: 1;
+        cursor: not-allowed;
+    }
+    html[data-theme] .public-request-v5 .terms-agreement:has(input:disabled) span {
+        color: #cbd5e1;
+    }
+    html[data-theme='light'] .public-request-v5 #public-submit:disabled {
+        opacity: 1;
+        background: #e3e8ef;
+        color: #52617b;
+        border-color: #9aa9bc;
+    }
+    html[data-theme='dark'] .public-request-v5 #public-submit:disabled {
+        opacity: 1;
+        background: var(--catalog-hover);
+        color: var(--catalog-muted);
+        border-color: var(--tte-control-border);
+    }
+    html[data-theme='dark'] .certificate-dialog .certificate-dialog__expiry {
+        color: var(--catalog-warning);
+    }
+    html[data-theme='dark'] .certificate-dialog .certificate-dialog__note {
+        color: var(--catalog-secondary);
+    }
+    html[data-theme='dark'] .certificate-dialog .certificate-dialog__primary {
+        background: var(--catalog-primary);
+        border-color: var(--catalog-primary);
+        color: #fff;
+    }
+    html[data-theme='dark'] .certificate-dialog .certificate-dialog__primary:hover {
+        background: #245ed0;
+        border-color: #245ed0;
+        color: #fff;
+    }
+    /* Keep original signature ink visible; do not invert evidence or logos. */
+    html[data-theme] .public-request-v5 #signature-pad {
+        background: #fff;
+        border-color: #7c8ca4;
+        color-scheme: light;
+    }
 }

@@ -219,3 +219,26 @@
         gap: 18px;
     }
 }
+
+/* TTE-CONTRAST-20261204: compact AMS and choice boundaries. */
+@media screen {
+    html[data-theme='light'] .tte-compact-workspace .ams-actions {
+        background: #fff;
+        border-color: #7c8ca4;
+    }
+    html[data-theme='dark'] .tte-compact-workspace .ams-actions {
+        background: var(--catalog-panel);
+        border-color: var(--tte-control-border);
+    }
+    html[data-theme] .ams-choices .ams-choice {
+        border-color: var(--tte-control-border);
+    }
+    html[data-theme='light'] .ams-choices .ams-choice:has(input:checked) {
+        border-color: #438467;
+    }
+    html[data-theme='dark'] .ams-choices .ams-choice:has(input:checked) {
+        border-color: #7698d9;
+        background: var(--catalog-info-bg);
+        color: #c7daff;
+    }
+}

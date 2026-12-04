@@ -241,3 +241,26 @@
         background: var(--catalog-success-bg);
     }
 }
+
+/* TTE-CONTRAST-20261204: survey readability and rating states. */
+@media screen {
+    html[data-theme='light'] .survey-scale-caption {
+        color: #52617b;
+    }
+    html[data-theme='dark'] .survey-question {
+        border-color: var(--catalog-border);
+    }
+    html[data-theme] .survey-score span {
+        border-color: var(--tte-control-border);
+    }
+    html[data-theme='light'] .survey-score input:checked + span {
+        border-color: #315ca8;
+    }
+    html[data-theme='dark'] .survey-score input:checked + span {
+        border-color: #7698d9;
+    }
+    html[data-theme] .survey-score input:focus-visible + span {
+        outline: 2px solid var(--tte-focus-ring);
+        outline-offset: 3px;
+    }
+}
