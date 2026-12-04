@@ -69,7 +69,13 @@ persetujuan pengelola.
 menjalankan `migrate:fresh` pada database produksi. Rollback source harus
 mempertimbangkan kompatibilitas migrasi/skema dan data yang telah berubah.
 
-## 5. Kebijakan baseline saat ini
+## 5. Baseline versi dan riwayat kebijakan
+
+- Metadata versi aplikasi disiapkan menjadi `1.7.0` (Notification & Service Automation Update), berdasarkan source baseline `99579cd9`. Versi rilis sebelumnya adalah `1.6.0`.
+- Penetapan minor version mengikuti penambahan fitur kompatibel, khususnya otomatisasi notifikasi AMS, Notification Management Center dan Smart Auto-Close. Nomor patch Python tetap terpisah dari versi aplikasi.
+- Persetujuan rilis, regression test, UAT, pencatatan commit final, tag dan deployment merupakan langkah terpisah. Periksa `VERSION` untuk nilai aktual; jangan menganggap metadata sebagai bukti deployment production.
+
+### Riwayat baseline awal
 
 - `VERSION` dimulai dari `1.0.0` agar perilaku footer lama tetap konsisten.
 - Ini adalah **metadata konfigurasi awal**, bukan klaim bahwa rilis `v1.0.0`

@@ -118,6 +118,14 @@ class SendApplicantNotification implements ShouldQueue {
     }
 
     public static function message(array $payload): string {
-        return "Permohonan TTE Anda telah tercatat.\nNomor tiket: {$payload['ticket_number']}\nLayanan: {$payload['service']}\nLacak tiket: {$payload['tracking_url']}\nMasukkan nomor tiket dan email/NIP/NIK pemohon untuk melihat status.\nDiskominfo Kabupaten Subang. Petugas tidak meminta OTP, password, atau passphrase.";
+        return "Permohonan Layanan TTE Anda telah tercatat.\n\n" .
+            "Nomor tiket: *{$payload['ticket_number']}*\n" .
+            "Layanan: *{$payload['service']}*\n" .
+            "Lacak tiket: {$payload['tracking_url']}\n" .
+            "Masukkan *nomor tiket dan email/NIP/NIK pemohon* untuk melihat status Tiket.\n\n" .
+            "Terima Kasih,\n" .
+            "Diskominfo Kabupaten Subang.\n\n" .
+            "_*Jangan bagikan passphrase, OTP, atau password kepada siapa pun.*_\n" .
+            '*#AmanBikinNyaman*';
     }
 }

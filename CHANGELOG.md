@@ -4,7 +4,33 @@ Format ini memisahkan **versi rilis aplikasi** dari **identitas perubahan**. Nom
 `VERSION` hanya naik saat sebuah rilis disetujui; perubahan pada branch `main`
 tidak dengan sendirinya menjadi rilis production.
 
-## [Belum dirilis] — 2026-12-04
+## [Unreleased]
+
+Belum ada catatan perubahan untuk rilis berikutnya.
+
+## [1.7.0] - 2026-12-04
+
+**Notification & Service Automation Update**
+
+### Fitur
+
+- **FEAT-20261204-001 — Notifikasi AMS via Fonnte.** Integrasi outbox untuk hasil AMS, konfirmasi tindakan Reset/Pembaruan/Pendaftaran, kirim ulang tautan serta Selesai + Survei. Mempertahankan fallback manual dan mencegah duplikasi berdasarkan revisi/event. (`ba8e948e`, `bdff2475`)
+- **FEAT-20261204-002 — Observabilitas pengiriman.** Metadata provider dan command `tte:notification-status`, diagnosis konfigurasi, monitoring worker dan recovery antrean. Penerimaan API tidak disamakan dengan delivery. (`f9ef5f92`, `80668144`)
+- **FEAT-20261204-003 — Notification Management Center.** Navigasi kategori, pencarian, editor preset, quick insert placeholder, preview dan pengujian preset tersimpan dengan data fiktif; pengiriman uji dibatasi, membutuhkan konfirmasi admin dan dicatat dalam audit log. (`2b76ccb4`)
+- **FEAT-20261204-004 — Smart Auto-Close.** Pengaturan admin, deadline awal 24 jam, peringatan, validasi kelayakan berdasarkan AMS dan notifikasi, scheduler, audit trail sistem, penutupan administratif yang terpisah dari penerbitan SE, serta monitoring dan filter laporan metode penutupan. Nonaktif secara default; tidak mendaftarkan tiket historis secara massal. (`2b76ccb4`)
+
+### Perbaikan
+
+- **FIX-20261204-001 — Filtering status SE.** Issued/Aktif diarahkan ke Reset Passphrase; Expired/Revoke ke Pembaruan. Masa berlaku ditampilkan pada warning; pilihan divalidasi kembali di backend berdasarkan direktori. Issued yang melewati masa berlaku diperlakukan sebagai Expired. Aturan pemeriksaan AMS petugas tetap berlaku. (`99579cd9`)
+- **FIX-20261204-002 — Blade dan assertion tema.** Perapihan blok PHP di Blade serta assertion HTML yang toleran terhadap pemformatan. (`56837c40`, `acd76bb0`, `c49a5505`)
+
+### Dokumentasi, deployment, dan kompatibilitas
+
+- README memuat command Fonnte, worker, scheduler, database, diagnosis, recovery serta prosedur pengaktifan auto-close.
+- Rilis ini mencakup perubahan skema dari integrasi outbox/AMS dan auto-close: periksa migration pending sebelum deployment; pertahankan APP_KEY, data existing, konfigurasi dan preset yang dikustomisasi.
+- Siapkan rilis dari baseline source `99579cd9`; penerapan metadata versi ini tidak membuat tag, tidak melakukan deployment, dan bukan bukti bahwa regression test atau UAT telah lulus.
+
+### Pembaruan akun dan formulir
 
 - Lacak Tiket dipindahkan ke baris atas sebelum kop instansi, sejajar sakelar tema.
 - Himbauan akses email dinas menjadi panel buka-tutup kuning dengan arahan pembuatan akun bagi pemohon yang belum memiliki email.

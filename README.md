@@ -4,11 +4,23 @@
 
 Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi diperbarui untuk **v1.6.0 — 4 Desember 2026**, berdasarkan commit `4068155f989224827584c79aa71d525c3f3b430c`.
+> Dokumentasi disiapkan untuk **v1.7.0 — 4 Desember 2026 (Notification & Service Automation Update)**, berdasarkan baseline source `99579cd9f5515a1524689711b13a0de1083f7707`. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
 
-## Baru pada v1.6.0
+<!-- TTE_RELEASE_1_7_0 -->
+## Baru pada v1.7.0 — Notification & Service Automation Update
+
+- **Notifikasi AMS via Fonnte:** hasil faktual AMS dapat langsung masuk outbox; Reset Passphrase, Pembaruan dan Pendaftaran memerlukan konfirmasi tindakan layanan. Tindakan resmi tetap dilakukan melalui AMS BSrE. Pengiriman ulang tautan dan Selesai + Survei mengikuti workflow yang berlaku; WhatsApp manual tetap menjadi fallback terkontrol.
+- **Observabilitas notifikasi:** metadata ID pesan/request, respons awal provider, status HTTP, jumlah percobaan, dan waktu penerimaan; command pemeriksaan, diagnosis, recovery antrean dan uji pengiriman tersedia. `provider_accepted` bukan bukti pesan diterima pemohon.
+- **Notification Management Center:** kategori, pencarian, editor preset, placeholder, live preview dengan data fiktif serta uji pengiriman preset tersimpan oleh admin dengan konfirmasi, rate limit dan audit log. Preset yang sudah dikustomisasi tetap dipertahankan.
+- **Smart Auto-Close:** batas penanganan awal 24 jam, peringatan 4 jam sebelumnya, syarat AMS dan bukti tindakan/notifikasi, scheduler setiap menit, monitoring serta filter metode penutupan. Nonaktif secara default; hanya tiket baru diambil atau dialihkan setelah pengaktifan yang memperoleh deadline. Tiket belum tuntas tetap Diproses. Tidak ada backfill otomatis.
+- **Filtering permohonan:** Issued/Aktif diarahkan ke Reset Passphrase; Expired atau Revoke diarahkan ke Pembaruan. Tanggal berakhir SE ditampilkan pada warning; validasi ulang dilakukan di server. Status Revoke tetap membutuhkan pemeriksaan kebutuhan penerbitan ulang oleh petugas AMS.
+- **Kualitas dan UX:** perbaikan tampilan akun/formulir, kompatibilitas formatting Blade/PHP dan assertion tema yang tidak bergantung pada whitespace.
+
+**Checklist sebelum rilis production:** backup database dan penyimpanan privat; periksa migration pending, jalankan migrasi pada staging; pastikan queue worker `notifications,default` dan scheduler aktif; jalankan full regression test pada database pengujian terisolasi; uji Fonnte dengan nomor sendiri dan jalankan `php artisan tte:auto-close-tickets --dry-run` sebelum mengaktifkan auto-close. Lihat [operasional Fonnte](#operasional-notifikasi-fonnte-dan-queue), [Smart Auto-Close](#notification-management-center-dan-smart-auto-close-24-jam) dan [catatan perubahan](CHANGELOG.md).
+
+## Fitur dasar v1.6.0
 
 - **Pimpinan:** hanya dashboard pemantauan dan pengaturan profil. Statistik harian, mingguan, bulanan, tahunan/custom serta performa tiap verifikator. Admin dapat membuat akun melalui **Akun Pimpinan → Tambah Akun Pimpinan** (`/admin/pimpinan`); perintah `php artisan tte:create-leader` tetap tersedia.
 - **Tanda terima pemohon:** nomor tiket + link tracking via Fonnte dan SMTP existing. Aktifkan kedua kanal melalui `.env`, jalankan queue worker `notifications,default` dan scheduler. Tindakan AMS tetap dilakukan manual di BSrE; notifikasi tindak lanjut dapat diantrekan otomatis melalui Fonnte dengan `TTE_AMS_WA_ENABLED=true`.
@@ -28,11 +40,11 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 - Naskah S&K tanggal 4 Desember 2026 mencakup 10 bagian, nama layanan TTE Ticketing, dan kontak `diskominfo@subang.go.id`. Contoh kategori data spesifik yang tidak diminta formulir dihapus dari template. Isi lainnya mengikuti naskah pengelola, bukan hasil audit kepatuhan hukum.
 - Persetujuan baru bisa dicentang setelah seluruh isi S&K ditampilkan hingga bagian akhir. Checkbox tidak otomatis dicentang. Ini kontrol interaksi browser, bukan bukti bahwa pengguna memahami naskah; backend tetap mewajibkan persetujuan.
 - Tombol **Lacak Tiket** berada di atas kop instansi, sejajar dengan sakelar tema. Toggle sidebar desktop berada di dekat nama aplikasi.
-- Tidak memerlukan migrasi, perubahan `.env`, atau build Vite. Setelah memasang perubahan, jalankan `php artisan optimize:clear` dan `php artisan view:cache`. Versi rilis tetap 1.6.0 sampai rilis baru ditetapkan.
+- Khusus pembaruan akun dan formulir di atas, tidak diperlukan migrasi atau perubahan `.env`. Rilis v1.7.0 secara keseluruhan mencakup fitur lain yang membutuhkan pemeriksaan migration pending. Setelah pemasangan, jalankan `php artisan optimize:clear` dan `php artisan view:cache`.
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.6.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.7.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |
