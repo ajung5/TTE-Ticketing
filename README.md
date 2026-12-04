@@ -11,7 +11,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 ## Baru pada v1.6.0
 
 - **Pimpinan:** hanya dashboard pemantauan dan pengaturan profil. Statistik harian, mingguan, bulanan, tahunan/custom serta performa tiap verifikator. Admin dapat membuat akun melalui **Akun Pimpinan → Tambah Akun Pimpinan** (`/admin/pimpinan`); perintah `php artisan tte:create-leader` tetap tersedia.
-- **Tanda terima pemohon:** nomor tiket + link tracking via Fonnte dan SMTP existing. Aktifkan kedua kanal melalui `.env`, jalankan queue worker `notifications,default` dan scheduler. Tindakan serta notifikasi tindak lanjut AMS tetap mengikuti alur existing.
+- **Tanda terima pemohon:** nomor tiket + link tracking via Fonnte dan SMTP existing. Aktifkan kedua kanal melalui `.env`, jalankan queue worker `notifications,default` dan scheduler. Tindakan AMS tetap dilakukan manual di BSrE; notifikasi tindak lanjut dapat diantrekan otomatis melalui Fonnte dengan `TTE_AMS_WA_ENABLED=true`.
 - **Tracking:** `/tracking`, dengan nomor tiket + email/NIP/NIK terverifikasi. Data pribadi lengkap dan catatan internal tidak ditampilkan.
 - **Form/UI:** hapus field NIP tambahan, pertahankan NIP direktori, area scroll ketentuan, tab ruang kerja verifikator dan grid AMS yang lebih ringkas.
 
@@ -66,6 +66,7 @@ Perubahan profil dan inisial **tidak memerlukan migrasi database**. Uji pada lin
 6. [Instalasi production baru (VPS dan aaPanel)](#6-instalasi-production-baru-vps-dan-aapanel)
 7. [Pembaruan deployment pada database existing](#7-pembaruan-deployment-pada-database-existing)
 8. [Konfigurasi Google Sheets, email, WhatsApp, dan scheduler](#8-konfigurasi-google-sheets-email-whatsapp-dan-scheduler)
+   - [Operasional notifikasi Fonnte dan queue](#operasional-notifikasi-fonnte-dan-queue)
 9. [Pengujian dan pemeriksaan penerimaan](#9-pengujian-dan-pemeriksaan-penerimaan)
 10. [Operasional, keamanan, dan backup](#10-operasional-keamanan-dan-backup)
 11. [Troubleshooting](#11-troubleshooting)
@@ -141,18 +142,18 @@ Tiket mempunyai nomor unik. Tombol **Lepas Tiket** hanya dapat digunakan sebelum
    | 5 | Kesesuaian dan rekomendasi layanan | Muncul saat perlu penilaian atau klarifikasi. Kondisi yang sudah pasti, seperti SE dicabut, langsung menghasilkan arahan di ringkasan. |
 
 3. Periksa **Ringkasan & tindak lanjut**, tambahkan catatan bila perlu, lalu klik **Simpan Hasil Pemeriksaan AMS**. Mengganti jawaban sebelumnya mengosongkan pilihan pada tahap berikutnya. Saat tiket dibuka lagi, form menampilkan hasil tersimpan.
-4. Ikuti panel **Tindakan Berikutnya**. Verifikator mengirim pesan WhatsApp secara manual dan mengonfirmasi pengiriman pada tiket. Untuk koreksi jenis layanan, lanjutkan dengan **Kembalikan Permohonan**. Untuk **Pendaftaran Diproses**, konfirmasi pengiriman menyelesaikan penanganan administratif.
-5. Setelah tiket **Selesai**, kirim notifikasi akhir beserta tautan survei. Admin dapat membaca hasil survei yang telah diisi pemohon.
+4. Ikuti panel **Tindakan Berikutnya**. Jika Fonnte AMS aktif, hasil faktual yang relevan otomatis masuk antrean; untuk Reset, Pembaruan dan Pendaftaran Diproses, konfirmasi tindakan AMS yang benar-benar telah dilakukan saat menyimpan pemeriksaan atau gunakan tombol kirim Fonnte. Konfirmasi tindak lanjut setelah memeriksa status penyedia. Jika kanal dinonaktifkan atau fallback manual tersedia, kirim melalui WhatsApp manual. Untuk koreksi layanan, lanjutkan dengan **Kembalikan Permohonan**; konfirmasi Pendaftaran Diproses menyelesaikan penanganan administratif.
+5. Setelah tiket **Selesai**, notifikasi akhir beserta tautan survei otomatis diantrekan jika Fonnte AMS aktif; jika tidak, gunakan alur manual. Admin dapat membaca hasil survei yang telah diisi pemohon.
 
-**WhatsApp tidak terintegrasi dengan API pengiriman.** Di desktop sistem membuka WhatsApp Web; di mobile sistem mencatat pembukaan lalu menyediakan tombol **Buka Aplikasi WhatsApp** (`whatsapp://`) dan fallback browser. Kedua jalur tetap memerlukan pengiriman pesan dan konfirmasi manual pada tiket. Untuk Notifikasi 4, gunakan **Konfirmasi WA & Selesaikan Administrasi**. Membuka tautan tidak membuktikan pesan terkirim/diterima; membuka ulang pesan identik tidak membatalkan konfirmasi yang masih berlaku, sementara perubahan isi notifikasi memerlukan konfirmasi ulang.
+**WhatsApp menggunakan Fonnte API untuk pengiriman otomatis dan tetap menyediakan WhatsApp Web/native sebagai fallback manual.** Tindakan layanan di AMS BSrE tetap dilakukan oleh verifikator, bukan oleh Fonnte. `provider_accepted` bukan bukti pesan sampai; verifikator tetap mengonfirmasi tindak lanjut bila diperlukan. Jalur manual mencatat pembukaan dan konfirmasi petugas. Jangan mengirim ulang melalui jalur manual saat API sedang mengantre, memproses, sudah menerima, atau hasilnya belum pasti. Lihat [panduan operasional Fonnte dan queue](#operasional-notifikasi-fonnte-dan-queue).
 
 ### Aturan khusus: Penerbitan SE (`Pendaftaran`)
 
 1. Jika pada AMS akun **belum diaktivasi** (`not_activated`), sistem memilih **Notifikasi 4 — Pendaftaran Diproses**, **bukan** `Aktivasi Akun Diperlukan`.
 2. Pesan Pendaftaran Diproses memberikan arahan aktivasi kepada pemohon, tanpa menyatakan SE sudah terbit.
-3. Ketika verifikator **mengonfirmasi pengiriman Notifikasi 4** melalui **Konfirmasi WA & Selesaikan Administrasi**, sistem **otomatis menutup tiket sebagai `Done`** dalam transaksi yang sama.
+3. Setelah Notifikasi 4 dikirim melalui Fonnte (diterima penyedia) atau jalur manual, verifikator menggunakan **Konfirmasi Tindak Lanjut & Selesaikan Administrasi** (API) atau **Konfirmasi WA & Selesaikan Administrasi** (manual); sistem **otomatis menutup tiket sebagai `Done`** dalam transaksi yang sama.
 4. Hasil tersimpan sebagai `actual_process = registration_followup` dan `service_outcome = registration_processed`.
-5. Setelah `Done`, verifikator mengirim **Notifikasi Selesai + Survei** secara manual melalui WhatsApp Web (desktop) atau aplikasi WhatsApp (mobile).
+5. Setelah `Done`, **Notifikasi Selesai + Survei** otomatis diantrekan jika Fonnte AMS aktif. Jalur WhatsApp Web/native tetap tersedia sesuai status notifikasi.
 6. **Status Done pada skenario ini berarti tindak lanjut administratif selesai, bukan akun sudah aktif atau SE sudah diterbitkan.** Jangan menghitungnya sebagai jumlah sertifikat yang benar-benar terbit.
 
 Alur di atas juga berlaku saat event yang dipilih adalah `registration` pada tiket `Pendaftaran` lain. Jika sistem memilih event berbeda berdasarkan AMS (misalnya `certificate_not_issued`, `certificate_revoked`, atau koreksi layanan), **jangan menganggap tiket otomatis selesai** hanya karena WhatsApp sudah dikonfirmasi.
@@ -167,17 +168,17 @@ Alur di atas juga berlaku saat event yang dipilih adalah `registration` pada tik
 - Jika SE `revoked`, sistem mengarahkan **Penerbitan Ulang** dan tidak menyelesaikan tiket selama belum memenuhi syarat.
 - Sertifikat `expired` pada permohonan yang tidak sesuai dapat mengarah ke koreksi **Pembaruan**; sertifikat yang masih expired tidak boleh dianggap selesai.
 - Untuk jalur penyelesaian melalui tombol **Tandai Selesai**, backend mensyaratkan akun `activated`, WA `verified`, SE `issued`, dan masa berlaku `active`. Hasil layanan aktual dicatat pada tiket.
-- Sistem mencatat apabila konfirmasi notifikasi antara belum ditemukan. Karena itu, prosedur operasional tetap mewajibkan petugas memastikan pesan sudah dikirim sebelum menutup penanganan.
+- Pada Fonnte AMS aktif, penutupan tiket dengan event tindakan layanan (`reset`, `renewal`, `registration`) dibatasi jika notifikasi belum dibuat dan belum ada konfirmasi manual. Notifikasi `queued`/`sending` juga menghalangi penutupan. Tetap periksa hasil pengiriman sebelum menutup penanganan; keberadaan record saja bukan bukti delivery.
 
 ### Kirim ulang tautan AMS BSrE
 
-**Pengiriman pertama** mengikuti alur **Pemeriksaan AMS**. Simpan hasil pemeriksaan, lalu kirim dan konfirmasikan pemberitahuan WhatsApp pada **Notifikasi Sesuai AMS**. Konfirmasi WhatsApp dilakukan setelah pesan kepada pemohon dikirim.
+**Pengiriman pertama** mengikuti alur **Pemeriksaan AMS**. Simpan hasil pemeriksaan beserta konfirmasi tindakan bila relevan. Jika Fonnte AMS aktif, notifikasi yang memenuhi syarat masuk antrean otomatis; periksa status pada **Notifikasi Sesuai AMS** dan konfirmasikan tindak lanjut. Jalur manual tetap tersedia sesuai status.
 
 Jika tautan perlu dikirim ulang, verifikator pemilik tiket dapat menggunakan panel **Kirim Ulang Tautan AMS BSrE** pada tiket **Diproses** atau **Selesai** dengan sumber selain simulasi.
 
 1. Kirim ulang tautan resmi melalui AMS BSrE. Pilih jenis tautannya di tiket: **Aktivasi akun**, **Pembaruan sertifikat**, **Verifikasi nomor WhatsApp**, atau **Reset Passphrase**.
 2. Pilih satu alasan: **Tautan belum diterima**, **Tautan kedaluwarsa**, atau **Tautan tidak dapat dibuka**. Centang konfirmasi tindakan di AMS dan klik **Catat Kirim Ulang & Siapkan Notifikasi WA**. Untuk verifikasi nomor, BSrE mengirim tautan langsung melalui chat WhatsApp ke nomor pemohon. Untuk aktivasi, pembaruan sertifikat, dan reset passphrase, BSrE mengirim tautan ke email dinas pemohon.
-3. Dari riwayat, buka WhatsApp, kirim pemberitahuan, lalu pilih **Saya Sudah Mengirim Pesan**. Konfirmasi ini mencatat pemberitahuan dari petugas. Pemohon membuka tautan dari BSrE di kanal yang sesuai.
+3. Jika Fonnte AMS aktif, pencatatan tindakan kirim ulang mengantrekan pemberitahuan WhatsApp secara otomatis. Periksa hasil penyedia dan konfirmasikan tindak lanjut; jika memakai jalur manual, buka WhatsApp lalu pilih **Saya Sudah Mengirim Pesan** setelah pengiriman. Pemohon membuka tautan dari BSrE di kanal yang sesuai.
 
 Batasnya **5 pengiriman ulang per tiket dalam 24 jam**, dengan jeda minimal **2 menit** antara dua pengiriman ulang untuk seluruh jenis tautan. Catatan pengiriman pertama dari versi sebelumnya tampil sebagai arsip baca-saja dan dikecualikan dari kedua batas. Setelah pengalihan, petugas baru mencatat tindakannya sendiri.
 
@@ -188,6 +189,19 @@ Jika hasil AMS dan klarifikasi menunjukkan jenis layanan perlu diajukan ulang, s
 ## 3. Notifikasi WhatsApp dan hasil pelayanan
 
 Aplikasi mengenali 15 jenis notifikasi WhatsApp. Pesan mengikuti hasil AMS atau tindakan yang sedang dilakukan pada tiket.
+
+**Trigger pengiriman otomatis (Fonnte):**
+
+| Event | Trigger |
+| --- | --- |
+| `ticket_received` | Permohonan nyata tercatat, kanal WA aktif |
+| `activation_required`, `unverified`, `certificate_not_issued`, `certificate_revoked`, `service_mismatch`, `issuance_required`, `unregistered` | Simpan hasil AMS yang relevan |
+| `reset`, `renewal`, `registration` | Simpan AMS dengan konfirmasi tindakan telah dilakukan atau tombol kirim Fonnte |
+| `completed` | Tiket menjadi `Done` |
+| `activation_link`, `renewal_link`, `wa_verify_link`, `reset_resend` | Catat tindakan kirim ulang tautan resmi di AMS |
+| `ready_for_completion` | Tidak membuat pesan antara; mengikuti alur penyelesaian |
+
+Semua event selain tanda terima memerlukan `TTE_AMS_WA_ENABLED=true` dan kanal WA aktif. Riwayat manual dan revisi yang tidak berlaku dapat mencegah pengiriman ulang. Penerimaan API tidak otomatis menandai pesan diterima pemohon. Lihat [operasional notifikasi Fonnte dan queue](#operasional-notifikasi-fonnte-dan-queue).
 
 | Event | Judul notifikasi |
 | --- | --- |
@@ -234,7 +248,7 @@ Laporan admin menampilkan status tiket, kategori hasil AMS, rekap per layanan/ve
 
 ## 4. Arsitektur dan persyaratan
 
-**Komponen utama:** Laravel 13, PHP 8.3+, database SQLite/MySQL/PostgreSQL sesuai driver aplikasi, session/cache/queue Laravel, Google Sheets API (sinkronisasi direktori), SMTP (notifikasi inbox/reset password), dan WhatsApp Web/native (pengiriman manual).
+**Komponen utama:** Laravel 13, PHP 8.3+, database SQLite/MySQL/PostgreSQL sesuai driver aplikasi, session/cache/queue Laravel, Google Sheets API (sinkronisasi direktori), SMTP (notifikasi inbox/reset password), Fonnte API (pengiriman otomatis), dan WhatsApp Web/native (fallback manual).
 
 | Komponen | Kebutuhan |
 | --- | --- |
@@ -626,9 +640,324 @@ Saat tiket baru berstatus `Open` diterima dari formulir publik internal Laravel,
 
 Reset password admin/verifikator menggunakan `app/Notifications/TtePasswordResetNotification.php` dan dikirim ke **email akun masing-masing** (bukan inbox operasional). Admin dapat mengirim tautan reset dari **Manajemen Verifikator**. Konfigurasi `MAIL_*` harus menunjuk SMTP valid pada production. Petunjuk rinci: [`docs/PANDUAN-EMAIL-SMTP-DAN-RESET.md`](docs/PANDUAN-EMAIL-SMTP-DAN-RESET.md).
 
-### WhatsApp Web dan aplikasi native
+### WhatsApp Fonnte API, Web, dan aplikasi native
 
-WhatsApp **tidak mengirim pesan otomatis**. Di desktop petugas memakai WhatsApp Web; pada mobile sistem menyiapkan tautan langsung ke aplikasi WhatsApp dan fallback browser setelah pembukaan dicatat. Kirim pesan secara manual, kembali ke tiket, lalu tekan **Saya Sudah Mengirim Pesan**. Template dikelola admin; placeholder seperti `{nama_pemohon}`, `{nomor_tiket}`, `{hasil_aktual}`, dan `{survey_url}` dirender oleh aplikasi.
+Pengiriman otomatis menggunakan Fonnte dan database outbox `applicant_notifications`. Template hasil AMS tetap dikelola admin; placeholder seperti `{nama_pemohon}`, `{nomor_tiket}`, `{hasil_aktual}`, dan `{survey_url}` dirender oleh aplikasi. Tanda terima dikirim dengan flag WA aktif; hasil AMS, notifikasi akhir dan pemberitahuan kirim ulang memerlukan flag AMS aktif. Event tindakan layanan memerlukan konfirmasi tindakan AMS. Pengiriman ulang hasil identik menggunakan kunci revisi agar tidak terjadi duplikasi; notifikasi lama yang masih mengantre dapat ditandai `superseded`. WhatsApp Web/native merupakan fallback manual. Tiket simulasi tidak mengirim pesan nyata.
+
+### Operasional notifikasi Fonnte dan queue
+
+<!-- TTE_NOTIFICATION_RUNBOOK_START -->
+
+Panduan ini berlaku untuk integrasi Fonnte dan trigger AMS pada branch `main` setelah commit `bdff2475`. Jalankan perintah dari root repository. Contoh lokal macOS: `cd ~/Dev/TTE-Ticketing`. Pada production gunakan direktori deployment dan user layanan yang sesuai; kelola worker melalui Supervisor/systemd serta scheduler melalui cron yang sudah dikonfigurasi, bukan menjalankan worker ganda.
+
+#### 1. Konfigurasi dan persiapan
+
+Tambahkan atau sesuaikan variabel berikut pada `.env` (pertahankan kredensial asli; jangan commit `.env`):
+
+```dotenv
+TTE_APPLICANT_WA_ENABLED=true
+TTE_AMS_WA_ENABLED=true
+FONNTE_TOKEN=TOKEN_FONNTE_VALID
+TTE_APPLICANT_EMAIL_ENABLED=false
+QUEUE_CONNECTION=database
+DB_QUEUE_RETRY_AFTER=90
+```
+
+Aktifkan email pemohon hanya jika SMTP sudah dikonfigurasi dan diuji. Token pada contoh adalah placeholder. `retry_after` harus lebih besar daripada timeout worker (60 detik). Pada development, jika variabel shell menimpa `.env`, gunakan:
+
+```bash
+cd ~/Dev/TTE-Ticketing
+unset FONNTE_TOKEN TTE_APPLICANT_WA_ENABLED TTE_AMS_WA_ENABLED TTE_APPLICANT_EMAIL_ENABLED QUEUE_CONNECTION DB_QUEUE_CONNECTION
+php artisan config:clear
+php artisan migrate:status
+```
+
+Jika ada migrasi outbox, metadata provider, atau revisi AMS yang pending, lakukan backup dan jalankan `php artisan migrate` pada lingkungan yang benar sebelum mengaktifkan fitur. Jangan gunakan `migrate:fresh` atau `key:generate` pada instalasi existing.
+
+Periksa konfigurasi efektif tanpa mencetak token:
+
+```bash
+php artisan tinker --execute='
+dump([
+    "environment" => app()->environment(),
+    "queue_connection" => config("queue.default"),
+    "notification_queue" => config("applicant_notifications.queue"),
+    "retry_after" => config("queue.connections.database.retry_after"),
+    "whatsapp_enabled" => config("applicant_notifications.whatsapp_enabled"),
+    "ams_whatsapp_enabled" => config("applicant_notifications.ams_whatsapp_enabled"),
+    "ams_ready" => app(\App\Services\AmsWhatsAppNotifier::class)->enabled(),
+    "email_enabled" => config("applicant_notifications.email_enabled"),
+    "token_length" => strlen((string) config("applicant_notifications.fonnte_token")),
+]);'
+```
+
+Target: `database`, `notifications`, kedua flag WA dan `ams_ready` bernilai `true`, token tersedia. Panjang token bukan bukti token valid. Periksa flag `.env` tanpa membaca token:
+
+```bash
+grep -nE '^(TTE_APPLICANT_WA_ENABLED|TTE_AMS_WA_ENABLED|TTE_APPLICANT_EMAIL_ENABLED|QUEUE_CONNECTION|DB_QUEUE_RETRY_AFTER)=' .env
+```
+
+#### 2. Menjalankan dan mengecek worker
+
+Jalankan worker di terminal tersendiri (pilih salah satu):
+
+```bash
+php artisan queue:work database --queue=notifications,default --tries=1 --timeout=60 --sleep=1 --verbose
+```
+
+```bash
+composer dev:notifications
+```
+
+Script Composer hanya mendengarkan antrean `notifications`; command pertama juga memproses `default` (termasuk email operasional). Worker akan melakukan pengiriman nyata terhadap job yang menunggu. Jangan menjalankan kedua command tanpa kebutuhan yang jelas.
+
+Terminal terpisah untuk scheduler lokal:
+
+```bash
+php artisan schedule:work
+```
+
+Pemeriksaan proses dan jadwal:
+
+```bash
+ps -axo pid,etime,command | grep -E '[a]rtisan (queue:work|queue:listen|schedule:work|schedule:run)'
+php artisan schedule:list
+```
+
+Pastikan proses berasal dari instalasi yang tepat dan mendengarkan queue `notifications`. Daftar proses dan jadwal tidak membuktikan job berhasil diproses. Scheduler menjalankan `tte:dispatch-applicant-notifications` setiap menit.
+
+Setelah perubahan kode atau `.env`, hentikan worker lokal lama secara graceful, pastikan konfigurasi baru terbaca, dan restart web server bila perlu:
+
+```bash
+php artisan config:clear
+php artisan queue:restart
+```
+
+`queue:restart` hanya memberikan sinyal agar worker berhenti setelah job berjalan selesai; tidak membuat proses baru. Pada lokal tanpa process manager, jalankan kembali command worker setelah proses lama berhenti. Pastikan terminal worker juga tidak mempunyai variabel shell lama. Di production gunakan process manager yang dikonfigurasi untuk restart otomatis dan ikuti prosedur cache deployment.
+
+#### 3. Pemeriksaan API Fonnte
+
+Pemeriksaan konfigurasi lokal (tanpa mengirim):
+
+```bash
+php artisan tte:notification-test whatsapp
+```
+
+Pemeriksaan Device Profile (request ke Fonnte, bukan pengiriman pesan):
+
+```bash
+php artisan tinker --execute='
+$r = \Illuminate\Support\Facades\Http::asForm()
+    ->withHeaders(["Authorization" => config("applicant_notifications.fonnte_token")])
+    ->connectTimeout(5)->timeout(15)
+    ->post("https://api.fonnte.com/device");
+dump([
+    "http_status" => $r->status(),
+    "status" => $r->json("status"),
+    "device_status" => $r->json("device_status"),
+    "package" => $r->json("package"),
+    "quota" => $r->json("quota"),
+    "expired" => $r->json("expired"),
+    "reason" => $r->json("reason"),
+]);'
+```
+
+HTTP 200 saja tidak cukup: periksa `status=true`, `device_status=connect`, kuota/masa aktif bila tersedia. Jika token ditolak atau perangkat terputus, perbaiki di Fonnte dahulu. Jangan membagikan respons mentah, nomor perangkat, atau token.
+
+Uji langsung (mengirim **satu pesan nyata**, tanpa outbox/queue; gunakan nomor uji milik sendiri dalam format `628...`):
+
+```bash
+php artisan tte:notification-test whatsapp --to=628XXXXXXXXXX --send
+```
+
+Pastikan nomor tujuan sudah diganti. Respons `provider_accepted` hanya berarti permintaan diterima Fonnte. Cocokkan `provider_message_id` dengan Message History Fonnte dan pastikan pesan benar-benar diterima. Jika uji langsung berhasil tetapi aplikasi tidak, periksa trigger, outbox, dan worker.
+
+#### 4. Pemeriksaan outbox dan database
+
+```bash
+php artisan tte:notification-status --limit=20
+php artisan tte:notification-status --id=5
+```
+
+ID 5 hanya contoh. Daftar mencakup metadata provider tanpa membocorkan penerima/payload. `provider_process` merupakan snapshot respons awal, bukan status delivery terkini.
+
+Periksa 20 notifikasi WhatsApp terakhir beserta event aktual:
+
+```bash
+php artisan tinker --execute='
+dump(\App\Models\ApplicantNotification::where("channel", "whatsapp")
+    ->latest("id")->limit(20)->get()->map(fn($n) => [
+        "id" => $n->id, "ticket_id" => $n->ticket_id,
+        "event_key" => $n->event_type,
+        "event" => $n->payload["event"] ?? $n->event_type,
+        "status" => $n->status, "attempts" => $n->attempts,
+        "error" => $n->error_code, "message_id" => $n->provider_message_id,
+        "process" => $n->provider_process,
+        "created_at" => $n->created_at?->timezone("Asia/Jakarta")->format("Y-m-d H:i:s"),
+        "accepted_at" => $n->accepted_at?->timezone("Asia/Jakarta")->format("Y-m-d H:i:s"),
+    ])->toArray());'
+```
+
+Periksa satu tiket (ganti `149` dengan ID tiket, bukan ID notifikasi):
+
+```bash
+php artisan tinker --execute='
+dump(\App\Models\ApplicantNotification::where("ticket_id", 149)->get()->map(fn($n) => [
+    "id" => $n->id, "channel" => $n->channel,
+    "event" => $n->payload["event"] ?? $n->event_type,
+    "status" => $n->status, "attempts" => $n->attempts,
+    "error" => $n->error_code, "message_id" => $n->provider_message_id,
+])->toArray());'
+```
+
+Rekap status:
+
+```bash
+php artisan tinker --execute='
+dump(\App\Models\ApplicantNotification::selectRaw("channel, status, COUNT(*) as total")
+    ->groupBy("channel", "status")->orderBy("channel")->get()->toArray());'
+```
+
+Tampilkan job database (tanpa payload, yang bisa memuat data sensitif):
+
+```bash
+php artisan tinker --execute='
+dump(\Illuminate\Support\Facades\DB::connection(config("queue.connections.database.connection"))
+    ->table(config("queue.connections.database.table"))
+    ->select("id", "queue", "attempts", "reserved_at", "available_at")
+    ->orderBy("id")->limit(100)->get()->toArray());
+dump(["queue_size" => \Illuminate\Support\Facades\Queue::connection("database")->size("notifications")]);'
+php artisan queue:failed
+```
+
+`failed_jobs` berbeda dengan status `failed` pada outbox: job Laravel dapat selesai normal walaupun Fonnte menolak permintaan. `queued` dengan `attempts > 0` dapat berarti notifikasi sebelumnya gagal dan diantrekan kembali. `reserved_at=null` berarti job belum dipesan pada saat pemeriksaan; bukan bukti pasti worker mati.
+
+#### 5. Monitoring dan recovery
+
+```bash
+php artisan pail
+```
+
+```bash
+tail -F storage/logs/laravel.log | grep --line-buffered -Ei 'fonnte|notification|provider_rejected|provider_token_invalid|queue unavailable|worker_interrupted'
+```
+
+Sesuaikan nama file jika menggunakan daily log. `pail` membutuhkan dependency development dan dukungan runtime yang sesuai. Monitor status berkala pada macOS/Linux (hentikan dengan Ctrl+C):
+
+```bash
+while true; do
+    clear
+    date
+    php artisan tte:notification-status --limit=10
+    sleep 5
+done
+```
+
+Recovery satu kali:
+
+```bash
+php artisan tte:dispatch-applicant-notifications
+```
+
+Recovery memproses maksimal 100 record `queued` yang belum didispatch atau dispatch terakhir lebih dari 5 menit, serta menandai `sending` yang tertahan lebih dari 5 menit sebagai `unknown`. Worker aktif dapat mengirim pesan nyata. Tidak otomatis retry `failed`, `unknown`, atau `provider_accepted`. Gunakan tombol **Coba lagi** hanya untuk record `failed`/`disabled` yang masih relevan setelah penyebab diperbaiki; jangan mengubah status dengan SQL, `queue:clear`, atau retry massal untuk mengatasi ketidakpastian delivery.
+
+#### 6. Interpretasi status dan error
+
+| Status | Arti dan tindakan |
+| --- | --- |
+| `queued` | Menunggu worker; cek database job dan proses worker. |
+| `sending` | Job telah mulai mengirim; cek runtime dan API. |
+| `provider_accepted` | Fonnte menerima permintaan; cek Message History dan penerima. |
+| `smtp_accepted` | SMTP menerima email; bukan bukti email dibaca/diterima. |
+| `failed` | Ditolak/gagal; perbaiki error sebelum retry terkontrol. |
+| `unknown` | Hasil tidak pasti; cek provider sebelum mengirim ulang. |
+| `disabled` | Kanal dinonaktifkan; periksa konfigurasi efektif. |
+| `superseded` | Revisi AMS sudah tidak berlaku; jangan retry. |
+| `manual` | Dialihkan ke WhatsApp manual; jangan retry API. |
+
+| Error code | Pemeriksaan |
+| --- | --- |
+| `missing_token`, `provider_token_invalid` | Token efektif dan Device Profile. |
+| `invalid_phone`, `provider_target_invalid` | Nomor tujuan dalam format `628...`. |
+| `provider_insufficient_quota` | Kuota Fonnte. |
+| `provider_device_disconnected` | Status koneksi perangkat. |
+| `provider_input_invalid`, `empty_message` | Input/template pesan. |
+| `provider_rejected` | Penolakan provider lain; cek riwayat Fonnte. |
+| `provider_result_unknown`, `transport_result_unknown` | Hasil transport tidak pasti; jangan retry buta. |
+| `worker_interrupted` | Worker terhenti; verifikasi riwayat provider. |
+| `stale_notification`, `ams_revision_changed` | Hasil AMS berubah; jangan kirim pesan usang. |
+| `manual_fallback_selected` | Jalur manual telah dipilih. |
+
+#### 7. Diagnosis lengkap sekali copy-paste (read-only terhadap database)
+
+Jalankan dari root repository. Paket ini tidak mengirim WA, tidak mengubah data, dan tidak mereset queue. Pemeriksaan device melakukan request ke Fonnte.
+
+```bash
+(
+    printf '\n=== VERSION ===\n'
+    git log -1 --oneline
+    printf '\n=== WORKER & SCHEDULER ===\n'
+    ps -axo pid,etime,command | grep -E '[a]rtisan (queue:work|queue:listen|schedule:work|schedule:run)' || true
+    printf '\n=== CONFIG ===\n'
+    php artisan tinker --execute='dump([
+        "queue" => config("queue.default"),
+        "notification_queue" => config("applicant_notifications.queue"),
+        "retry_after" => config("queue.connections.database.retry_after"),
+        "wa_enabled" => config("applicant_notifications.whatsapp_enabled"),
+        "ams_enabled" => config("applicant_notifications.ams_whatsapp_enabled"),
+        "ams_ready" => app(\App\Services\AmsWhatsAppNotifier::class)->enabled(),
+        "email_enabled" => config("applicant_notifications.email_enabled"),
+        "token_length" => strlen((string) config("applicant_notifications.fonnte_token")),
+    ]);'
+    printf '\n=== FONNTE DEVICE ===\n'
+    php artisan tinker --execute='
+    $r = \Illuminate\Support\Facades\Http::asForm()
+        ->withHeaders(["Authorization" => config("applicant_notifications.fonnte_token")])
+        ->connectTimeout(5)->timeout(15)->post("https://api.fonnte.com/device");
+    dump(["http_status" => $r->status(), "status" => $r->json("status"),
+        "device_status" => $r->json("device_status"), "quota" => $r->json("quota"),
+        "expired" => $r->json("expired"), "reason" => $r->json("reason")]);'
+    printf '\n=== OUTBOX ===\n'
+    php artisan tte:notification-status --limit=10
+    printf '\n=== WA EVENTS ===\n'
+    php artisan tinker --execute='dump(\App\Models\ApplicantNotification::where("channel", "whatsapp")
+        ->latest("id")->limit(10)->get()->map(fn($n) => [
+            "id" => $n->id, "ticket_id" => $n->ticket_id,
+            "event" => $n->payload["event"] ?? $n->event_type,
+            "status" => $n->status, "error" => $n->error_code,
+        ])->toArray());'
+    printf '\n=== JOBS ===\n'
+    php artisan tinker --execute='dump(\Illuminate\Support\Facades\DB::connection(config("queue.connections.database.connection"))
+        ->table(config("queue.connections.database.table"))
+        ->select("id", "queue", "attempts", "reserved_at", "available_at")
+        ->orderBy("id")->limit(100)->get()->toArray());'
+    printf '\n=== FAILED JOBS ===\n'
+    php artisan queue:failed
+    printf '\n=== SCHEDULE ===\n'
+    php artisan schedule:list
+    printf '\n=== RECENT ERRORS ===\n'
+    grep -Ei 'Applicant notification not confirmed|Applicant notification queue unavailable' storage/logs/laravel*.log 2>/dev/null | tail -n 15
+)
+```
+
+Sebelum membagikan output, redaksi informasi pribadi, kredensial, dan data provider sensitif. Bila tidak ada outbox baru setelah menyimpan AMS, periksa event aktual, flag AMS, checkbox `ams_action_confirmed`, riwayat manual, serta revisi AMS. Tiket simulasi tidak menghasilkan pesan nyata. Jika outbox `queued` tetapi job tidak ditemukan, periksa dispatch, koneksi database yang dipakai worker, dan recovery. Jika Fonnte menerima pesan tetapi pemohon tidak mendapatkannya, fokus pemeriksaan pada Message History Fonnte dan perangkat penerima.
+
+#### 8. Command referensi harian
+
+| Kebutuhan | Command |
+| --- | --- |
+| Worker notifikasi lokal | `composer dev:notifications` |
+| Scheduler lokal | `php artisan schedule:work` |
+| Sinyal restart worker | `php artisan queue:restart` (jalankan ulang worker lokal) |
+| Status outbox | `php artisan tte:notification-status --limit=20` |
+| Cek konfigurasi WA | `php artisan tte:notification-test whatsapp` |
+| Recovery | `php artisan tte:dispatch-applicant-notifications` |
+| Failed jobs | `php artisan queue:failed` |
+| Jadwal | `php artisan schedule:list` |
+| Log lokal | `php artisan pail` |
+| Regression test | `php artisan test tests/Feature/Notifications` (database uji terisolasi) |
+
+<!-- TTE_NOTIFICATION_RUNBOOK_END -->
 
 ### Integrasi penerimaan permohonan
 
