@@ -33,6 +33,8 @@ class ApplicantNotification extends Model {
             'smtp_accepted' => 'Diterima SMTP',
             'failed' => 'Gagal — dapat dicoba ulang',
             'unknown' => 'Perlu cek penyedia',
+            'superseded' => 'Tidak berlaku (hasil terbaru berubah)',
+            'manual' => 'Dialihkan ke WhatsApp manual',
             default => 'Belum diaktifkan',
         };
     }

@@ -505,6 +505,21 @@
                         </div>
                     </div>
                     @unless ($ticket->source === 'simulated')
+                        @php
+                            $amsApi = app(\App\Services\AmsWhatsAppNotifier::class);
+                            $serviceApi = $amsApi->find($ticket, $amsApi->serviceKey($ticket));
+                            $serviceManual = !$serviceApi || in_array($serviceApi->status, ['failed','disabled','manual'], true);
+                        @endphp
+                        @include('tickets.fonnte-action', [
+                            'apiNotice' => $serviceApi,
+                            'apiKind' => 'service',
+                            'apiCanSend' => $amsApi->enabled() && !$serviceNotification?->opened_at && !$serviceConfirmed,
+                            'apiConfirmed' => $serviceConfirmed,
+                            'apiConfirmUrl' => route('tickets.whatsapp.service.confirm', $ticket),
+                            'apiConfirmLabel' => $serviceEvent === 'registration' ? 'Konfirmasi Tindak Lanjut & Selesaikan Administrasi' : 'Konfirmasi Tindak Lanjut',
+                            'apiSendLabel' => in_array($serviceEvent, ['reset','renewal','registration'], true) ? 'Tindakan AMS Sudah Diproses — Kirim via Fonnte' : 'Kirim Notifikasi melalui Fonnte',
+                        ])
+                        @if ($serviceManual)
                         <form
                             target="tte_whatsapp_web"
                             method="post"
@@ -543,6 +558,7 @@
                                 @endif
                             @endif
                         </div>
+                        @endif
                     @endunless
                     <p class="small muted mt">Membuka WhatsApp bukan bukti pesan terkirim atau diterima. Konfirmasi dilakukan manual.</p>
                 </section>
@@ -577,6 +593,19 @@
                         </div>
                     </div>
                     @unless ($ticket->source === 'simulated')
+                        @php
+                            $amsApi = app(\App\Services\AmsWhatsAppNotifier::class);
+                            $finalApi = $amsApi->find($ticket, 'completed');
+                            $finalManual = !$finalApi || in_array($finalApi->status, ['failed','disabled','manual'], true);
+                        @endphp
+                        @include('tickets.fonnte-action', [
+                            'apiNotice' => $finalApi,
+                            'apiKind' => 'final',
+                            'apiCanSend' => $amsApi->enabled() && !$notification?->opened_at && !$notification?->confirmed_at,
+                            'apiConfirmed' => (bool) $notification?->confirmed_at,
+                            'apiConfirmUrl' => route('tickets.whatsapp.confirm', $ticket),
+                        ])
+                        @if ($finalManual)
                         <form
                             target="tte_whatsapp_web"
                             method="post"
@@ -613,6 +642,7 @@
                                 @endif
                             @endif
                         </div>
+                        @endif
                     @endunless
                 </section>
             @endif
@@ -827,6 +857,17 @@
                                 @if (!isset(\App\Models\TicketResetResend::REASONS[$attempt->reason]) && !$attempt->wa_confirmed_at)
                                     <p class="small muted mt">Catatan arsip. Konfirmasi WhatsApp belum tercatat.</p>
                                 @elseif (!$attempt->wa_confirmed_at && $attempt->verifier_id === auth()->id())
+                                    @php
+                                        $amsApi = app(\App\Services\AmsWhatsAppNotifier::class);
+                                        $resendApi = $amsApi->find($ticket, $amsApi->resendKey($attempt));
+                                    @endphp
+                                    @include('tickets.fonnte-action', [
+                                        'apiNotice' => $resendApi,
+                                        'apiCanSend' => false,
+                                        'apiConfirmed' => false,
+                                        'apiConfirmUrl' => route('tickets.ams-links.confirm', [$ticket, $attempt]),
+                                    ])
+                                    @if (!$resendApi || in_array($resendApi->status, ['failed','disabled','manual'], true))
                                     <form
                                         method="post"
                                         target="tte_whatsapp_web"
@@ -853,6 +894,7 @@
                                         @endif
                                     </div>
 
+                                    @endif
                                 @elseif (!$attempt->wa_confirmed_at)
                                     <p class="small muted mt">Permintaan ini dicatat petugas sebelumnya. Jika perlu, lakukan pengiriman ulang baru melalui AMS.</p>
                                 @else

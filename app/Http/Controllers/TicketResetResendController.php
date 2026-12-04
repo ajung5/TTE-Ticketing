@@ -6,6 +6,7 @@ use App\Models\Ticket;
 use App\Models\TicketActivity;
 use App\Models\TicketResetResend;
 use App\Services\WhatsAppMessage;
+use App\Services\AmsWhatsAppNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -111,12 +112,15 @@ class TicketResetResendController extends Controller {
                     TicketResetResend::REASONS[$data['reason']] .
                     '. Pengiriman ulang melalui AMS BSrE dicatat oleh verifikator.',
             ]);
+            app(AmsWhatsAppNotifier::class)->queueResend($record, $attempt, $event);
         });
         return redirect()
             ->route('tickets.show', $ticket)
             ->with(
                 'success',
-                'Pengiriman ulang tautan melalui AMS tercatat. Silakan buka WhatsApp dan konfirmasi setelah pesan dikirim.',
+                app(AmsWhatsAppNotifier::class)->enabled()
+                    ? 'Pengiriman ulang AMS tercatat; notifikasi Fonnte dimasukkan ke antrean.'
+                    : 'Pengiriman ulang tautan melalui AMS tercatat. Silakan buka WhatsApp dan konfirmasi setelah pesan dikirim.',
             );
     }
 
@@ -133,6 +137,8 @@ class TicketResetResendController extends Controller {
             $attempt = TicketResetResend::whereKey($resend->id)->lockForUpdate()->firstOrFail();
             $this->attempt($request, $record, $attempt);
             abort_if($attempt->wa_confirmed_at !== null, 409, 'Pesan ini sudah dikonfirmasi.');
+            $notifier = app(AmsWhatsAppNotifier::class);
+            $notifier->prepareManual($record, $notifier->resendKey($attempt));
             $attempt->forceFill(['wa_opened_at' => now()])->save();
         });
         $url = $whatsapp->urlForRequest($request, $ticket, $resend->message);
@@ -149,7 +155,10 @@ class TicketResetResendController extends Controller {
             $this->owner($request, $record);
             $attempt = TicketResetResend::whereKey($resend->id)->lockForUpdate()->firstOrFail();
             $this->attempt($request, $record, $attempt);
-            abort_unless($attempt->wa_opened_at !== null, 409, 'Buka WhatsApp lebih dahulu.');
+            $notifier = app(AmsWhatsAppNotifier::class);
+            $apiAccepted = $notifier->accepted($record, $notifier->resendKey($attempt));
+            $notifier->checkConfirmation($apiAccepted, $request->input('api_notification_id'));
+            abort_unless($attempt->wa_opened_at !== null || $apiAccepted, 409, 'Buka WhatsApp atau tunggu penerimaan Fonnte.');
             abort_if($attempt->wa_confirmed_at !== null, 409, 'Pesan sudah dikonfirmasi.');
             $attempt->forceFill(['wa_confirmed_at' => now()])->save();
             TicketActivity::create([
@@ -164,7 +173,7 @@ class TicketResetResendController extends Controller {
                     TicketResetResend::LINK_TYPES[$attempt->link_type] .
                     ' #' .
                     $attempt->id .
-                    ' dikonfirmasi manual oleh verifikator.',
+                    ($apiAccepted ? ' dikonfirmasi petugas setelah diterima Fonnte; bukan bukti delivery.' : ' dikonfirmasi manual oleh verifikator.'),
             ]);
         });
         return redirect()

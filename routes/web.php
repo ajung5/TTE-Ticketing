@@ -103,6 +103,8 @@ Route::middleware('auth')->group(function () {
         TicketController::class,
         'verifyWhatsApp',
     ])->name('tickets.verify-whatsapp');
+    Route::post('/tickets/{ticket}/whatsapp-fonnte', [TicketController::class, 'queueFonnte'])
+        ->middleware('throttle:10,1')->name('tickets.whatsapp.fonnte');
     Route::post('/tickets/{ticket}/whatsapp-layanan', [
         TicketController::class,
         'openServiceWhatsApp',

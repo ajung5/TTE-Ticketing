@@ -1,6 +1,6 @@
 <section class="card" id="tte-applicant-notifications" data-ticket-panel="notifications">
-    <h2>Tanda terima otomatis</h2>
-    <p class="small muted">Nomor tiket dan tautan tracking dikirim saat permohonan tercatat. Status diterima penyedia belum memastikan pesan sampai ke penerima.</p>
+    <h2>Tanda terima otomatis &amp; notifikasi AMS</h2>
+    <p class="small muted">Tanda terima, hasil AMS, pemberitahuan tautan dan notifikasi akhir. Diterima penyedia belum memastikan pesan sampai ke penerima.</p>
     @forelse ($ticket->applicantNotifications as $notice)
         <div class="tte-metric-row">
             <div>
@@ -9,6 +9,7 @@
                         ? 'WhatsApp · Fonnte'
                         : 'Email · SMTP'
                 }}</strong>
+                <p class="small">{{ $notice->event_type === 'ticket_received' ? 'Tanda terima permohonan' : (\App\Models\WaMessageTemplate::EVENTS[$notice->payload['event'] ?? ''] ?? $notice->event_type) }}</p>
                 <p class="small muted">{{ $notice->status_label }} · {{ $notice->attempts }} percobaan</p>
                 @if ($notice->accepted_at)
                     <small>{{
@@ -23,6 +24,7 @@
             </div>
             @if (in_array($notice->status, ['failed', 'disabled'], true) &&
                 $notice->attempts < 5 &&
+                ($notice->event_type === 'ticket_received' || (app(\App\Services\AmsWhatsAppNotifier::class)->enabled() && app(\App\Services\AmsWhatsAppNotifier::class)->isCurrent($notice, $ticket))) &&
                 app(\App\Services\ApplicantNotifier::class)->enabled($notice->channel) &&
                 (auth()->user()->isAdmin() || $ticket->claimed_by === auth()->id()))
                 <form

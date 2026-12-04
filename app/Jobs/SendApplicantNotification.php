@@ -5,6 +5,8 @@ namespace App\Jobs;
 use App\Mail\ApplicantTicketReceived;
 use App\Models\ApplicantNotification;
 use App\Services\ApplicantNotifier;
+use App\Services\AmsWhatsAppNotifier;
+use App\Models\Ticket;
 use App\Services\FonnteClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -27,15 +29,25 @@ class SendApplicantNotification implements ShouldQueue {
         if (!$notice || $notice->status !== 'queued') {
             return;
         }
-        if (!$notifier->enabled($notice->channel)) {
+        $ams = app(AmsWhatsAppNotifier::class);
+        if (!$notifier->enabled($notice->channel) ||
+            ($notice->event_type !== 'ticket_received' && !$ams->enabled())) {
             ApplicantNotification::whereKey($notice->id)
                 ->where('status', 'queued')
                 ->update(['status' => 'disabled']);
 
             return;
         }
-        if (
-            !ApplicantNotification::whereKey($notice->id)
+        $claimed = DB::transaction(function () use ($notice, $ams) {
+            if ($notice->event_type !== 'ticket_received') {
+                $ticket = Ticket::whereKey($notice->ticket_id)->lockForUpdate()->first();
+                if (!$ticket || !$ams->isCurrent($notice, $ticket)) {
+                    ApplicantNotification::whereKey($notice->id)->where('status', 'queued')
+                        ->update(['status' => 'superseded', 'error_code' => 'stale_notification']);
+                    return false;
+                }
+            }
+            return ApplicantNotification::whereKey($notice->id)
                 ->where('status', 'queued')
                 ->update([
                     'status' => 'sending',
@@ -47,14 +59,19 @@ class SendApplicantNotification implements ShouldQueue {
                     'provider_http_status' => null,
                     'error_code' => null,
                     'accepted_at' => null,
-                ])
-        ) {
+                ]);
+        });
+        if (!$claimed) {
             return;
         }
         try {
             $payload = $notice->payload;
             if ($notice->channel === 'whatsapp') {
-                $result = $fonnte->send($notice->recipient, self::message($payload));
+                $message = $notice->event_type === 'ticket_received'
+                    ? self::message($payload) : (string) ($payload['message'] ?? '');
+                $result = trim($message) === ''
+                    ? ['status' => 'failed', 'error_code' => 'empty_message']
+                    : $fonnte->send($notice->recipient, $message);
             } else {
                 $mailer = (string) config('applicant_notifications.mailer');
                 if (config('mail.mailers.' . $mailer . '.transport') !== 'smtp') {
