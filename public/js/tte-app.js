@@ -325,13 +325,13 @@ document.addEventListener('submit', (event) => {
     const root = document.documentElement;
     const toggles = [...document.querySelectorAll('[data-theme-toggle]')];
     const endpoint = document.querySelector('meta[name="tte-theme-endpoint"]')?.content;
-    // The login page intentionally stays light regardless of the guest preference.
+    // v1.5.3: the login is always dark, without modifying the session preference.
     const login = Boolean(document.querySelector('.tte-login-page'));
     let pending = false;
     let feedbackTimer;
 
     const apply = (value) => {
-        const theme = !login && value === 'dark' ? 'dark' : 'light';
+        const theme = login || value === 'dark' ? 'dark' : 'light';
         root.dataset.theme = theme;
         const dark = theme === 'dark';
         const meta = document.querySelector('meta[name="theme-color"]');

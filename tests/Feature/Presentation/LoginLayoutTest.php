@@ -4,12 +4,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('renders a branded split login defaulting to light without a theme switch', function () {
+it('renders the v1.5.3 branded split login locked to dark without a theme switch', function () {
     config()->set('tte.turnstile.site_key', 'test-site');
     config()->set('tte.turnstile.secret_key', 'test-secret');
     $response = $this->get(route('login'))
         ->assertOk()
-        ->assertSee('data-theme="light"', false)
+        ->assertSee('data-theme="dark"', false)
         ->assertSee('tte-login-page')
         ->assertSee('tte-login-brand')
         ->assertSee('tte-login-panel')
@@ -21,7 +21,7 @@ it('renders a branded split login defaulting to light without a theme switch', f
         ->assertSee('aria-label="Versi aplikasi"', false)
         ->assertDontSee('data-theme-toggle', false)
         ->assertDontSee("localStorage.getItem('tte-theme-v1')", false);
-    $this->assertMatchesRegularExpression('~<div\b(?=[^>]*class="cf-turnstile")(?=[^>]*data-theme="light")[^>]*>~', $response->getContent());
+    $this->assertMatchesRegularExpression('~<div\b(?=[^>]*class="cf-turnstile")(?=[^>]*data-theme="dark")[^>]*>~', $response->getContent());
 });
 
 it('keeps theme preference and toggle on other guest pages', function () {
@@ -36,10 +36,10 @@ it('keeps theme preference and toggle on other guest pages', function () {
 it('renders the letterhead and theme icons with a switch track but no visible label', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('class="tte-login-letterhead"', false)
-        ->assertSee('class="tte-login-government"', false)
+        ->assertSee('class="tte-login-identity"', false)
+        ->assertSee('class="tte-login-emblem"', false)
         ->assertSee('Pemerintah Kabupaten Subang')
-        ->assertSee('class="tte-login-department"', false)
+        ->assertSee('<strong>Pemerintah Kabupaten Subang</strong>', false)
         ->assertSee('Dinas Komunikasi dan Informatika')
         ->assertDontSee('data-theme-toggle', false)
         ->assertDontSee('tte-theme-switch', false);

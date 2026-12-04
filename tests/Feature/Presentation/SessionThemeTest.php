@@ -10,7 +10,7 @@ it('renders light on a fresh session and persists a guest selection across pages
     $this->postJson(route('theme.update'), ['theme' => 'dark'])
         ->assertOk()->assertExactJson(['theme' => 'dark'])->assertSessionHas('tte.theme', 'dark');
     $this->get(route('public.tracking'))->assertOk()->assertSee('data-theme="dark"', false);
-    $this->get(route('login'))->assertOk()->assertSee('<html lang="id" data-theme="light">', false)
+    $this->get(route('login'))->assertOk()->assertSee('<html lang="id" data-theme="dark">', false)
         ->assertSessionHas('tte.theme', 'dark');
     $this->postJson(route('theme.update'), ['theme' => 'light'])
         ->assertOk()->assertSessionHas('tte.theme', 'light');
@@ -33,7 +33,8 @@ it('keeps the authenticated theme across navigation and resets it on logout', fu
     $this->get(route('profile'))->assertOk()->assertSee('data-theme="dark"', false);
     $this->post(route('logout'))->assertRedirect(route('login'))->assertSessionMissing('tte.theme');
     $this->assertGuest();
-    $this->get(route('login'))->assertOk()->assertSee('data-theme="light"', false);
+    $this->get(route('login'))->assertOk()->assertSee('<html lang="id" data-theme="dark">', false);
+    $this->get(route('public.tracking'))->assertOk()->assertSee('<html lang="id" data-theme="light">', false);
 });
 
 it('defaults to light when the old session has been invalidated', function () {
@@ -57,15 +58,28 @@ it('allows every authenticated role to save the theme using the browser form pay
     }
 })->with(['admin', 'verifier', 'leader']);
 
-it('always renders the login page and CAPTCHA light without discarding guest preference', function () {
+it('always renders the v1.5.3 login and CAPTCHA dark without discarding guest preference', function () {
     config()->set('tte.turnstile.site_key', 'test-site');
     config()->set('tte.turnstile.secret_key', 'test-secret');
     $response = $this->withSession(['tte.theme' => 'dark'])->get(route('login'))
         ->assertOk()
-        ->assertSee('<html lang="id" data-theme="light">', false)
-        ->assertSee('name="theme-color" content="#f5f7fc"', false)
+        ->assertSee('<html lang="id" data-theme="dark">', false)
+        ->assertSee('name="theme-color" content="#23272f"', false)
         ->assertDontSee('data-theme-toggle', false)
         ->assertSessionHas('tte.theme', 'dark');
-    $this->assertMatchesRegularExpression('~<div\b(?=[^>]*class="cf-turnstile")(?=[^>]*data-theme="light")[^>]*>~', $response->getContent());
+    $this->assertMatchesRegularExpression('~<div\b(?=[^>]*class="cf-turnstile")(?=[^>]*data-theme="dark")[^>]*>~', $response->getContent());
     $this->get(route('public.tracking'))->assertOk()->assertSee('<html lang="id" data-theme="dark">', false);
+});
+
+it('does not persist the fixed dark login presentation into a fresh session', function () {
+    $this->get(route('login'))->assertOk()
+        ->assertSee('<html lang="id" data-theme="dark">', false)
+        ->assertSessionMissing('tte.theme');
+    $this->get(route('public.form'))->assertOk()
+        ->assertSee('<html lang="id" data-theme="light">', false);
+    $this->withSession(['tte.theme' => 'light'])->get(route('login'))->assertOk()
+        ->assertSee('<html lang="id" data-theme="dark">', false)
+        ->assertSessionHas('tte.theme', 'light');
+    $this->get(route('public.tracking'))->assertOk()
+        ->assertSee('<html lang="id" data-theme="light">', false);
 });

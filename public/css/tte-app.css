@@ -4317,7 +4317,7 @@ a.tte-page-item:focus-visible {
 }
 
 /* TTE v1.5.3: dedicated dark login layout — isolated from other guest pages. */
-html[data-theme] .auth-page.tte-login-page {
+html[data-theme='dark'] .auth-page.tte-login-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
@@ -4325,7 +4325,7 @@ html[data-theme] .auth-page.tte-login-page {
     min-height: 100vh;
     min-height: 100dvh;
     padding: 0;
-    background: var(--catalog-bg, #f5f7fc);
+    background: var(--catalog-bg, #1c1f26);
 }
 .tte-login-brand {
     position: relative;
@@ -4373,33 +4373,19 @@ html[data-theme] .auth-page.tte-login-page {
     height: 68px;
     object-fit: contain;
 }
-/* Letterhead hierarchy: government 4 : department 5. */
-.tte-login-letterhead {
-    min-width: 0;
-    text-align: center;
-    font-size: clamp(12px, 1.08vw, 16px);
-    text-transform: uppercase;
-}
-.tte-login-government,
-.tte-login-department {
+.tte-login-identity strong,
+.tte-login-identity span {
     display: block;
-    line-height: 1.25;
-    overflow-wrap: break-word;
+    line-height: 1.5;
 }
-.tte-login-government {
-    color: #e1e6ef;
-    font-size: 1em;
-    font-weight: 500;
-    letter-spacing: 0.015em;
-    text-align: left;
-}
-.tte-login-department {
-    margin-top: 4px;
+.tte-login-identity strong {
     color: #f5f6fa;
-    font-size: 1.25em;
-    font-weight: 800;
-    letter-spacing: 0.005em;
-    text-align: left;
+    font-size: 16px;
+    font-weight: 700;
+}
+.tte-login-identity span {
+    color: #c0cfe5;
+    font-size: 13px;
 }
 .tte-login-intro {
     position: relative;
@@ -4423,7 +4409,7 @@ html[data-theme] .auth-page.tte-login-page {
     background: #8bb3ff;
     box-shadow: 0 0 0 4px #8bb3ff22;
 }
-html[data-theme] .tte-login-intro h2 {
+html[data-theme='dark'] .tte-login-intro h2 {
     margin: 17px 0 10px;
     font-size: clamp(40px, 4.4vw, 70px);
     font-weight: 800;
@@ -4473,7 +4459,7 @@ html[data-theme] .tte-login-intro h2 {
     width: min(100%, 430px);
     min-width: 0;
 }
-html[data-theme] .tte-login-page .auth-card {
+html[data-theme='dark'] .tte-login-page .auth-card {
     width: 100%;
     max-width: none;
     padding: 0;
@@ -4539,7 +4525,7 @@ html[data-theme] .tte-login-page .auth-card {
     }
 }
 @media (max-width: 900px) {
-    html[data-theme] .auth-page.tte-login-page {
+    html[data-theme='dark'] .auth-page.tte-login-page {
         grid-template-columns: minmax(0, 1fr);
     }
     .tte-login-brand {
@@ -4559,13 +4545,16 @@ html[data-theme] .tte-login-page .auth-card {
         width: 42px;
         height: 50px;
     }
-    .tte-login-letterhead {
-        font-size: clamp(11px, 2.2vw, 14px);
+    .tte-login-identity strong {
+        font-size: 14px;
+    }
+    .tte-login-identity span {
+        font-size: 12px;
     }
     .tte-login-intro {
         margin: 25px 0 0;
     }
-    html[data-theme] .tte-login-intro h2 {
+    html[data-theme='dark'] .tte-login-intro h2 {
         font-size: 36px;
         margin: 9px 0 6px;
     }
@@ -5294,56 +5283,9 @@ html[data-theme] .tte-login-page .auth-card {
     }
 }
 
-/* TTE-THEME-FIX-20261204: login always light, including its branding panel. */
+/* Theme toggle busy state (retained from the session theme hotfix). */
 @media screen {
-    html[data-theme='light'] .auth-page.tte-login-page {
-        background: #f5f7fc;
-    }
-    html[data-theme='light'] .tte-login-page .tte-login-panel {
-        background: #ffffff;
-        color: #192b43;
-    }
-    html[data-theme='light'] .tte-login-page .auth-card h1 {
-        color: #192b43;
-    }
-    html[data-theme='light'] .tte-login-page .tte-login-brand {
-        background: radial-gradient(ellipse at 70% 70%, #dce9ff 0%, transparent 64%),
-            linear-gradient(145deg, #f5f8ff 0%, #eaf1fc 56%, #e1ebfa 100%);
-        color: #192b43;
-        border-color: #c3d3eb;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-emblem {
-        background: #ffffff;
-        border-color: #c3d3eb;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-government,
-    html[data-theme='light'] .tte-login-brand .tte-login-department,
-    html[data-theme='light'] .tte-login-brand .tte-login-intro h2 {
-        color: #192b43;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-kicker {
-        color: #24529b;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-kicker > span,
-    html[data-theme='light'] .tte-login-brand .tte-login-brand-line {
-        background: #315eaf;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-tagline {
-        color: #294565;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-description,
-    html[data-theme='light'] .tte-login-brand .tte-login-brand-foot {
-        color: #405672;
-    }
-    html[data-theme='light'] .tte-login-brand .tte-login-art {
-        opacity: 0.48;
-    }
     html[data-theme] .tte-theme-toggle:disabled {
         cursor: wait;
-    }
-}
-@media screen and (max-width: 900px) {
-    html[data-theme='light'] .tte-login-brand .tte-login-art {
-        opacity: 0.12;
     }
 }
