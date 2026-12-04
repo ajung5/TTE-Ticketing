@@ -17,6 +17,7 @@ class RestrictLeaderAccess {
                 'profile',
                 'profile.update',
                 'profile.password',
+                'theme.update',
                 'logout',
             )
         ) {

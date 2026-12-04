@@ -5294,19 +5294,56 @@ html[data-theme] .tte-login-page .auth-card {
     }
 }
 
-/* TTE-SESSION-THEME-20261204: retain the split login in the light theme. */
+/* TTE-THEME-FIX-20261204: login always light, including its branding panel. */
 @media screen {
-    html[data-theme='light'] .tte-login-page .tte-login-panel {
+    html[data-theme='light'] .auth-page.tte-login-page {
         background: #f5f7fc;
+    }
+    html[data-theme='light'] .tte-login-page .tte-login-panel {
+        background: #ffffff;
         color: #192b43;
     }
     html[data-theme='light'] .tte-login-page .auth-card h1 {
         color: #192b43;
     }
+    html[data-theme='light'] .tte-login-page .tte-login-brand {
+        background: radial-gradient(ellipse at 70% 70%, #dce9ff 0%, transparent 64%),
+            linear-gradient(145deg, #f5f8ff 0%, #eaf1fc 56%, #e1ebfa 100%);
+        color: #192b43;
+        border-color: #c3d3eb;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-emblem {
+        background: #ffffff;
+        border-color: #c3d3eb;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-government,
+    html[data-theme='light'] .tte-login-brand .tte-login-department,
     html[data-theme='light'] .tte-login-brand .tte-login-intro h2 {
-        color: #f5f6fa;
+        color: #192b43;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-kicker {
+        color: #24529b;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-kicker > span,
+    html[data-theme='light'] .tte-login-brand .tte-login-brand-line {
+        background: #315eaf;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-tagline {
+        color: #294565;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-description,
+    html[data-theme='light'] .tte-login-brand .tte-login-brand-foot {
+        color: #405672;
+    }
+    html[data-theme='light'] .tte-login-brand .tte-login-art {
+        opacity: 0.48;
     }
     html[data-theme] .tte-theme-toggle:disabled {
         cursor: wait;
+    }
+}
+@media screen and (max-width: 900px) {
+    html[data-theme='light'] .tte-login-brand .tte-login-art {
+        opacity: 0.12;
     }
 }

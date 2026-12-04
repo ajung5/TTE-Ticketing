@@ -319,17 +319,19 @@ document.addEventListener('submit', (event) => {
     }
 });
 
-/* TTE-SESSION-THEME-20261204: Laravel session is the source of truth. */
+/* TTE-THEME-FIX-20261204: Laravel session is the source of truth. */
 (() => {
     'use strict';
     const root = document.documentElement;
     const toggles = [...document.querySelectorAll('[data-theme-toggle]')];
     const endpoint = document.querySelector('meta[name="tte-theme-endpoint"]')?.content;
+    // The login page intentionally stays light regardless of the guest preference.
+    const login = Boolean(document.querySelector('.tte-login-page'));
     let pending = false;
     let feedbackTimer;
 
     const apply = (value) => {
-        const theme = value === 'dark' ? 'dark' : 'light';
+        const theme = !login && value === 'dark' ? 'dark' : 'light';
         root.dataset.theme = theme;
         const dark = theme === 'dark';
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -354,9 +356,16 @@ document.addEventListener('submit', (event) => {
     apply(root.dataset.theme);
     for (const toggle of toggles) {
         toggle.addEventListener('click', async () => {
-            if (pending || !endpoint) return;
+            if (pending || login) return;
+            if (!endpoint) {
+                feedback('Endpoint tema tidak tersedia. Muat ulang halaman.');
+                return;
+            }
             const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-            if (!csrf) return;
+            if (!csrf) {
+                feedback('Token sesi tidak tersedia. Muat ulang halaman.');
+                return;
+            }
             const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
             pending = true;
             for (const item of toggles) item.disabled = true;
@@ -367,16 +376,27 @@ document.addEventListener('submit', (event) => {
                     cache: 'no-store',
                     headers: {
                         Accept: 'application/json',
-                        'Content-Type': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
                         'X-CSRF-TOKEN': csrf,
                     },
-                    body: JSON.stringify({ theme }),
+                    body: new URLSearchParams({ theme, _token: csrf }),
                 });
                 if (response.status === 419 || response.status === 401) {
                     feedback('Sesi telah berubah atau berakhir. Muat ulang halaman.');
                     return;
                 }
-                if (!response.ok) throw new Error('Theme update failed');
+                if (response.status === 403) {
+                    feedback('Perubahan tema ditolak (HTTP 403). Periksa akses akun.');
+                    return;
+                }
+                if (!response.ok) {
+                    feedback(`Preferensi tema gagal disimpan (HTTP ${response.status}).`);
+                    return;
+                }
+                if (response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+                    feedback('Respons tema tidak valid. Muat ulang halaman.');
+                    return;
+                }
                 const result = await response.json();
                 if (result.theme !== theme) throw new Error('Unexpected theme response');
                 apply(result.theme);

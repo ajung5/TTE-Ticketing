@@ -27,7 +27,7 @@
             </div>
             @if ($captchaReady ?? false)
                 <div class="login-captcha">
-                    <div class="cf-turnstile" data-sitekey="{{ config('tte.turnstile.site_key') }}" data-action="tte_login" data-size="flexible" data-theme="{{ session('tte.theme') === 'dark' ? 'dark' : 'light' }}"></div>
+                    <div class="cf-turnstile" data-sitekey="{{ config('tte.turnstile.site_key') }}" data-action="tte_login" data-size="flexible" data-theme="light"></div>
                     @error ('cf-turnstile-response')
                         <p class="small" role="alert">{{ $message }}</p>
                     @enderror
