@@ -16,7 +16,8 @@ it('loads favicon concept A for admin, verifier and public form', function () {
             $this->actingAs($admin)->get(route('admin.dashboard')),
             $this->actingAs($verifier)->get(route('tickets.index')),
             $this->get(route('public.form')),
-        ] as $response
+        ]
+        as $response
     ) {
         $response
             ->assertOk()
@@ -181,7 +182,7 @@ it('keeps admin management forms in responsive dialogs and presets editable', fu
     $this->actingAs($admin)
         ->get(route('admin.verifiers.index'))
         ->assertOk()
-        ->assertSee('tte-edit-verifier-'.$verifier->id)
+        ->assertSee('tte-edit-verifier-' . $verifier->id)
         ->assertSee('Nonaktifkan')
         ->assertSee('Simpan Perubahan');
     $this->get(route('admin.templates.index'))

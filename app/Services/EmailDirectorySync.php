@@ -99,7 +99,10 @@ class EmailDirectorySync {
 
             $rawExpiry = $expiryIndex === null ? '' : trim((string) ($row[$expiryIndex] ?? ''));
             $expiry = CertificateServiceRecommendation::normalizeDate($rawExpiry);
-            if ($expiry === null && !in_array(strtolower($rawExpiry), ['', '-', '—', 'n/a'], true)) {
+            if (
+                $expiry === null &&
+                !in_array(strtolower($rawExpiry), ['', '-', '—', 'n/a'], true)
+            ) {
                 $invalidExpiryCount++;
             }
             $records[$hash] = [
@@ -207,7 +210,10 @@ class EmailDirectorySync {
             ];
         });
         if ($invalidExpiryCount > 0) {
-            \Illuminate\Support\Facades\Log::warning('Direktori SE: tanggal berakhir tidak dapat dibaca.', ['invalid_count' => $invalidExpiryCount]);
+            \Illuminate\Support\Facades\Log::warning(
+                'Direktori SE: tanggal berakhir tidak dapat dibaca.',
+                ['invalid_count' => $invalidExpiryCount],
+            );
         }
         $this->lastStats = $stats;
         return count($records);

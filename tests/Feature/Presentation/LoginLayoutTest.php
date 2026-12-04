@@ -21,7 +21,10 @@ it('renders the v1.5.3 branded split login locked to dark without a theme switch
         ->assertSee('aria-label="Versi aplikasi"', false)
         ->assertDontSee('data-theme-toggle', false)
         ->assertDontSee("localStorage.getItem('tte-theme-v1')", false);
-    $this->assertMatchesRegularExpression('~<div\b(?=[^>]*class="cf-turnstile")(?=[^>]*data-theme="dark")[^>]*>~', $response->getContent());
+    $this->assertMatchesRegularExpression(
+        '~<div\b(?=[^>]*class="cf-turnstile")(?=[^>]*data-theme="dark")[^>]*>~',
+        $response->getContent(),
+    );
 });
 
 it('keeps theme preference and toggle on other guest pages', function () {
@@ -54,7 +57,8 @@ it('renders the letterhead and theme icons with a switch track but no visible la
         ->assertSee('class="tte-theme-switch"', false);
 
     $admin = \App\Models\User::factory()->create(['role' => 'admin']);
-    $this->actingAs($admin)->get(route('admin.dashboard'))
+    $this->actingAs($admin)
+        ->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSee('tte-theme-moon', false)
         ->assertSee('tte-theme-sun', false)

@@ -508,56 +508,66 @@
                         @php
                             $amsApi = app(\App\Services\AmsWhatsAppNotifier::class);
                             $serviceApi = $amsApi->find($ticket, $amsApi->serviceKey($ticket));
-                            $serviceManual = !$serviceApi || in_array($serviceApi->status, ['failed','disabled','manual'], true);
+                            $serviceManual =
+                                !$serviceApi || in_array($serviceApi->status, ['failed', 'disabled', 'manual'], true);
                         @endphp
-                        @include('tickets.fonnte-action', [
-                            'apiNotice' => $serviceApi,
-                            'apiKind' => 'service',
-                            'apiCanSend' => $amsApi->enabled() && !$serviceNotification?->opened_at && !$serviceConfirmed,
-                            'apiConfirmed' => $serviceConfirmed,
-                            'apiConfirmUrl' => route('tickets.whatsapp.service.confirm', $ticket),
-                            'apiConfirmLabel' => $serviceEvent === 'registration' ? 'Konfirmasi Tindak Lanjut & Selesaikan Administrasi' : 'Konfirmasi Tindak Lanjut',
-                            'apiSendLabel' => in_array($serviceEvent, ['reset','renewal','registration'], true) ? 'Tindakan AMS Sudah Diproses — Kirim via Fonnte' : 'Kirim Notifikasi melalui Fonnte',
-                        ])
+                        @include ('tickets.fonnte-action',
+                            [
+                                'apiNotice' => $serviceApi,
+                                'apiKind' => 'service',
+                                'apiCanSend' =>
+                                    $amsApi->enabled() && !$serviceNotification?->opened_at && !$serviceConfirmed,
+                                'apiConfirmed' => $serviceConfirmed,
+                                'apiConfirmUrl' => route('tickets.whatsapp.service.confirm', $ticket),
+                                'apiConfirmLabel' =>
+                                    $serviceEvent === 'registration'
+                                        ? 'Konfirmasi Tindak Lanjut & Selesaikan Administrasi'
+                                        : 'Konfirmasi Tindak Lanjut',
+                                'apiSendLabel' => in_array($serviceEvent, ['reset', 'renewal', 'registration'], true)
+                                    ? 'Tindakan AMS Sudah Diproses — Kirim via Fonnte'
+                                    : 'Kirim Notifikasi melalui Fonnte'
+                            ])
                         @if ($serviceManual)
-                        <form
-                            target="tte_whatsapp_web"
-                            method="post"
-                            data-wa-open="1"
-                            data-wa-state="wa-state-service-{{ $serviceEvent }}"
-                            action="{{ route('tickets.whatsapp.service', $ticket) }}">
-                            @csrf
-                            <button class="btn btn-wa full" type="submit">Buka WhatsApp ↗</button>
-                        </form>
-                        <div id="wa-state-service-{{ $serviceEvent }}" aria-live="polite">
-                            @if ($serviceNotification?->opened_at)
-                                <p class="small muted mt">Tautan dibuka {{
-                                    $serviceNotification->opened_at
-                                        ->timezone('Asia/Jakarta')
-                                        ->format('d M Y H:i')
-                                }}</p>
-                                @if ($serviceConfirmed)
-                                    <div class="alert success mt">
-                                        Pengiriman notifikasi telah dikonfirmasi oleh petugas.
-                                    </div>
-                                @else
-                                    <form
-                                        method="post"
-                                        action="{{ route('tickets.whatsapp.service.confirm', $ticket) }}"
-                                        class="mt">
-                                        @csrf
-                                        <button class="btn btn-outline full" type="submit">
-                                            {{
-                                                $serviceEvent === 'registration' &&
-                                                $ticket->layanan === 'Pendaftaran'
-                                                    ? 'Konfirmasi WA & Selesaikan Administrasi'
-                                                    : 'Saya Sudah Mengirim Pesan'
-                                            }}
-                                        </button>
-                                    </form>
+                            <form
+                                target="tte_whatsapp_web"
+                                method="post"
+                                data-wa-open="1"
+                                data-wa-state="wa-state-service-{{ $serviceEvent }}"
+                                action="{{ route('tickets.whatsapp.service', $ticket) }}">
+                                @csrf
+                                <button class="btn btn-wa full" type="submit">
+                                    Buka WhatsApp ↗
+                                </button>
+                            </form>
+                            <div id="wa-state-service-{{ $serviceEvent }}" aria-live="polite">
+                                @if ($serviceNotification?->opened_at)
+                                    <p class="small muted mt">Tautan dibuka {{
+                                        $serviceNotification->opened_at
+                                            ->timezone('Asia/Jakarta')
+                                            ->format('d M Y H:i')
+                                    }}</p>
+                                    @if ($serviceConfirmed)
+                                        <div class="alert success mt">
+                                            Pengiriman notifikasi telah dikonfirmasi oleh petugas.
+                                        </div>
+                                    @else
+                                        <form
+                                            method="post"
+                                            action="{{ route('tickets.whatsapp.service.confirm', $ticket) }}"
+                                            class="mt">
+                                            @csrf
+                                            <button class="btn btn-outline full" type="submit">
+                                                {{
+                                                    $serviceEvent === 'registration' &&
+                                                    $ticket->layanan === 'Pendaftaran'
+                                                        ? 'Konfirmasi WA & Selesaikan Administrasi'
+                                                        : 'Saya Sudah Mengirim Pesan'
+                                                }}
+                                            </button>
+                                        </form>
+                                    @endif
                                 @endif
-                            @endif
-                        </div>
+                            </div>
                         @endif
                     @endunless
                     <p class="small muted mt">Membuka WhatsApp bukan bukti pesan terkirim atau diterima. Konfirmasi dilakukan manual.</p>
@@ -566,7 +576,7 @@
 
             @if ($ticket->status === 'Done' && $waMessage)
                 @php
-                    $notification = $ticket->whatsappNotifications->firstWhere( 'event_type', 'completed' );
+                    $notification = $ticket->whatsappNotifications->firstWhere('event_type', 'completed');
                 @endphp
                 <section
                     class="card whatsapp-card"
@@ -598,52 +608,54 @@
                         @php
                             $amsApi = app(\App\Services\AmsWhatsAppNotifier::class);
                             $finalApi = $amsApi->find($ticket, 'completed');
-                            $finalManual = !$finalApi || in_array($finalApi->status, ['failed','disabled','manual'], true);
+                            $finalManual = !$finalApi || in_array($finalApi->status, ['failed', 'disabled', 'manual'], true);
                         @endphp
-                        @include('tickets.fonnte-action', [
-                            'apiNotice' => $finalApi,
-                            'apiKind' => 'final',
-                            'apiCanSend' => $amsApi->enabled() && !$notification?->opened_at && !$notification?->confirmed_at,
-                            'apiConfirmed' => (bool) $notification?->confirmed_at,
-                            'apiConfirmUrl' => route('tickets.whatsapp.confirm', $ticket),
-                        ])
+                        @include ('tickets.fonnte-action',
+                            [
+                                'apiNotice' => $finalApi,
+                                'apiKind' => 'final',
+                                'apiCanSend' =>
+                                    $amsApi->enabled() && !$notification?->opened_at && !$notification?->confirmed_at,
+                                'apiConfirmed' => (bool) $notification?->confirmed_at,
+                                'apiConfirmUrl' => route('tickets.whatsapp.confirm', $ticket)
+                            ])
                         @if ($finalManual)
-                        <form
-                            target="tte_whatsapp_web"
-                            method="post"
-                            data-wa-open="1"
-                            data-wa-state="wa-state-final"
-                            action="{{ route('tickets.whatsapp', $ticket) }}">
-                            @csrf
-                            <button class="btn btn-wa full" type="submit">
-                                Buka WhatsApp Selesai ↗
-                            </button>
-                        </form>
-                        <div id="wa-state-final" aria-live="polite">
-                            @if ($notification?->opened_at)
-                                <p class="small muted mt">Tautan dibuka {{
-                                    $notification->opened_at
-                                        ->timezone('Asia/Jakarta')
-                                        ->format('d M Y H:i')
-                                }}</p>
-                                @if ($notification->confirmed_at)
-                                    <div class="alert success mt">
-                                        Notifikasi selesai dan tautan survei telah dikonfirmasi oleh
-                                        petugas.
-                                    </div>
-                                @else
-                                    <form
-                                        method="post"
-                                        action="{{ route('tickets.whatsapp.confirm', $ticket) }}"
-                                        class="mt">
-                                        @csrf
-                                        <button type="submit" class="btn btn-outline full">
-                                            Saya Sudah Mengirim Pesan
-                                        </button>
-                                    </form>
+                            <form
+                                target="tte_whatsapp_web"
+                                method="post"
+                                data-wa-open="1"
+                                data-wa-state="wa-state-final"
+                                action="{{ route('tickets.whatsapp', $ticket) }}">
+                                @csrf
+                                <button class="btn btn-wa full" type="submit">
+                                    Buka WhatsApp Selesai ↗
+                                </button>
+                            </form>
+                            <div id="wa-state-final" aria-live="polite">
+                                @if ($notification?->opened_at)
+                                    <p class="small muted mt">Tautan dibuka {{
+                                        $notification->opened_at
+                                            ->timezone('Asia/Jakarta')
+                                            ->format('d M Y H:i')
+                                    }}</p>
+                                    @if ($notification->confirmed_at)
+                                        <div class="alert success mt">
+                                            Notifikasi selesai dan tautan survei telah dikonfirmasi
+                                            oleh petugas.
+                                        </div>
+                                    @else
+                                        <form
+                                            method="post"
+                                            action="{{ route('tickets.whatsapp.confirm', $ticket) }}"
+                                            class="mt">
+                                            @csrf
+                                            <button type="submit" class="btn btn-outline full">
+                                                Saya Sudah Mengirim Pesan
+                                            </button>
+                                        </form>
+                                    @endif
                                 @endif
-                            @endif
-                        </div>
+                            </div>
                         @endif
                     @endunless
                 </section>
@@ -732,7 +744,7 @@
                         </form>
                     @endif
                     @php
-                        $canRelease = !$ticket->activities ->whereNotIn('action', ['claimed', 'released']) ->count();
+                        $canRelease = !$ticket->activities->whereNotIn('action', ['claimed', 'released'])->count();
                     @endphp
                     <form method="post" action="{{ route('tickets.release', $ticket) }}" class="mt">
                         @csrf
@@ -865,38 +877,43 @@
                                         $amsApi = app(\App\Services\AmsWhatsAppNotifier::class);
                                         $resendApi = $amsApi->find($ticket, $amsApi->resendKey($attempt));
                                     @endphp
-                                    @include('tickets.fonnte-action', [
-                                        'apiNotice' => $resendApi,
-                                        'apiCanSend' => false,
-                                        'apiConfirmed' => false,
-                                        'apiConfirmUrl' => route('tickets.ams-links.confirm', [$ticket, $attempt]),
-                                    ])
-                                    @if (!$resendApi || in_array($resendApi->status, ['failed','disabled','manual'], true))
-                                    <form
-                                        method="post"
-                                        target="tte_whatsapp_web"
-                                        data-wa-open="1"
-                                        data-wa-state="wa-state-resend-{{ $attempt->id }}"
-                                        action="{{ route('tickets.ams-links.whatsapp', [$ticket, $attempt]) }}"
-                                        class="mt">
-                                        @csrf
-                                        <button type="submit" class="btn btn-wa full">
-                                            Buka WhatsApp ↗
-                                        </button>
-                                    </form>
-                                    <div id="wa-state-resend-{{ $attempt->id }}" aria-live="polite">
-                                        @if ($attempt->wa_opened_at)
-                                            <form
-                                                method="post"
-                                                action="{{ route('tickets.ams-links.confirm', [$ticket, $attempt]) }}"
-                                                class="mt">
-                                                @csrf
-                                                <button type="submit" class="btn btn-outline full">
-                                                    Saya Sudah Mengirim Pesan
-                                                </button>
-                                            </form>
-                                        @endif
-                                    </div>
+                                    @include ('tickets.fonnte-action',
+                                        [
+                                            'apiNotice' => $resendApi,
+                                            'apiCanSend' => false,
+                                            'apiConfirmed' => false,
+                                            'apiConfirmUrl' => route('tickets.ams-links.confirm', [$ticket, $attempt])
+                                        ])
+                                    @if (!$resendApi || in_array($resendApi->status, ['failed', 'disabled', 'manual'], true))
+                                        <form
+                                            method="post"
+                                            target="tte_whatsapp_web"
+                                            data-wa-open="1"
+                                            data-wa-state="wa-state-resend-{{ $attempt->id }}"
+                                            action="{{ route('tickets.ams-links.whatsapp', [$ticket, $attempt]) }}"
+                                            class="mt">
+                                            @csrf
+                                            <button type="submit" class="btn btn-wa full">
+                                                Buka WhatsApp ↗
+                                            </button>
+                                        </form>
+                                        <div
+                                            id="wa-state-resend-{{ $attempt->id }}"
+                                            aria-live="polite">
+                                            @if ($attempt->wa_opened_at)
+                                                <form
+                                                    method="post"
+                                                    action="{{ route('tickets.ams-links.confirm', [$ticket, $attempt]) }}"
+                                                    class="mt">
+                                                    @csrf
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-outline full">
+                                                        Saya Sudah Mengirim Pesan
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
 
                                     @endif
                                 @elseif (!$attempt->wa_confirmed_at)

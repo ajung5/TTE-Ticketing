@@ -17,8 +17,10 @@ return new class extends Migration {
     public function down(): void {
         Schema::table('applicant_notifications', function (Blueprint $table) {
             $table->dropColumn([
-                'provider_message_id', 'provider_request_id',
-                'provider_process', 'provider_http_status',
+                'provider_message_id',
+                'provider_request_id',
+                'provider_process',
+                'provider_http_status',
             ]);
         });
     }

@@ -30,8 +30,10 @@ class SendApplicantNotification implements ShouldQueue {
             return;
         }
         $ams = app(AmsWhatsAppNotifier::class);
-        if (!$notifier->enabled($notice->channel) ||
-            ($notice->event_type !== 'ticket_received' && !$ams->enabled())) {
+        if (
+            !$notifier->enabled($notice->channel) ||
+            ($notice->event_type !== 'ticket_received' && !$ams->enabled())
+        ) {
             ApplicantNotification::whereKey($notice->id)
                 ->where('status', 'queued')
                 ->update(['status' => 'disabled']);
@@ -42,7 +44,8 @@ class SendApplicantNotification implements ShouldQueue {
             if ($notice->event_type !== 'ticket_received') {
                 $ticket = Ticket::whereKey($notice->ticket_id)->lockForUpdate()->first();
                 if (!$ticket || !$ams->isCurrent($notice, $ticket)) {
-                    ApplicantNotification::whereKey($notice->id)->where('status', 'queued')
+                    ApplicantNotification::whereKey($notice->id)
+                        ->where('status', 'queued')
                         ->update(['status' => 'superseded', 'error_code' => 'stale_notification']);
                     return false;
                 }
@@ -67,11 +70,14 @@ class SendApplicantNotification implements ShouldQueue {
         try {
             $payload = $notice->payload;
             if ($notice->channel === 'whatsapp') {
-                $message = $notice->event_type === 'ticket_received'
-                    ? self::message($payload) : (string) ($payload['message'] ?? '');
-                $result = trim($message) === ''
-                    ? ['status' => 'failed', 'error_code' => 'empty_message']
-                    : $fonnte->send($notice->recipient, $message);
+                $message =
+                    $notice->event_type === 'ticket_received'
+                        ? self::message($payload)
+                        : (string) ($payload['message'] ?? '');
+                $result =
+                    trim($message) === ''
+                        ? ['status' => 'failed', 'error_code' => 'empty_message']
+                        : $fonnte->send($notice->recipient, $message);
             } else {
                 $mailer = (string) config('applicant_notifications.mailer');
                 if (config('mail.mailers.' . $mailer . '.transport') !== 'smtp') {

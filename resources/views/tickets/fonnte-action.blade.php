@@ -16,7 +16,12 @@
                 <form method="post" action="{{ $apiConfirmUrl }}" class="mt">
                     @csrf
                     <input type="hidden" name="api_notification_id" value="{{ $apiNotice->id }}" />
-                    <button class="btn btn-outline full" type="submit">{{ $apiConfirmLabel ?? 'Konfirmasi Tindak Lanjut' }}</button>
+                    <button class="btn btn-outline full" type="submit">
+                        {{
+                            $apiConfirmLabel ??
+                                'Konfirmasi Tindak Lanjut'
+                        }}
+                    </button>
                 </form>
             @else
                 <p class="small">Tindak lanjut dikonfirmasi petugas.</p>
@@ -33,8 +38,16 @@
         <input type="hidden" name="kind" value="{{ $apiKind }}" />
         @if ($apiKind === 'service')
             <input type="hidden" name="event" value="{{ $serviceEvent }}" />
-            <input type="hidden" name="revision" value="{{ (int) $ticket->ams_notification_revision }}" />
+            <input
+                type="hidden"
+                name="revision"
+                value="{{ (int) $ticket->ams_notification_revision }}" />
         @endif
-        <button type="submit" class="btn btn-wa full">{{ $apiSendLabel ?? 'Kirim Notifikasi melalui Fonnte' }}</button>
+        <button type="submit" class="btn btn-wa full">
+            {{
+                $apiSendLabel ??
+                    'Kirim Notifikasi melalui Fonnte'
+            }}
+        </button>
     </form>
 @endif

@@ -11,7 +11,11 @@ class GoogleSheetDirectoryReader {
         $id = (string) config('email_directory.spreadsheet_id');
         $range = (string) config('email_directory.range');
         // Extend legacy A:P / A:Q ranges to physical R; keep the sheet and row bounds.
-        $range = (string) preg_replace('/((?:^|!)\$?A\$?\d*:\$?)[PQ](\$?\d*)$/i', '${1}R${2}', $range);
+        $range = (string) preg_replace(
+            '/((?:^|!)\$?A\$?\d*:\$?)[PQ](\$?\d*)$/i',
+            '${1}R${2}',
+            $range,
+        );
         if (!preg_match('/^[\w\-]{20,}$/', $id) || $path === '' || !is_readable($path)) {
             throw new \RuntimeException(
                 'TTE_EMAIL_SHEET_ID atau path JSON service account belum dikonfigurasi.',
@@ -82,7 +86,9 @@ class GoogleSheetDirectoryReader {
             $sheet = str_replace("''", "'", substr($sheet, 1, -1));
         }
         if (!preg_match('/\A\$?A\$?(\d*):\$?([A-Z]+)\$?(\d*)\z/i', $coordinates, $match)) {
-            throw new \RuntimeException('Gunakan range A1:R atau A1:R5000 dengan nama tab yang sesuai.');
+            throw new \RuntimeException(
+                'Gunakan range A1:R atau A1:R5000 dengan nama tab yang sesuai.',
+            );
         }
         $endColumn = strtoupper($match[2]);
         if (strlen($endColumn) === 1 && strcmp($endColumn, 'R') < 0) {
@@ -93,12 +99,16 @@ class GoogleSheetDirectoryReader {
         if ($first < 1 || ($requestedLast !== null && $requestedLast < $first)) {
             throw new \RuntimeException('Batas baris range direktori tidak valid.');
         }
-        $meta = $get(['fields' => 'sheets(properties(title,index,gridProperties(rowCount,columnCount)))']);
+        $meta = $get([
+            'fields' => 'sheets(properties(title,index,gridProperties(rowCount,columnCount)))',
+        ]);
         $properties = null;
         foreach ($meta['sheets'] ?? [] as $candidate) {
             $p = $candidate['properties'] ?? [];
-            if (($sheet !== null && ($p['title'] ?? null) === $sheet) ||
-                ($sheet === null && (int) ($p['index'] ?? 0) === 0)) {
+            if (
+                ($sheet !== null && ($p['title'] ?? null) === $sheet) ||
+                ($sheet === null && (int) ($p['index'] ?? 0) === 0)
+            ) {
                 $properties = $p;
                 break;
             }
@@ -111,7 +121,9 @@ class GoogleSheetDirectoryReader {
         }
         $last = min($requestedLast ?? $gridRows, $gridRows);
         if ($last - $first + 1 > 100001) {
-            throw new \RuntimeException('Range melebihi batas 100.001 baris; batasi range setelah memeriksa seluruh data.');
+            throw new \RuntimeException(
+                'Range melebihi batas 100.001 baris; batasi range setelah memeriksa seluruh data.',
+            );
         }
         $quoted = "'" . str_replace("'", "''", $properties['title']) . "'!";
         $rows = [];
@@ -119,7 +131,8 @@ class GoogleSheetDirectoryReader {
             $end = min($last, $start + $chunkSize - 1);
             $block = $get([
                 'ranges' => $quoted . 'A' . $start . ':R' . $end,
-                'fields' => 'sheets(data(startRow,startColumn,rowData(values(formattedValue,effectiveValue))))',
+                'fields' =>
+                    'sheets(data(startRow,startColumn,rowData(values(formattedValue,effectiveValue))))',
             ]);
             $part = self::gridBlockRows($block, $start - 1, $start === $first);
             unset($block);
@@ -127,16 +140,27 @@ class GoogleSheetDirectoryReader {
             if (count($part) > $size) {
                 throw new \RuntimeException('Respons batch melebihi range yang diminta.');
             }
-            foreach ($part as $row) $rows[] = $row;
+            foreach ($part as $row) {
+                $rows[] = $row;
+            }
             // Google can omit trailing empty rows. Keep positions before the next block.
-            for ($i = count($part); $i < $size; $i++) $rows[] = [];
+            for ($i = count($part); $i < $size; $i++) {
+                $rows[] = [];
+            }
             unset($part);
-            if ($start === $first) self::validateExpiryHeader($rows[0] ?? []);
+            if ($start === $first) {
+                self::validateExpiryHeader($rows[0] ?? []);
+            }
         }
-        while (count($rows) > 1 && count(array_filter(end($rows), static fn($v) => trim((string) $v) !== '')) === 0) {
+        while (
+            count($rows) > 1 &&
+            count(array_filter(end($rows), static fn($v) => trim((string) $v) !== '')) === 0
+        ) {
             array_pop($rows);
         }
-        if (count($rows) < 2) throw new \RuntimeException('Spreadsheet tidak memiliki baris data.');
+        if (count($rows) < 2) {
+            throw new \RuntimeException('Spreadsheet tidak memiliki baris data.');
+        }
         return $rows;
     }
 
@@ -144,25 +168,41 @@ class GoogleSheetDirectoryReader {
     public static function gridRows(array $response): array {
         $start = (int) ($response['sheets'][0]['data'][0]['startRow'] ?? 0);
         $rows = self::gridBlockRows($response, $start, true);
-        if (count($rows) < 2) throw new \RuntimeException('Spreadsheet tidak memiliki baris data.');
+        if (count($rows) < 2) {
+            throw new \RuntimeException('Spreadsheet tidak memiliki baris data.');
+        }
         self::validateExpiryHeader($rows[0]);
         return $rows;
     }
 
     private static function validateExpiryHeader(array $row): void {
-        $header = array_map(static fn($name) => CertificateServiceRecommendation::normalizeHeader((string) $name), $row);
+        $header = array_map(
+            static fn($name) => CertificateServiceRecommendation::normalizeHeader((string) $name),
+            $row,
+        );
         if (CertificateServiceRecommendation::expiryColumn($header) !== 17) {
-            throw new \RuntimeException('Header tanggal berakhir pada kolom R tidak ditemukan. Periksa tab/range A:R.');
+            throw new \RuntimeException(
+                'Header tanggal berakhir pada kolom R tidak ditemukan. Periksa tab/range A:R.',
+            );
         }
     }
 
-    private static function gridBlockRows(array $response, int $expectedStart, bool $hasHeader): array {
+    private static function gridBlockRows(
+        array $response,
+        int $expectedStart,
+        bool $hasHeader,
+    ): array {
         $sheets = $response['sheets'] ?? [];
         if (count($sheets) !== 1 || count($sheets[0]['data'] ?? []) !== 1) {
-            throw new \RuntimeException('Range direktori harus menunjuk satu tab dan satu blok data.');
+            throw new \RuntimeException(
+                'Range direktori harus menunjuk satu tab dan satu blok data.',
+            );
         }
         $grid = $sheets[0]['data'][0];
-        if ((int) ($grid['startColumn'] ?? 0) !== 0 || (int) ($grid['startRow'] ?? 0) !== $expectedStart) {
+        if (
+            (int) ($grid['startColumn'] ?? 0) !== 0 ||
+            (int) ($grid['startRow'] ?? 0) !== $expectedStart
+        ) {
             throw new \RuntimeException('Posisi batch Google Sheets tidak sesuai range.');
         }
         $rows = [];
@@ -170,7 +210,7 @@ class GoogleSheetDirectoryReader {
             $values = [];
             foreach ($row['values'] ?? [] as $column => $cell) {
                 $value = $cell['effectiveValue'] ?? [];
-                $display = (string) ($cell['formattedValue'] ?? $value['stringValue'] ?? '');
+                $display = (string) ($cell['formattedValue'] ?? ($value['stringValue'] ?? ''));
                 if ((!$hasHeader || $rowIndex > 0) && $column === 17) {
                     if (isset($value['numberValue']) && is_numeric($value['numberValue'])) {
                         $display = sprintf('%.0F', floor((float) $value['numberValue']));
@@ -189,38 +229,68 @@ class GoogleSheetDirectoryReader {
 
     /** Read-only aggregate diagnostics; never print identity or cell contents. */
     public function diagnoseExpiry(array $rows): array {
-        $header = array_map(static fn($name) => CertificateServiceRecommendation::normalizeHeader((string) $name), $rows[0] ?? []);
+        $header = array_map(
+            static fn($name) => CertificateServiceRecommendation::normalizeHeader((string) $name),
+            $rows[0] ?? [],
+        );
         $column = CertificateServiceRecommendation::expiryColumn($header);
         if ($column !== 17) {
             throw new \RuntimeException('Kolom R tidak ditemukan pada snapshot Google Sheets.');
         }
         $index = array_flip($header);
-        $counts = ['source_rows' => 0, 'r_nonempty' => 0, 'r_valid' => 0, 'r_invalid' => 0, 'r_empty' => 0, 'issued_without_date' => 0, 'db_rows' => 0, 'db_dates' => 0, 'db_matched_valid_dates' => 0, 'db_different_valid_dates' => 0, 'db_missing_valid_dates' => 0];
+        $counts = [
+            'source_rows' => 0,
+            'r_nonempty' => 0,
+            'r_valid' => 0,
+            'r_invalid' => 0,
+            'r_empty' => 0,
+            'issued_without_date' => 0,
+            'db_rows' => 0,
+            'db_dates' => 0,
+            'db_matched_valid_dates' => 0,
+            'db_different_valid_dates' => 0,
+            'db_missing_valid_dates' => 0,
+        ];
         $directory = app(\App\Services\EmailDirectoryService::class);
         foreach (array_slice($rows, 1) as $row) {
             $nik = trim((string) ($row[$index['nik'] ?? -1] ?? ''));
             $nip = trim((string) ($row[$index['nip'] ?? -1] ?? ''));
-            if ($nik === '' && $nip === '') continue;
+            if ($nik === '' && $nip === '') {
+                continue;
+            }
             $counts['source_rows']++;
             $raw = trim((string) ($row[$column] ?? ''));
             $date = CertificateServiceRecommendation::normalizeDate($raw);
-            $state = app(CertificateServiceRecommendation::class)->evaluate((string) ($row[$index['status sertifikat'] ?? -1] ?? ''), $raw)['state'];
+            $state = app(CertificateServiceRecommendation::class)->evaluate(
+                (string) ($row[$index['status sertifikat'] ?? -1] ?? ''),
+                $raw,
+            )['state'];
             if (in_array(strtolower($raw), ['', '-', '—', 'n/a'], true)) {
                 $counts['r_empty']++;
             } else {
                 $counts['r_nonempty']++;
                 $counts[$date === null ? 'r_invalid' : 'r_valid']++;
             }
-            if ($date === null && in_array($state, ['active', 'expired', 'revoked'], true)) $counts['issued_without_date']++;
+            if ($date === null && in_array($state, ['active', 'expired', 'revoked'], true)) {
+                $counts['issued_without_date']++;
+            }
             if ($date !== null) {
                 $identifier = preg_match('/\A[0-9]{16}\z/', $nik) ? $nik : $nip;
                 $person = $directory->findByIdentifier($identifier);
                 $stored = $person?->certificate_expires_at;
-                $counts[$stored === null ? 'db_missing_valid_dates' : ($stored === $date ? 'db_matched_valid_dates' : 'db_different_valid_dates')]++;
+                $counts[
+                    $stored === null
+                        ? 'db_missing_valid_dates'
+                        : ($stored === $date
+                            ? 'db_matched_valid_dates'
+                            : 'db_different_valid_dates')
+                ]++;
             }
         }
         $counts['db_rows'] = \App\Models\EmailDirectory::count();
-        $counts['db_dates'] = \App\Models\EmailDirectory::whereNotNull('certificate_expires_at')->count();
+        $counts['db_dates'] = \App\Models\EmailDirectory::whereNotNull(
+            'certificate_expires_at',
+        )->count();
         return $counts;
     }
 }

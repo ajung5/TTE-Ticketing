@@ -36,11 +36,20 @@
         <path d="M192 326c19-22 34-36 42-30 11 9-21 37-5 34 11-2 35-35 39-24 3 7-8 22 4 21l30-8 18 4" stroke="#8BB3FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
         <path d="M486 238c21 19 46 28 75 30v50c0 44-30 75-75 97-45-22-75-53-75-97v-50c29-2 54-11 75-30Z" fill="url(#tte-login-shield)" stroke="#A4C7FF" stroke-width="2" />
         <path d="m457 322 20 20 38-42" stroke="#E0EDFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-        <g fill="#A7C8FF"><circle cx="110" cy="246" r="3" /><circle cx="528" cy="192" r="3" /><circle cx="353" cy="451" r="3" /><circle cx="263" cy="34" r="3" /></g>
+        <g fill="#A7C8FF">
+            <circle cx="110" cy="246" r="3" />
+            <circle cx="528" cy="192" r="3" />
+            <circle cx="353" cy="451" r="3" />
+            <circle cx="263" cy="34" r="3" />
+        </g>
     </svg>
     <div class="tte-login-identity">
         <div class="tte-login-emblem">
-            <img src="{{ \App\Support\VersionedAsset::url('images/lambang-kabupaten-subang.webp') }}" alt="Lambang Kabupaten Subang" width="58" height="68" />
+            <img
+                src="{{ \App\Support\VersionedAsset::url('images/lambang-kabupaten-subang.webp') }}"
+                alt="Lambang Kabupaten Subang"
+                width="58"
+                height="68" />
         </div>
         <div>
             <strong>Pemerintah Kabupaten Subang</strong>
@@ -50,7 +59,8 @@
     <div class="tte-login-intro">
         <span class="tte-login-kicker"><span aria-hidden="true"></span> LAYANAN PEMERINTAH DIGITAL</span>
         <h2>TTE Ticketing</h2>
-        <p class="tte-login-tagline">Sistem Manajemen Layanan<br class="tte-login-desktop-break" /> Sertifikat Elektronik</p>
+        <p class="tte-login-tagline">Sistem Manajemen Layanan<br class="tte-login-desktop-break" />
+        Sertifikat Elektronik</p>
         <p class="tte-login-description">Kelola permohonan penerbitan, pembaruan, dan reset passphrase sertifikat elektronik dalam satu sistem layanan yang terintegrasi.</p>
     </div>
     <div class="tte-login-brand-foot">

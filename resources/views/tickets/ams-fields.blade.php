@@ -120,8 +120,13 @@
     <div class="note-box mt">
         <strong>Konfirmasi tindakan pelayanan AMS</strong>
         <label class="small" for="ams-action-confirmed">
-            <input type="checkbox" id="ams-action-confirmed" name="ams_action_confirmed" value="1" />
-            Saya telah melakukan tindakan {{ $ticket->service_label }} melalui AMS BSrE sesuai hasil pemeriksaan ini.
+            <input
+                type="checkbox"
+                id="ams-action-confirmed"
+                name="ams_action_confirmed"
+                value="1" />
+            Saya telah melakukan tindakan {{ $ticket->service_label }} melalui AMS BSrE sesuai hasil
+            pemeriksaan ini.
         </label>
         <p class="small muted">Centang hanya jika tindakan benar-benar sudah diproses. Saat hasil disimpan, pesan Reset, Pembaruan atau Pendaftaran Diproses akan masuk antrean Fonnte otomatis bila sesuai keputusan AMS. Hasil faktual (misalnya WA belum terverifikasi atau SE belum terbit) tetap dikirim otomatis tanpa centang. Tidak perlu membuka WhatsApp lagi untuk pengiriman yang sudah masuk antrean.</p>
         @error ('ams_action_confirmed')

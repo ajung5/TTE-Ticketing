@@ -1,10 +1,14 @@
 <!doctype html>
-<html lang="id" data-theme="{{ request()->routeIs('login') || session('tte.theme') === 'dark' ? 'dark' : 'light' }}">
+<html
+    lang="id"
+    data-theme="{{ request()->routeIs('login') || session('tte.theme') === 'dark' ? 'dark' : 'light' }}">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <meta name="theme-color" content="{{ request()->routeIs('login') || session('tte.theme') === 'dark' ? '#23272f' : '#f5f7fc' }}" />
+    <meta
+        name="theme-color"
+        content="{{ request()->routeIs('login') || session('tte.theme') === 'dark' ? '#23272f' : '#f5f7fc' }}" />
     <meta name="tte-theme-endpoint" content="{{ route('theme.update', [], false) }}" />
     <title>
         @yield ('title', 'Layanan TTE')

@@ -6,7 +6,10 @@ return [
     'turnstile' => [
         'site_key' => env('TTE_TURNSTILE_SITE_KEY'),
         'secret_key' => env('TTE_TURNSTILE_SECRET_KEY'),
-        'hostname' => env('TTE_TURNSTILE_HOSTNAME', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        'hostname' => env(
+            'TTE_TURNSTILE_HOSTNAME',
+            parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
+        ),
     ],
     // Versi rilis hanya dari berkas VERSION di root Git, bukan label paket/override .env.
     'version' => trim((string) file_get_contents(base_path('VERSION'))),

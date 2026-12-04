@@ -27,7 +27,9 @@ Route::post('/preferensi-tema', function (Request $request) {
     $data = $request->validate(['theme' => ['required', 'string', 'in:light,dark']]);
     $request->session()->put('tte.theme', $data['theme']);
 
-    return response()->json(['theme' => $data['theme']])->header('Cache-Control', 'no-store, private');
+    return response()
+        ->json(['theme' => $data['theme']])
+        ->header('Cache-Control', 'no-store, private');
 })->name('theme.update');
 Route::get('/tracking', [PublicTrackingController::class, 'show'])->name('public.tracking');
 Route::post('/tracking', [PublicTrackingController::class, 'search'])
@@ -104,7 +106,8 @@ Route::middleware('auth')->group(function () {
         'verifyWhatsApp',
     ])->name('tickets.verify-whatsapp');
     Route::post('/tickets/{ticket}/whatsapp-fonnte', [TicketController::class, 'queueFonnte'])
-        ->middleware('throttle:10,1')->name('tickets.whatsapp.fonnte');
+        ->middleware('throttle:10,1')
+        ->name('tickets.whatsapp.fonnte');
     Route::post('/tickets/{ticket}/whatsapp-layanan', [
         TicketController::class,
         'openServiceWhatsApp',
@@ -185,9 +188,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/wa-templates/{template}', [WaTemplateController::class, 'update'])->name(
         'admin.templates.update',
     );
-    Route::get('/admin/pimpinan', [LeaderManagementController::class, 'index'])->name('admin.leaders.index');
+    Route::get('/admin/pimpinan', [LeaderManagementController::class, 'index'])->name(
+        'admin.leaders.index',
+    );
     Route::post('/admin/pimpinan', [LeaderManagementController::class, 'store'])
-        ->middleware('throttle:10,1')->name('admin.leaders.store');
+        ->middleware('throttle:10,1')
+        ->name('admin.leaders.store');
     Route::get('/admin/verifiers', [VerifierManagementController::class, 'index'])->name(
         'admin.verifiers.index',
     );

@@ -71,7 +71,8 @@ class TicketController extends Controller {
         }
         $overdueCutoff = now()->subHours(24);
         if ($focus === 'overdue') {
-            $query->whereIn('status', ['Open', 'In Progress'])
+            $query
+                ->whereIn('status', ['Open', 'In Progress'])
                 ->where('created_at', '<', $overdueCutoff);
         } elseif ($focus === 'waiting') {
             $query
@@ -153,10 +154,15 @@ class TicketController extends Controller {
             ->where('created_at', '<', $overdueCutoff)
             ->where(function ($query) use ($request) {
                 $query->where('status', 'Open')->orWhere(function ($owned) use ($request) {
-                    $owned->where('status', 'In Progress')->where('claimed_by', $request->user()->id);
+                    $owned
+                        ->where('status', 'In Progress')
+                        ->where('claimed_by', $request->user()->id);
                 });
             })
-            ->select('status')->selectRaw('COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+            ->select('status')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
         $stats['overdue_open'] = (int) ($overdue['Open'] ?? 0);
         $stats['overdue_mine'] = (int) ($overdue['In Progress'] ?? 0);
         $stats['overdue'] = $stats['overdue_open'] + $stats['overdue_mine'];
@@ -488,13 +494,24 @@ class TicketController extends Controller {
         );
         $amsApi = app(AmsWhatsAppNotifier::class);
         if ($ticket->source !== 'simulated' && $amsApi->enabled()) {
-            $apiNotice = $ticket->status === 'Done' ? $amsApi->find($ticket, 'completed')
-                : ($serviceMessage ? $amsApi->find($ticket, $amsApi->serviceKey($ticket)) : null);
-            if ($apiNotice && !($ticket->status === 'Done' ? $finalNotice?->confirmed_at : $serviceConfirmed)) {
+            $apiNotice =
+                $ticket->status === 'Done'
+                    ? $amsApi->find($ticket, 'completed')
+                    : ($serviceMessage
+                        ? $amsApi->find($ticket, $amsApi->serviceKey($ticket))
+                        : null);
+            if (
+                $apiNotice &&
+                !($ticket->status === 'Done' ? $finalNotice?->confirmed_at : $serviceConfirmed)
+            ) {
                 $nextAction = array_replace($nextAction, [
                     'title' => 'Notifikasi Fonnte: ' . $apiNotice->status_label,
-                    'description' => 'Periksa status penyedia. Diterima Fonnte bukan bukti pesan sampai; konfirmasi tindak lanjut bila sesuai.',
-                    'target' => $ticket->status === 'Done' ? '#tte-final-notification' : '#tte-service-notification',
+                    'description' =>
+                        'Periksa status penyedia. Diterima Fonnte bukan bukti pesan sampai; konfirmasi tindak lanjut bila sesuai.',
+                    'target' =>
+                        $ticket->status === 'Done'
+                            ? '#tte-final-notification'
+                            : '#tte-service-notification',
                     'button' => 'Lihat status notifikasi',
                 ]);
             }
@@ -770,7 +787,8 @@ class TicketController extends Controller {
             $event = $this->serviceEvent($record);
             $record->forceFill(['actual_process' => $this->actualProcess($record, $event)])->save();
             $amsNotifier = app(AmsWhatsAppNotifier::class);
-            $actionConfirmed = $request->boolean('ams_action_confirmed') &&
+            $actionConfirmed =
+                $request->boolean('ams_action_confirmed') &&
                 in_array($event, AmsWhatsAppNotifier::ACTION_EVENTS, true);
             if ($changed || !$priorCheck) {
                 $amsNotifier->advance($record);
@@ -817,14 +835,22 @@ class TicketController extends Controller {
                     '; Keputusan: ' .
                     ($event ?? 'Belum tersedia') .
                     ($recommended ? '; Layanan disarankan: ' . $recommended : '') .
-                    ($actionConfirmed ? '; Tindakan layanan AMS dikonfirmasi telah diproses oleh verifikator' : '') .
+                    ($actionConfirmed
+                        ? '; Tindakan layanan AMS dikonfirmasi telah diproses oleh verifikator'
+                        : '') .
                     (!empty($data['wa_verification_note'])
                         ? '; ' . $data['wa_verification_note']
                         : ''),
             ]);
-            if ($amsNotifier->enabled() && $record->source !== 'simulated' &&
-                $amsNotifier->shouldQueueAfterInspection($event, $actionConfirmed)) {
-                $message = app(WhatsAppMessage::class)->forServiceTicket($record->load('claimant'), $event);
+            if (
+                $amsNotifier->enabled() &&
+                $record->source !== 'simulated' &&
+                $amsNotifier->shouldQueueAfterInspection($event, $actionConfirmed)
+            ) {
+                $message = app(WhatsAppMessage::class)->forServiceTicket(
+                    $record->load('claimant'),
+                    $event,
+                );
                 $amsNotifier->queueService($record, $event, $message);
             }
         });
@@ -834,7 +860,12 @@ class TicketController extends Controller {
         );
     }
 
-    public function queueFonnte(Request $request, Ticket $ticket, WhatsAppMessage $whatsapp, AmsWhatsAppNotifier $notifier) {
+    public function queueFonnte(
+        Request $request,
+        Ticket $ticket,
+        WhatsAppMessage $whatsapp,
+        AmsWhatsAppNotifier $notifier,
+    ) {
         $this->owner($request, $ticket);
         $data = $request->validate([
             'kind' => ['required', 'in:service,final'],
@@ -851,16 +882,27 @@ class TicketController extends Controller {
                 $notice = $notifier->queueFinal($record);
             } else {
                 $event = $this->serviceEvent($record);
-                abort_unless($record->status === 'In Progress' && $event &&
-                    $event !== 'ready_for_completion' && $event === $data['event'] &&
-                    (int) $record->ams_notification_revision === (int) $data['revision'], 409,
-                    'Hasil AMS berubah. Muat ulang dan periksa pesan terbaru.');
-                $notice = $notifier->queueService($record, $event,
-                    $whatsapp->forServiceTicket($record->load('claimant'), $event));
+                abort_unless(
+                    $record->status === 'In Progress' &&
+                        $event &&
+                        $event !== 'ready_for_completion' &&
+                        $event === $data['event'] &&
+                        (int) $record->ams_notification_revision === (int) $data['revision'],
+                    409,
+                    'Hasil AMS berubah. Muat ulang dan periksa pesan terbaru.',
+                );
+                $notice = $notifier->queueService(
+                    $record,
+                    $event,
+                    $whatsapp->forServiceTicket($record->load('claimant'), $event),
+                );
             }
             abort_unless($notice, 409, 'Pesan manual sudah pernah dibuka atau dikonfirmasi.');
         });
-        return back()->with('success', 'Status notifikasi Fonnte tercatat. Periksa panel notifikasi; tidak ada pengiriman ganda.');
+        return back()->with(
+            'success',
+            'Status notifikasi Fonnte tercatat. Periksa panel notifikasi; tidak ada pengiriman ganda.',
+        );
     }
 
     public function openServiceWhatsApp(
@@ -875,43 +917,43 @@ class TicketController extends Controller {
             'WhatsApp dinonaktifkan untuk tiket simulasi.',
         );
         return DB::transaction(function () use ($request, $ticket, $whatsapp) {
-        $ticket = Ticket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
-        $this->owner($request, $ticket);
-        $event = $this->serviceEvent($ticket);
-        abort_unless(
-            $ticket->status === 'In Progress' &&
-                $event !== null &&
-                $event !== 'ready_for_completion',
-            409,
-            'Lengkapi pemeriksaan AMS sebelum mengirim notifikasi.',
-        );
-        $ticket->load('claimant');
-        $notifier = app(AmsWhatsAppNotifier::class);
-        $notifier->prepareManual($ticket, $notifier->serviceKey($ticket));
-        $message = $whatsapp->forServiceTicket($ticket, $event);
-        $previousNotice = WaNotification::where('ticket_id', $ticket->id)
-            ->where('event_type', $event)
-            ->first();
-        $confirmation =
-            $previousNotice && hash_equals((string) $previousNotice->message, $message)
-                ? $previousNotice->confirmed_at
-                : null;
-        WaNotification::updateOrCreate(
-            ['ticket_id' => $ticket->id, 'event_type' => $event],
-            [
-                'verifier_id' => $request->user()->id,
-                'message' => $message,
-                'opened_at' => now(),
-                'confirmed_at' => $confirmation,
-            ],
-        );
-        // Device-aware redirect; the record above is written before navigating.
-        // JSON is kept for the desktop tab-opening flow.
-        $whatsappUrl = $whatsapp->urlForRequest($request, $ticket, $message);
-        if ($request->expectsJson()) {
-            return response()->json(['url' => $whatsappUrl]);
-        }
-        return redirect()->away($whatsappUrl);
+            $ticket = Ticket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
+            $this->owner($request, $ticket);
+            $event = $this->serviceEvent($ticket);
+            abort_unless(
+                $ticket->status === 'In Progress' &&
+                    $event !== null &&
+                    $event !== 'ready_for_completion',
+                409,
+                'Lengkapi pemeriksaan AMS sebelum mengirim notifikasi.',
+            );
+            $ticket->load('claimant');
+            $notifier = app(AmsWhatsAppNotifier::class);
+            $notifier->prepareManual($ticket, $notifier->serviceKey($ticket));
+            $message = $whatsapp->forServiceTicket($ticket, $event);
+            $previousNotice = WaNotification::where('ticket_id', $ticket->id)
+                ->where('event_type', $event)
+                ->first();
+            $confirmation =
+                $previousNotice && hash_equals((string) $previousNotice->message, $message)
+                    ? $previousNotice->confirmed_at
+                    : null;
+            WaNotification::updateOrCreate(
+                ['ticket_id' => $ticket->id, 'event_type' => $event],
+                [
+                    'verifier_id' => $request->user()->id,
+                    'message' => $message,
+                    'opened_at' => now(),
+                    'confirmed_at' => $confirmation,
+                ],
+            );
+            // Device-aware redirect; the record above is written before navigating.
+            // JSON is kept for the desktop tab-opening flow.
+            $whatsappUrl = $whatsapp->urlForRequest($request, $ticket, $message);
+            if ($request->expectsJson()) {
+                return response()->json(['url' => $whatsappUrl]);
+            }
+            return redirect()->away($whatsappUrl);
         });
     }
 
@@ -934,19 +976,35 @@ class TicketController extends Controller {
             $apiAccepted = $notifier->accepted($record, $notifier->serviceKey($record));
             $notifier->checkConfirmation($apiAccepted, $request->input('api_notification_id'));
             if ($apiAccepted) {
-                $notification = $notifier->evidence($record, $event, $apiAccepted, $request->user()->id);
-                $notification->forceFill(['message' => (string) $apiAccepted->payload['message'],
-                    'verifier_id' => $request->user()->id])->save();
+                $notification = $notifier->evidence(
+                    $record,
+                    $event,
+                    $apiAccepted,
+                    $request->user()->id,
+                );
+                $notification
+                    ->forceFill([
+                        'message' => (string) $apiAccepted->payload['message'],
+                        'verifier_id' => $request->user()->id,
+                    ])
+                    ->save();
             }
-            abort_unless($notification && ($notification->opened_at || $apiAccepted), 409,
-                'Buka WhatsApp atau tunggu penerimaan Fonnte terlebih dahulu.');
+            abort_unless(
+                $notification && ($notification->opened_at || $apiAccepted),
+                409,
+                'Buka WhatsApp atau tunggu penerimaan Fonnte terlebih dahulu.',
+            );
             if (!$notification->confirmed_at) {
                 $notification->update(['confirmed_at' => now()]);
                 TicketActivity::create([
                     'ticket_id' => $record->id,
                     'actor_id' => $request->user()->id,
                     'action' => 'wa_service_confirmed',
-                    'note' => WaMessageTemplate::EVENTS[$event] . ($apiAccepted ? '; tindak lanjut dikonfirmasi petugas setelah diterima Fonnte (bukan bukti delivery)' : ''),
+                    'note' =>
+                        WaMessageTemplate::EVENTS[$event] .
+                        ($apiAccepted
+                            ? '; tindak lanjut dikonfirmasi petugas setelah diterima Fonnte (bukan bukti delivery)'
+                            : ''),
                 ]);
                 $record->forceFill(['awaiting_applicant_action' => true])->save();
             }
@@ -1199,14 +1257,19 @@ class TicketController extends Controller {
                     ->exists();
             $amsNotifier = app(AmsWhatsAppNotifier::class);
             $currentApi = $amsNotifier->find($record, $amsNotifier->serviceKey($record));
-            abort_if($currentApi && in_array($currentApi->status, ['queued', 'sending'], true), 409,
-                'Notifikasi layanan masih diproses. Tunggu hasil antrean sebelum menyelesaikan tiket.');
+            abort_if(
+                $currentApi && in_array($currentApi->status, ['queued', 'sending'], true),
+                409,
+                'Notifikasi layanan masih diproses. Tunggu hasil antrean sebelum menyelesaikan tiket.',
+            );
             // Prevent closing a service-action ticket without ever queuing its intermediate
             // notification or confirming the legacy manual send. Existing delivery rules remain.
             abort_if(
-                $amsNotifier->enabled() && $record->source !== 'simulated' &&
+                $amsNotifier->enabled() &&
+                    $record->source !== 'simulated' &&
                     in_array($event, AmsWhatsAppNotifier::ACTION_EVENTS, true) &&
-                    !$serviceNotificationConfirmed && !$currentApi,
+                    !$serviceNotificationConfirmed &&
+                    !$currentApi,
                 409,
                 'Notifikasi layanan belum dibuat. Konfirmasi tindakan saat menyimpan hasil AMS atau kirim dan konfirmasi notifikasi layanan terlebih dahulu.',
             );
@@ -1250,35 +1313,35 @@ class TicketController extends Controller {
             'WhatsApp dinonaktifkan untuk tiket simulasi.',
         );
         return DB::transaction(function () use ($request, $ticket, $whatsapp) {
-        $ticket = Ticket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
-        $this->owner($request, $ticket);
-        abort_unless($ticket->status === 'Done', 409);
-        app(AmsWhatsAppNotifier::class)->prepareManual($ticket, 'completed');
-        $ticket->load('claimant');
-        $message = $whatsapp->forCompletedTicket($ticket);
-        $previousNotice = WaNotification::where('ticket_id', $ticket->id)
-            ->where('event_type', 'completed')
-            ->first();
-        $confirmation =
-            $previousNotice && hash_equals((string) $previousNotice->message, $message)
-                ? $previousNotice->confirmed_at
-                : null;
-        WaNotification::updateOrCreate(
-            ['ticket_id' => $ticket->id, 'event_type' => 'completed'],
-            [
-                'verifier_id' => $request->user()->id,
-                'message' => $message,
-                'opened_at' => now(),
-                'confirmed_at' => $confirmation,
-            ],
-        );
-        // Device-aware redirect; the record above is written before navigating.
-        // JSON is kept for the desktop tab-opening flow.
-        $whatsappUrl = $whatsapp->urlForRequest($request, $ticket, $message);
-        if ($request->expectsJson()) {
-            return response()->json(['url' => $whatsappUrl]);
-        }
-        return redirect()->away($whatsappUrl);
+            $ticket = Ticket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
+            $this->owner($request, $ticket);
+            abort_unless($ticket->status === 'Done', 409);
+            app(AmsWhatsAppNotifier::class)->prepareManual($ticket, 'completed');
+            $ticket->load('claimant');
+            $message = $whatsapp->forCompletedTicket($ticket);
+            $previousNotice = WaNotification::where('ticket_id', $ticket->id)
+                ->where('event_type', 'completed')
+                ->first();
+            $confirmation =
+                $previousNotice && hash_equals((string) $previousNotice->message, $message)
+                    ? $previousNotice->confirmed_at
+                    : null;
+            WaNotification::updateOrCreate(
+                ['ticket_id' => $ticket->id, 'event_type' => 'completed'],
+                [
+                    'verifier_id' => $request->user()->id,
+                    'message' => $message,
+                    'opened_at' => now(),
+                    'confirmed_at' => $confirmation,
+                ],
+            );
+            // Device-aware redirect; the record above is written before navigating.
+            // JSON is kept for the desktop tab-opening flow.
+            $whatsappUrl = $whatsapp->urlForRequest($request, $ticket, $message);
+            if ($request->expectsJson()) {
+                return response()->json(['url' => $whatsappUrl]);
+            }
+            return redirect()->away($whatsappUrl);
         });
     }
 
@@ -1286,30 +1349,45 @@ class TicketController extends Controller {
         $this->owner($request, $ticket);
         abort_if($ticket->source === 'simulated', 403);
         return DB::transaction(function () use ($request, $ticket) {
-        $ticket = Ticket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
-        $this->owner($request, $ticket);
-        abort_unless($ticket->status === 'Done', 409);
-        $notification = WaNotification::where('ticket_id', $ticket->id)
-            ->where('event_type', 'completed')
-            ->first();
-        $notifier = app(AmsWhatsAppNotifier::class);
-        $apiAccepted = $notifier->accepted($ticket, 'completed');
-        $notifier->checkConfirmation($apiAccepted, $request->input('api_notification_id'));
-        if ($apiAccepted) {
-            $notification = $notifier->evidence($ticket, 'completed', $apiAccepted, $request->user()->id);
-        }
-        abort_unless($notification && ($notification->opened_at || $apiAccepted), 409,
-            'Buka pesan WhatsApp atau tunggu penerimaan Fonnte terlebih dahulu.');
-        if (!$notification->confirmed_at) {
-            $notification->update(['confirmed_at' => now()]);
-            TicketActivity::create([
-                'ticket_id' => $ticket->id,
-                'actor_id' => $request->user()->id,
-                'action' => 'wa_confirmed',
-                'note' => $apiAccepted ? 'Tindak lanjut setelah diterima Fonnte; bukan bukti delivery.' : null,
-            ]);
-        }
-        return back()->with('success', $apiAccepted ? 'Tindak lanjut Notifikasi Selesai + Survei dikonfirmasi petugas.' : 'Notifikasi Selesai + Survei telah dikonfirmasi manual.');
+            $ticket = Ticket::whereKey($ticket->id)->lockForUpdate()->firstOrFail();
+            $this->owner($request, $ticket);
+            abort_unless($ticket->status === 'Done', 409);
+            $notification = WaNotification::where('ticket_id', $ticket->id)
+                ->where('event_type', 'completed')
+                ->first();
+            $notifier = app(AmsWhatsAppNotifier::class);
+            $apiAccepted = $notifier->accepted($ticket, 'completed');
+            $notifier->checkConfirmation($apiAccepted, $request->input('api_notification_id'));
+            if ($apiAccepted) {
+                $notification = $notifier->evidence(
+                    $ticket,
+                    'completed',
+                    $apiAccepted,
+                    $request->user()->id,
+                );
+            }
+            abort_unless(
+                $notification && ($notification->opened_at || $apiAccepted),
+                409,
+                'Buka pesan WhatsApp atau tunggu penerimaan Fonnte terlebih dahulu.',
+            );
+            if (!$notification->confirmed_at) {
+                $notification->update(['confirmed_at' => now()]);
+                TicketActivity::create([
+                    'ticket_id' => $ticket->id,
+                    'actor_id' => $request->user()->id,
+                    'action' => 'wa_confirmed',
+                    'note' => $apiAccepted
+                        ? 'Tindak lanjut setelah diterima Fonnte; bukan bukti delivery.'
+                        : null,
+                ]);
+            }
+            return back()->with(
+                'success',
+                $apiAccepted
+                    ? 'Tindak lanjut Notifikasi Selesai + Survei dikonfirmasi petugas.'
+                    : 'Notifikasi Selesai + Survei telah dikonfirmasi manual.',
+            );
         });
     }
 }

@@ -72,10 +72,22 @@ class FonnteClient {
         }
         $value = strtolower(trim($value));
 
-        return in_array($value, [
-            'pending', 'processing', 'waiting', 'sent', 'invalid', 'failed',
-            'expired', 'url unreachable',
-        ], true) ? $value : null;
+        return in_array(
+            $value,
+            [
+                'pending',
+                'processing',
+                'waiting',
+                'sent',
+                'invalid',
+                'failed',
+                'expired',
+                'url unreachable',
+            ],
+            true,
+        )
+            ? $value
+            : null;
     }
 
     private static function rejectionCode(mixed $reason): string {
@@ -85,7 +97,10 @@ class FonnteClient {
             'insufficient quota' => 'provider_insufficient_quota',
             'target invalid' => 'provider_target_invalid',
             'input invalid' => 'provider_input_invalid',
-            'device disconnected', 'device not connected', 'device disconnect' => 'provider_device_disconnected',
+            'device disconnected',
+            'device not connected',
+            'device disconnect'
+                => 'provider_device_disconnected',
             default => 'provider_rejected',
         };
     }

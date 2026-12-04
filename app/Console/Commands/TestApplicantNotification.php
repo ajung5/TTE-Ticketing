@@ -48,21 +48,28 @@ class TestApplicantNotification extends Command {
                     'Pesan uji TTE Ticketing. Integrasi Fonnte Kabupaten Subang. Tidak ada permohonan baru.',
                 );
                 $status = $result['status'];
-                foreach (['error_code', 'provider_message_id', 'provider_request_id', 'provider_process', 'provider_http_status'] as $key) {
+                foreach (
+                    [
+                        'error_code',
+                        'provider_message_id',
+                        'provider_request_id',
+                        'provider_process',
+                        'provider_http_status',
+                    ]
+                    as $key
+                ) {
                     if (isset($result[$key])) {
                         $this->line($key . ': ' . $result[$key]);
                     }
                 }
             } else {
-                Mail::mailer($mailer)
-                    ->to($to)
-                    ->send(
-                        new ApplicantTicketReceived([
-                            'ticket_number' => 'UJI-KONFIGURASI',
-                            'service' => 'Uji SMTP; bukan permohonan baru',
-                            'tracking_url' => rtrim(config('app.url'), '/') . '/tracking',
-                        ]),
-                    );
+                Mail::mailer($mailer)->to($to)->send(
+                    new ApplicantTicketReceived([
+                        'ticket_number' => 'UJI-KONFIGURASI',
+                        'service' => 'Uji SMTP; bukan permohonan baru',
+                        'tracking_url' => rtrim(config('app.url'), '/') . '/tracking',
+                    ]),
+                );
                 $status = 'smtp_accepted';
             }
         } catch (Throwable) {

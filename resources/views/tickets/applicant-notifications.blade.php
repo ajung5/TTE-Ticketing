@@ -9,7 +9,12 @@
                         ? 'WhatsApp · Fonnte'
                         : 'Email · SMTP'
                 }}</strong>
-                <p class="small">{{ $notice->event_type === 'ticket_received' ? 'Tanda terima permohonan' : (\App\Models\WaMessageTemplate::EVENTS[$notice->payload['event'] ?? ''] ?? $notice->event_type) }}</p>
+                <p class="small">{{
+                    $notice->event_type === 'ticket_received'
+                        ? 'Tanda terima permohonan'
+                        : \App\Models\WaMessageTemplate::EVENTS[$notice->payload['event'] ?? ''] ??
+                            $notice->event_type
+                }}</p>
                 <p class="small muted">{{ $notice->status_label }} · {{ $notice->attempts }} percobaan</p>
                 @if ($notice->accepted_at)
                     <small>{{
@@ -24,7 +29,9 @@
             </div>
             @if (in_array($notice->status, ['failed', 'disabled'], true) &&
                 $notice->attempts < 5 &&
-                ($notice->event_type === 'ticket_received' || (app(\App\Services\AmsWhatsAppNotifier::class)->enabled() && app(\App\Services\AmsWhatsAppNotifier::class)->isCurrent($notice, $ticket))) &&
+                ($notice->event_type === 'ticket_received' ||
+                    (app(\App\Services\AmsWhatsAppNotifier::class)->enabled() &&
+                        app(\App\Services\AmsWhatsAppNotifier::class)->isCurrent($notice, $ticket))) &&
                 app(\App\Services\ApplicantNotifier::class)->enabled($notice->channel) &&
                 (auth()->user()->isAdmin() || $ticket->claimed_by === auth()->id()))
                 <form

@@ -74,10 +74,15 @@ it(
     'sends Fonnte once using server credentials and distinguishes acceptance from delivery',
     function () {
         Http::fake([
-            'api.fonnte.com/*' => Http::response([
-                'status' => true, 'process' => 'pending',
-                'id' => [123456789], 'requestid' => 987654321,
-            ], 200),
+            'api.fonnte.com/*' => Http::response(
+                [
+                    'status' => true,
+                    'process' => 'pending',
+                    'id' => [123456789],
+                    'requestid' => 987654321,
+                ],
+                200,
+            ),
         ]);
         $notice = noticeRecord();
         $job = new SendApplicantNotification($notice->id);
@@ -95,10 +100,14 @@ it(
             ->toBe('provider_accepted')
             ->and($notice->fresh()->attempts)
             ->toBe(1)
-            ->and($notice->fresh()->provider_message_id)->toBe('123456789')
-            ->and($notice->fresh()->provider_request_id)->toBe('987654321')
-            ->and($notice->fresh()->provider_process)->toBe('pending')
-            ->and((int) $notice->fresh()->provider_http_status)->toBe(200);
+            ->and($notice->fresh()->provider_message_id)
+            ->toBe('123456789')
+            ->and($notice->fresh()->provider_request_id)
+            ->toBe('987654321')
+            ->and($notice->fresh()->provider_process)
+            ->toBe('pending')
+            ->and((int) $notice->fresh()->provider_http_status)
+            ->toBe(200);
     },
 );
 it('does not retry ambiguous transport failures or provider failures automatically', function (
@@ -121,28 +130,49 @@ it('does not retry ambiguous transport failures or provider failures automatical
     'invalid response' => [fn() => Http::response('invalid', 200), 'unknown'],
 ]);
 it('stores only allowlisted rejection information', function () {
-    Http::fake(['api.fonnte.com/*' => Http::response([
-        'status' => false, 'reason' => 'token invalid', 'requestid' => 123456,
-    ], 200)]);
+    Http::fake([
+        'api.fonnte.com/*' => Http::response(
+            [
+                'status' => false,
+                'reason' => 'token invalid',
+                'requestid' => 123456,
+            ],
+            200,
+        ),
+    ]);
     $notice = noticeRecord();
     (new SendApplicantNotification($notice->id))->handle(
-        app(ApplicantNotifier::class), app(FonnteClient::class),
+        app(ApplicantNotifier::class),
+        app(FonnteClient::class),
     );
-    expect($notice->fresh()->status)->toBe('failed')
-        ->and($notice->fresh()->error_code)->toBe('provider_token_invalid')
-        ->and($notice->fresh()->provider_request_id)->toBe('123456');
+    expect($notice->fresh()->status)
+        ->toBe('failed')
+        ->and($notice->fresh()->error_code)
+        ->toBe('provider_token_invalid')
+        ->and($notice->fresh()->provider_request_id)
+        ->toBe('123456');
     Http::assertSentCount(1);
 });
 it('does not persist arbitrary provider metadata or rejection text', function () {
-    Http::fake(['api.fonnte.com/*' => Http::response([
-        'status' => false, 'reason' => 'private provider text', 'requestid' => 'secret text',
-    ], 200)]);
+    Http::fake([
+        'api.fonnte.com/*' => Http::response(
+            [
+                'status' => false,
+                'reason' => 'private provider text',
+                'requestid' => 'secret text',
+            ],
+            200,
+        ),
+    ]);
     $notice = noticeRecord();
     (new SendApplicantNotification($notice->id))->handle(
-        app(ApplicantNotifier::class), app(FonnteClient::class),
+        app(ApplicantNotifier::class),
+        app(FonnteClient::class),
     );
-    expect($notice->fresh()->error_code)->toBe('provider_rejected')
-        ->and($notice->fresh()->provider_request_id)->toBeNull();
+    expect($notice->fresh()->error_code)
+        ->toBe('provider_rejected')
+        ->and($notice->fresh()->provider_request_id)
+        ->toBeNull();
 });
 it('records network timeout as unknown and hides provider secrets', function () {
     Http::fake(['api.fonnte.com/*' => Http::failedConnection()]);
