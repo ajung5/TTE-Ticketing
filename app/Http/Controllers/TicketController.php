@@ -597,6 +597,8 @@ class TicketController extends Controller {
             'service_alignment_status' => ['nullable', Rule::in(['suitable', 'unsuitable'])],
             'recommended_service' => ['nullable', Rule::in(['Reset Passphrase', 'Pembaruan'])],
             'wa_verification_note' => ['nullable', 'string', 'max:500'],
+            // TTE_AMS_AUTO_TRIGGER_V2: optional, explicit acknowledgement for this submission.
+            'ams_action_confirmed' => ['sometimes', 'accepted'],
         ]);
         $activation = $data['activation_status'];
         $wa = $data['wa_verification_status'] ?? null;
@@ -768,6 +770,8 @@ class TicketController extends Controller {
             $event = $this->serviceEvent($record);
             $record->forceFill(['actual_process' => $this->actualProcess($record, $event)])->save();
             $amsNotifier = app(AmsWhatsAppNotifier::class);
+            $actionConfirmed = $request->boolean('ams_action_confirmed') &&
+                in_array($event, AmsWhatsAppNotifier::ACTION_EVENTS, true);
             if ($changed || !$priorCheck) {
                 $amsNotifier->advance($record);
             }
@@ -813,19 +817,20 @@ class TicketController extends Controller {
                     '; Keputusan: ' .
                     ($event ?? 'Belum tersedia') .
                     ($recommended ? '; Layanan disarankan: ' . $recommended : '') .
+                    ($actionConfirmed ? '; Tindakan layanan AMS dikonfirmasi telah diproses oleh verifikator' : '') .
                     (!empty($data['wa_verification_note'])
                         ? '; ' . $data['wa_verification_note']
                         : ''),
             ]);
             if ($amsNotifier->enabled() && $record->source !== 'simulated' &&
-                in_array($event, AmsWhatsAppNotifier::FACT_EVENTS, true)) {
+                $amsNotifier->shouldQueueAfterInspection($event, $actionConfirmed)) {
                 $message = app(WhatsAppMessage::class)->forServiceTicket($record->load('claimant'), $event);
                 $amsNotifier->queueService($record, $event, $message);
             }
         });
         return back()->with(
             'success',
-            'Pemeriksaan AMS tersimpan: aktivasi, WA, penerbitan, status sertifikat dan kesesuaian layanan.',
+            'Pemeriksaan AMS tersimpan. Periksa panel notifikasi. Pesan tindakan layanan dikirim setelah tindakan dikonfirmasi; hasil faktual mengikuti keputusan AMS.',
         );
     }
 
@@ -1196,6 +1201,15 @@ class TicketController extends Controller {
             $currentApi = $amsNotifier->find($record, $amsNotifier->serviceKey($record));
             abort_if($currentApi && in_array($currentApi->status, ['queued', 'sending'], true), 409,
                 'Notifikasi layanan masih diproses. Tunggu hasil antrean sebelum menyelesaikan tiket.');
+            // Prevent closing a service-action ticket without ever queuing its intermediate
+            // notification or confirming the legacy manual send. Existing delivery rules remain.
+            abort_if(
+                $amsNotifier->enabled() && $record->source !== 'simulated' &&
+                    in_array($event, AmsWhatsAppNotifier::ACTION_EVENTS, true) &&
+                    !$serviceNotificationConfirmed && !$currentApi,
+                409,
+                'Notifikasi layanan belum dibuat. Konfirmasi tindakan saat menyimpan hasil AMS atau kirim dan konfirmasi notifikasi layanan terlebih dahulu.',
+            );
             $outcome = $this->actualOutcome($record, $event);
             $process = $this->actualProcess($record, $event);
             $record->update([

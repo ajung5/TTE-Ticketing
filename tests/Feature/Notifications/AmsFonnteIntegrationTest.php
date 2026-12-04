@@ -142,3 +142,68 @@ it('queues one notification for an explicitly recorded AMS link resend', functio
     $this->post(route('tickets.ams-links.confirm', [$ticket, $attempt]), ['api_notification_id' => $notice->id])->assertRedirect();
     expect($attempt->fresh()->wa_confirmed_at)->not->toBeNull();
 });
+
+// TTE_AMS_AUTO_TRIGGER_V2
+it('queues explicitly confirmed service actions on AMS save without duplicate sends', function (string $service, array $inspection, string $event) {
+    $owner = User::factory()->create(['role' => 'verifier']);
+    $ticket = amsFonnteTicket($owner, $service);
+    $url = route('tickets.verify-whatsapp', $ticket);
+    $this->actingAs($owner)->post($url, $inspection)->assertSessionHasNoErrors();
+    expect($ticket->applicantNotifications()->count())->toBe(0);
+    $this->post($url, $inspection + ['ams_action_confirmed' => '0'])->assertSessionHasErrors('ams_action_confirmed');
+    expect($ticket->applicantNotifications()->count())->toBe(0);
+    $this->post($url, $inspection + ['ams_action_confirmed' => '1'])->assertSessionHasNoErrors();
+    $this->post($url, $inspection + ['ams_action_confirmed' => '1'])->assertSessionHasNoErrors();
+    $notice = $ticket->applicantNotifications()->sole();
+    expect($notice->payload['event'])->toBe($event)
+        ->and($notice->status)->toBe('queued')
+        ->and($ticket->fresh()->status)->toBe('In Progress');
+    $this->post(route('tickets.complete', $ticket))->assertStatus(409);
+    Http::fake(['api.fonnte.com/*' => Http::response(['status' => true, 'process' => 'pending', 'id' => [789]], 200)]);
+    amsFonnteRun($notice);
+    amsFonnteRun($notice);
+    Http::assertSentCount(1);
+    Http::assertSent(fn($request) => $request['message'] === $notice->payload['message']);
+    expect($notice->fresh()->status)->toBe('provider_accepted');
+    $this->post($url, $inspection + ['ams_action_confirmed' => '1'])->assertSessionHasNoErrors();
+    expect($ticket->applicantNotifications()->count())->toBe(1);
+})->with([
+    'reset' => ['Reset Passphrase', ['activation_status' => 'activated', 'wa_verification_status' => 'verified',
+        'certificate_issuance_status' => 'issued', 'certificate_validity_status' => 'active'], 'reset'],
+    'renewal active' => ['Pembaruan', ['activation_status' => 'activated', 'wa_verification_status' => 'verified',
+        'certificate_issuance_status' => 'issued', 'certificate_validity_status' => 'active'], 'renewal'],
+    'renewal expired' => ['Pembaruan', ['activation_status' => 'activated', 'wa_verification_status' => 'verified',
+        'certificate_issuance_status' => 'issued', 'certificate_validity_status' => 'expired'], 'renewal'],
+    'registration' => ['Pendaftaran', ['activation_status' => 'not_activated'], 'registration'],
+]);
+
+it('does not skip intermediate action notification when closing a real reset ticket with Fonnte enabled', function () {
+    $owner = User::factory()->create(['role' => 'verifier']);
+    $ticket = amsFonnteTicket($owner);
+    $inspection = ['activation_status' => 'activated', 'wa_verification_status' => 'verified',
+        'certificate_issuance_status' => 'issued', 'certificate_validity_status' => 'active'];
+    $this->actingAs($owner)->post(route('tickets.verify-whatsapp', $ticket), $inspection)->assertSessionHasNoErrors();
+    $this->post(route('tickets.complete', $ticket))->assertStatus(409);
+    expect($ticket->fresh()->status)->toBe('In Progress');
+    $this->post(route('tickets.verify-whatsapp', $ticket), $inspection + ['ams_action_confirmed' => '1'])->assertSessionHasNoErrors();
+    $notice = $ticket->applicantNotifications()->sole();
+    Http::fake(['api.fonnte.com/*' => Http::response(['status' => true, 'process' => 'pending', 'id' => [789]], 200)]);
+    amsFonnteRun($notice);
+    $this->post(route('tickets.complete', $ticket))->assertRedirect();
+    expect($ticket->fresh()->status)->toBe('Done');
+    expect($ticket->applicantNotifications()->where('event_type', 'completed')->count())->toBe(1);
+});
+
+it('never queues a confirmed action for simulated tickets or disabled AMS', function (string $source, bool $enabled) {
+    config(['applicant_notifications.ams_whatsapp_enabled' => $enabled]);
+    $owner = User::factory()->create(['role' => 'verifier']);
+    $ticket = amsFonnteTicket($owner, 'Reset Passphrase', $source);
+    $this->actingAs($owner)->post(route('tickets.verify-whatsapp', $ticket), [
+        'activation_status' => 'activated', 'wa_verification_status' => 'verified',
+        'certificate_issuance_status' => 'issued', 'certificate_validity_status' => 'active',
+        'ams_action_confirmed' => '1',
+    ])->assertSessionHasNoErrors();
+    expect($ticket->applicantNotifications()->count())->toBe(0);
+    Http::assertNothingSent();
+})->with([['simulated', true], ['direct', false]]);
+

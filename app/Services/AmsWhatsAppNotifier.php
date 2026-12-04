@@ -15,6 +15,14 @@ class AmsWhatsAppNotifier {
         'certificate_revoked', 'service_mismatch', 'issuance_required', 'unregistered',
     ];
 
+    // TTE_AMS_AUTO_TRIGGER_V2: these messages claim a service action was performed.
+    public const ACTION_EVENTS = ['reset', 'renewal', 'registration'];
+
+    public function shouldQueueAfterInspection(?string $event, bool $actionConfirmed): bool {
+        return in_array($event, self::FACT_EVENTS, true) ||
+            ($actionConfirmed && in_array($event, self::ACTION_EVENTS, true));
+    }
+
     public function enabled(): bool {
         return (bool) config('applicant_notifications.ams_whatsapp_enabled') &&
             app(ApplicantNotifier::class)->enabled('whatsapp');
