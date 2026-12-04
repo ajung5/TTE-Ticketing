@@ -381,5 +381,11 @@ it('uses synthetic data preview rather than a real employee record in preset edi
         ->assertSee('tte-app.js')
         ->assertSee('data-tte-preset-preview');
     $js = file_get_contents(public_path('js/tte-app.js'));
-    expect($js)->toContain('contoh@subang.go.id')->not->toContain('fetch(');
+    $matched = preg_match(
+        '~BEGIN public/js/tte-preset-preview\.js.*?END public/js/tte-preset-preview\.js~s',
+        $js,
+        $preview,
+    );
+    expect($matched)->toBe(1);
+    expect($preview[0])->toContain('contoh@subang.go.id')->not->toContain('fetch(');
 });

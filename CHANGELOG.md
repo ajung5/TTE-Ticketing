@@ -6,6 +6,10 @@ tidak dengan sendirinya menjadi rilis production.
 
 ## [Belum dirilis] — 2026-12-04
 
+- Kontrol tema, profil, dan logout dipindahkan ke kanan atas untuk seluruh role internal, termasuk mobile.
+- Profil/password dibuka dan disimpan dalam modal dengan validasi, pembaruan identitas header, serta sinkronisasi token CSRF setelah regenerasi sesi.
+- Logout memakai modal konfirmasi; tombol Batal dan Escape mempertahankan sesi.
+
 - Admin dapat menambahkan akun pimpinan melalui menu Akun Pimpinan, dengan validasi password/email, role tetap, dan audit log.
 - Checkbox persetujuan terkunci sampai akhir isi S&K terlihat, termasuk ketika formulir baru muncul setelah pencarian NIK/NIP.
 - Naskah S&K diperluas menjadi 10 bagian sesuai naskah pengelola; kontak PDP memakai diskominfo@subang.go.id.

@@ -98,20 +98,20 @@
                             aria-hidden="true"><img src="{{ \App\Support\VersionedAsset::url('favicon.svg') }}" alt="" width="42" height="42" /></span>
                         <span>TTE Ticketing<small>Layanan Sertifikat Elektronik</small></span>
                     </a>
-                <button
-                    type="button"
-                    class="tte-sidebar-toggle"
-                    data-sidebar-toggle
-                    aria-controls="tte-sidebar-menu"
-                    aria-pressed="false"
-                    aria-label="Perkecil menu samping"
-                    title="Perkecil menu samping">
-                    <svg class="tte-sidebar-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <rect x="3.5" y="4" width="17" height="16" rx="2" />
-                        <path d="M9.5 4v16" />
-                        <path class="tte-toggle-chevron" d="m15 9-3 3 3 3" />
-                    </svg>
-                </button>
+                    <button
+                        type="button"
+                        class="tte-sidebar-toggle"
+                        data-sidebar-toggle
+                        aria-controls="tte-sidebar-menu"
+                        aria-pressed="false"
+                        aria-label="Perkecil menu samping"
+                        title="Perkecil menu samping">
+                        <svg class="tte-sidebar-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <rect x="3.5" y="4" width="17" height="16" rx="2" />
+                            <path d="M9.5 4v16" />
+                            <path class="tte-toggle-chevron" d="m15 9-3 3 3 3" />
+                        </svg>
+                    </button>
                 </div>
                 <button
                     type="button"
@@ -138,7 +138,9 @@
                                 <use href="#tte-ico-users" />
                             </svg>
                             Manajemen Verifikator</a>
-                        <a class="nav-item {{ request()->routeIs('admin.leaders.*') ? 'active' : '' }}" href="{{ route('admin.leaders.index') }}">
+                        <a
+                            class="nav-item {{ request()->routeIs('admin.leaders.*') ? 'active' : '' }}"
+                            href="{{ route('admin.leaders.index') }}">
                             <svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-users" /></svg>
                             Akun Pimpinan
                         </a>
@@ -199,47 +201,58 @@
                     <span class="mini-dot"></span><strong>Self-Claim Ticketing</strong>
                     <p>Permohonan dicatat secara transparan. Setiap tiket memiliki penanggung jawab.</p>
                 </div>
-                <div class="sidebar-bottom">
-                    @include ('layouts.theme-toggle')
-                    <div class="profile-chip">
-                        <span class="avatar">{{
-                            strtoupper(
-                                substr(auth()->user()->initials ?: auth()->user()->name, 0, 2),
-                            )
-                        }}</span><span><strong class="user-name">{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role_label }}</small></span>
-                    </div>
-                    <a href="{{ route('profile') }}" class="nav-item sidebar-secondary"
-                        ><svg class="nav-symbol" aria-hidden="true" focusable="false">
-                            <use href="#tte-ico-profile" />
-                        </svg>
-                        Pengaturan Profil</a>
-                    <form method="post" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="btn btn-ghost full sidebar-logout" type="submit">
-                            Keluar Sistem
-                        </button>
-                    </form>
-                </div>
             </aside>
             <main class="main">
-                <header class="topbar">
-                    <span><span class="topbar-circle"></span> Sistem Manajemen Layanan TTE</span><span class="topbar-date">{{
-                        now('Asia/Jakarta')->translatedFormat(
-                            'l, d F Y',
-                        )
-                    }}</span>
-                    <a
-                        href="{{ route('profile') }}"
-                        class="tte-topbar-user"
-                        aria-label="Pengaturan profil {{ auth()->user()->name }}">
-                        <span class="avatar" aria-hidden="true">{{
-                            strtoupper(
-                                substr(auth()->user()->initials ?: auth()->user()->name, 0, 2),
+                <header class="topbar tte-account-topbar">
+                    <div class="tte-topbar-context">
+                        <span><span class="topbar-circle"></span> Sistem Manajemen Layanan TTE</span>
+                        <span class="topbar-date">{{
+                            now('Asia/Jakarta')->translatedFormat(
+                                'l, d F Y',
                             )
                         }}</span>
-                        <span><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role_label }}</small></span>
-                    </a>
+                    </div>
+                    <div class="tte-account-actions" aria-label="Pengaturan akun">
+                        @include ('layouts.theme-toggle')
+                        <a
+                            href="{{ route('profile') }}"
+                            class="tte-topbar-user tte-account-profile"
+                            data-account-open="tte-profile-dialog"
+                            aria-haspopup="dialog"
+                            aria-controls="tte-profile-dialog"
+                            aria-label="Pengaturan profil"
+                            title="Pengaturan Profil">
+                            <span class="avatar" data-account-avatar aria-hidden="true">{{
+                                \Illuminate\Support\Str::upper(
+                                    \Illuminate\Support\Str::substr(auth()->user()->initials ?: auth()->user()->name, 0, 2),
+                                )
+                            }}</span>
+                            <span class="tte-account-user-copy"><strong data-account-name>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role_label }}</small></span>
+                            <svg class="tte-account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="m9 4 .6-2h4.8l.6 2 2 .9 2.1-.5 2.4 4.2-1.5 1.5v2.3l1.5 1.5-2.4 4.2-2.1-.5-2 .9-.6 2H9l-.6-2-2-.9-2.1.5-2.4-4.2 1.5-1.5v-2.3L1.9 8.6l2.4-4.2 2.1.5Z" />
+                                <circle cx="12" cy="11.2" r="3" />
+                            </svg>
+                        </a>
+                        <form
+                            method="post"
+                            action="{{ route('logout') }}"
+                            class="tte-topbar-logout"
+                            data-account-logout>
+                            @csrf
+                            <button
+                                type="submit"
+                                class="tte-account-logout-button"
+                                aria-label="Keluar Sistem"
+                                title="Keluar Sistem"
+                                aria-haspopup="dialog"
+                                aria-controls="tte-logout-dialog">
+                                <svg class="tte-account-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4" /></svg>
+                                <span>Keluar</span>
+                            </button>
+                        </form>
+                    </div>
                 </header>
+                @include ('auth.account-dialogs', ['user' => auth()->user()])
                 <div class="content">
                     @if (session('success'))
                         <div class="alert success" role="status">{{ session('success') }}</div>

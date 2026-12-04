@@ -369,3 +369,155 @@ document.addEventListener('submit', (event) => {
     select.addEventListener('change', update);
     update();
 })();
+
+/* ===== BEGIN account-dialogs ===== */
+/* Account dialogs keep the current workspace and refresh rotated CSRF tokens. */
+(() => {
+    'use strict';
+    const profile = document.getElementById('tte-profile-dialog');
+    const logout = document.getElementById('tte-logout-dialog');
+    if (!profile || !logout) return;
+
+    function openDialog(dialog, trigger) {
+        if (typeof dialog.showModal !== 'function') return false;
+        dialog.__accountTrigger = trigger;
+        if (!dialog.open) dialog.showModal();
+        return true;
+    }
+
+    for (const trigger of document.querySelectorAll('[data-account-open]')) {
+        trigger.addEventListener('click', (event) => {
+            if (openDialog(profile, trigger)) event.preventDefault();
+        });
+    }
+    for (const form of document.querySelectorAll('[data-account-logout]')) {
+        form.addEventListener('submit', (event) => {
+            if (openDialog(logout, form.querySelector('button'))) event.preventDefault();
+        });
+    }
+    for (const dialog of [profile, logout]) {
+        for (const close of dialog.querySelectorAll('[data-account-close]')) {
+            close.addEventListener('click', () => {
+                if (dialog.dataset.busy !== 'true') dialog.close();
+            });
+        }
+        dialog.addEventListener('cancel', (event) => {
+            if (dialog.dataset.busy === 'true') event.preventDefault();
+        });
+        dialog.addEventListener('close', () => {
+            for (const form of dialog.querySelectorAll('[data-account-form]')) {
+                form.reset();
+                clearFeedback(form);
+            }
+            dialog.__accountTrigger?.focus();
+        });
+    }
+
+    function clearFeedback(form) {
+        const feedback = form.querySelector('[data-account-feedback]');
+        feedback.textContent = '';
+        feedback.hidden = true;
+        delete feedback.dataset.state;
+        for (const input of form.querySelectorAll('[aria-invalid]')) {
+            input.removeAttribute('aria-invalid');
+        }
+    }
+    function showFeedback(form, message, state = 'error') {
+        const feedback = form.querySelector('[data-account-feedback]');
+        feedback.textContent = message;
+        feedback.dataset.state = state;
+        feedback.hidden = false;
+        feedback.focus();
+    }
+    function refreshToken(token) {
+        if (typeof token !== 'string' || !token) return;
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta) meta.content = token;
+        for (const input of document.querySelectorAll('input[name="_token"]')) {
+            input.value = token;
+            input.defaultValue = token;
+        }
+    }
+    function refreshUser(user) {
+        if (!user) return;
+        for (const element of document.querySelectorAll('[data-account-name]')) {
+            element.textContent = user.name;
+        }
+        for (const element of document.querySelectorAll('[data-account-avatar]')) {
+            element.textContent = user.avatar;
+        }
+        for (const input of document.querySelectorAll('[data-profile-field]')) {
+            const value = user[input.dataset.profileField] ?? '';
+            input.value = value;
+            input.defaultValue = value;
+        }
+    }
+
+    for (const form of profile.querySelectorAll('[data-account-form]')) {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (profile.dataset.busy === 'true' || !form.reportValidity()) return;
+            clearFeedback(form);
+            const body = new FormData(form);
+            const controls = [...profile.querySelectorAll('input, button, select, textarea')].map(
+                (element) => [element, element.disabled],
+            );
+            profile.dataset.busy = 'true';
+            profile.setAttribute('aria-busy', 'true');
+            for (const [element] of controls) element.disabled = true;
+            showFeedback(form, 'Menyimpan perubahan…', 'pending');
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body,
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (response.redirected || [401, 419].includes(response.status)) {
+                    showFeedback(
+                        form,
+                        'Sesi telah berakhir. Muat ulang halaman, lalu login kembali jika diminta.',
+                    );
+                    return;
+                }
+                const result = await response.json();
+                if (response.status === 422) {
+                    const errors = Object.values(result.errors ?? {})
+                        .flat()
+                        .filter((value) => typeof value === 'string');
+                    for (const name of Object.keys(result.errors ?? {})) {
+                        form.elements.namedItem(name)?.setAttribute?.('aria-invalid', 'true');
+                    }
+                    showFeedback(form, errors.join('\n') || 'Periksa kembali data yang Anda isi.');
+                    return;
+                }
+                if (!response.ok) {
+                    showFeedback(
+                        form,
+                        response.status === 429
+                            ? 'Terlalu banyak percobaan. Tunggu sebentar sebelum menyimpan kembali.'
+                            : 'Perubahan belum dapat dikonfirmasi. Periksa profil sebelum mencoba kembali.',
+                    );
+                    return;
+                }
+                refreshToken(result.csrf_token);
+                refreshUser(result.user);
+                for (const input of form.querySelectorAll('input[type="password"]'))
+                    input.value = '';
+                showFeedback(form, result.message || 'Perubahan berhasil disimpan.', 'success');
+            } catch (_) {
+                showFeedback(
+                    form,
+                    'Koneksi terputus atau respons tidak dapat dibaca. Status perubahan belum dapat dipastikan; periksa profil sebelum mencoba kembali.',
+                );
+            } finally {
+                for (const [element, disabled] of controls) element.disabled = disabled;
+                profile.dataset.busy = 'false';
+                profile.removeAttribute('aria-busy');
+            }
+        });
+    }
+})();
+
+/* ===== END account-dialogs ===== */

@@ -4647,21 +4647,22 @@ html[data-theme='dark'] .tte-login-page .auth-card {
         gap: 4px;
         padding: 0 3px;
     }
-    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle .tte-theme-icon {
+    .tte-internal.tte-sidebar-collapsed .sidebar .tte-theme-toggle .tte-theme-icon {
         width: 18px;
         height: 18px;
     }
-    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle > .tte-theme-switch {
+    .tte-internal.tte-sidebar-collapsed .sidebar .tte-theme-toggle > .tte-theme-switch {
         width: 26px;
         height: 16px;
     }
-    .tte-internal.tte-sidebar-collapsed .tte-theme-toggle > .tte-theme-switch::after {
+    .tte-internal.tte-sidebar-collapsed .sidebar .tte-theme-toggle > .tte-theme-switch::after {
         top: 2px;
         left: 2px;
         width: 12px;
         height: 12px;
     }
     .tte-internal.tte-sidebar-collapsed
+        .sidebar
         .tte-theme-toggle[aria-checked='true']
         > .tte-theme-switch::after {
         transform: translateX(10px);
@@ -4780,8 +4781,310 @@ html[data-theme='dark'] .tte-login-page .auth-card {
 }
 
 /* Account creation follows the same responsive grid as other admin forms. */
-.tte-leader-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.tte-leader-form-grid label { min-width: 0; }
-.tte-leader-form-grid input { display: block; width: 100%; margin-top: 7px; }
-@media (max-width: 680px) { .tte-leader-form-grid { grid-template-columns: 1fr; } }
-@media print { .tte-sidebar-toggle { display: none !important; } }
+.tte-leader-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.tte-leader-form-grid label {
+    min-width: 0;
+}
+.tte-leader-form-grid input {
+    display: block;
+    width: 100%;
+    margin-top: 7px;
+}
+@media (max-width: 680px) {
+    .tte-leader-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    .tte-sidebar-toggle {
+        display: none !important;
+    }
+}
+
+/* Account controls belong to the workspace header, including on mobile. */
+.tte-internal {
+    --tte-account-bg: #fff;
+    --tte-account-raised: #f5f7fc;
+    --tte-account-text: #243450;
+    --tte-account-muted: #66758c;
+    --tte-account-border: #d5dfec;
+}
+.tte-internal .tte-account-topbar {
+    height: auto;
+    min-height: 73px;
+    padding-block: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.tte-topbar-context {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+.tte-topbar-context .topbar-date {
+    margin: 0;
+    font-size: 11px;
+}
+.tte-account-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+    max-width: 100%;
+}
+.tte-account-actions .tte-theme-toggle,
+.tte-account-actions .tte-account-profile,
+.tte-account-actions .tte-account-logout-button {
+    min-height: 44px;
+    margin: 0;
+    border: 1px solid var(--tte-account-border);
+    border-radius: 10px;
+    background: var(--tte-account-bg);
+    color: var(--tte-account-text);
+}
+.tte-account-actions .tte-theme-toggle[hidden] {
+    display: none;
+}
+.tte-account-actions .tte-account-profile {
+    padding: 6px 10px;
+    text-decoration: none;
+}
+.tte-account-actions .tte-account-user-copy {
+    display: grid;
+    text-align: left;
+}
+.tte-account-actions .tte-account-user-copy strong {
+    display: block;
+    max-width: 160px;
+}
+.tte-account-actions .tte-account-user-copy small {
+    color: var(--tte-account-muted);
+}
+.tte-account-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.tte-topbar-logout {
+    margin: 0;
+    flex: 0 0 auto;
+}
+.tte-account-actions .tte-account-logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 12px;
+    color: #b03343;
+    font: inherit;
+    cursor: pointer;
+}
+.tte-account-profile:hover,
+.tte-account-logout-button:hover {
+    background: var(--tte-account-raised);
+}
+.tte-account-actions :is(a, button):focus-visible,
+.tte-account-dialog :is(button, summary):focus-visible {
+    outline: 3px solid #5b8dee;
+    outline-offset: 3px;
+}
+.tte-account-dialog {
+    box-sizing: border-box;
+    width: min(620px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: 88vh;
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--tte-account-border);
+    border-radius: 16px;
+    background: var(--tte-account-bg);
+    color: var(--tte-account-text);
+    box-shadow: 0 20px 70px #0005;
+}
+.tte-account-dialog::backdrop {
+    background: #101827a6;
+}
+.tte-account-dialog--small {
+    width: min(440px, calc(100vw - 24px));
+}
+.tte-account-dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--tte-account-border);
+}
+.tte-account-dialog-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    color: inherit;
+}
+.tte-account-dialog-heading p {
+    margin: 6px 0 0;
+}
+.tte-account-close {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--tte-account-border);
+    border-radius: 9px;
+    background: var(--tte-account-raised);
+    color: inherit;
+    font-size: 26px;
+    cursor: pointer;
+}
+.tte-account-dialog-body {
+    padding: 20px 24px;
+}
+.tte-account-section + .tte-account-section {
+    border-top: 1px solid var(--tte-account-border);
+    margin-top: 20px;
+    padding-top: 16px;
+}
+.tte-account-section summary {
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 6px 0;
+}
+.tte-account-section[open] summary {
+    margin-bottom: 14px;
+}
+.tte-account-dialog .stack {
+    gap: 14px;
+}
+.tte-account-dialog input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+.tte-account-dialog .muted {
+    color: var(--tte-account-muted);
+}
+.tte-account-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+.tte-account-dialog-actions form {
+    margin: 0;
+}
+.tte-account-confirm-logout {
+    background: #b52e40;
+    color: #fff;
+    border: 1px solid #b52e40;
+}
+.tte-account-confirm-logout:hover {
+    background: #962637;
+}
+.tte-account-feedback {
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid var(--tte-account-border);
+    font-size: 13px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.tte-account-feedback[hidden] {
+    display: none;
+}
+.tte-account-feedback[data-state='success'] {
+    background: #e7f6ed;
+    color: #185733;
+    border-color: #89cba1;
+}
+.tte-account-feedback[data-state='error'] {
+    background: #fff0f1;
+    color: #942435;
+    border-color: #e4a0a8;
+}
+.tte-account-dialog input[aria-invalid='true'] {
+    border-color: #cd4157;
+}
+@media screen {
+    html[data-theme='dark'] .tte-internal {
+        --tte-account-bg: var(--catalog-panel);
+        --tte-account-raised: var(--catalog-raised);
+        --tte-account-text: var(--catalog-text);
+        --tte-account-muted: var(--catalog-muted);
+        --tte-account-border: var(--catalog-border);
+    }
+    html[data-theme='dark'] .tte-account-actions .tte-account-logout-button {
+        color: #ee8794;
+    }
+    html[data-theme='dark'] .tte-account-feedback[data-state='success'] {
+        background: #153c2b;
+        color: #b8f1d1;
+        border-color: #347a57;
+    }
+    html[data-theme='dark'] .tte-account-feedback[data-state='error'] {
+        background: #49262e;
+        color: #ffc4cd;
+        border-color: #8d4957;
+    }
+}
+@media (max-width: 1000px) {
+    .tte-account-topbar .tte-topbar-context {
+        font-size: 11px;
+    }
+    .tte-account-actions .tte-account-user-copy strong {
+        max-width: 110px;
+    }
+}
+@media (max-width: 680px) {
+    .tte-internal .tte-account-topbar {
+        padding: 12px;
+    }
+    .tte-account-topbar .tte-topbar-context {
+        display: none;
+    }
+    .tte-account-actions .tte-account-user-copy {
+        display: none;
+    }
+    .tte-account-actions .tte-account-profile {
+        gap: 7px;
+        padding: 5px 8px;
+    }
+    .tte-account-logout-button > span {
+        display: none;
+    }
+    .tte-account-dialog-heading,
+    .tte-account-dialog-body {
+        padding: 16px;
+    }
+}
+@media print {
+    .tte-account-actions,
+    .tte-account-dialog {
+        display: none !important;
+    }
+}
+
+.tte-topbar-context > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tte-topbar-context .topbar-circle {
+    display: inline-block;
+    flex: 0 0 8px;
+}

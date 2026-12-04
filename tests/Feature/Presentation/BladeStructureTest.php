@@ -11,7 +11,8 @@ it(
             'auth/login' => 2,
             'auth/forgot-password' => 1,
             'auth/reset-password' => 3,
-            'auth/profile' => 8,
+            'auth/profile-information-form' => 5,
+            'auth/profile-password-form' => 3,
             'admin/verifiers' => 10,
         ];
 

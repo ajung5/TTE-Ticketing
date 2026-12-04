@@ -178,6 +178,21 @@ class AuthController extends Controller {
 
         $request->session()->regenerate();
 
+        if ($request->expectsJson()) {
+            return response()
+                ->json([
+                    'message' => 'Profil berhasil diperbarui.',
+                    'csrf_token' => $request->session()->token(),
+                    'user' => [
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'initials' => $user->initials,
+                        'avatar' => Str::upper(Str::substr($user->initials ?: $user->name, 0, 2)),
+                    ],
+                ])
+                ->header('Cache-Control', 'no-store, private');
+        }
+
         return redirect()
             ->route('profile')
             ->with('success', 'Profil ' . strtolower($user->role_label) . ' berhasil diperbarui.');
@@ -196,6 +211,15 @@ class AuthController extends Controller {
             ])
             ->save();
         $request->session()->regenerate();
+
+        if ($request->expectsJson()) {
+            return response()
+                ->json([
+                    'message' => 'Password Anda telah diperbarui.',
+                    'csrf_token' => $request->session()->token(),
+                ])
+                ->header('Cache-Control', 'no-store, private');
+        }
 
         return back()->with('success', 'Password Anda telah diperbarui.');
     }
