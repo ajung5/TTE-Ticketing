@@ -36,6 +36,8 @@ abstract class TestCase extends BaseTestCase {
             'DB_DATABASE' => ':memory:',
             'DB_URL' => '',
             'CACHE_STORE' => 'array',
+            'APP_MAINTENANCE_DRIVER' => 'cache',
+            'APP_MAINTENANCE_STORE' => 'array',
             'SESSION_DRIVER' => 'array',
             'QUEUE_CONNECTION' => 'sync',
             'MAIL_MAILER' => 'array',
@@ -64,6 +66,10 @@ abstract class TestCase extends BaseTestCase {
         $settings->set('database.connections.sqlite.url', null);
         $settings->set('database.connections.sqlite.database', ':memory:');
         $settings->set('cache.default', 'array');
+        // Keep maintenance middleware active, but never inherit or change the
+        // deployed application's file/cache maintenance flag during tests.
+        $settings->set('app.maintenance.driver', 'cache');
+        $settings->set('app.maintenance.store', 'array');
         $settings->set('session.driver', 'array');
         $settings->set('queue.default', 'sync');
         $settings->set('mail.default', 'array');
