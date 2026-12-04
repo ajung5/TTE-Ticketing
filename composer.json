@@ -49,6 +49,10 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "dev:notifications": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan queue:work database --queue=notifications --tries=1 --timeout=60 --sleep=1 --verbose"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"

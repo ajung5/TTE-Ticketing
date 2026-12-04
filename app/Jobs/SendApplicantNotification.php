@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class SendApplicantNotification implements ShouldQueue {
@@ -40,6 +41,12 @@ class SendApplicantNotification implements ShouldQueue {
                     'status' => 'sending',
                     'attempted_at' => now(),
                     'attempts' => DB::raw('attempts + 1'),
+                    'provider_message_id' => null,
+                    'provider_request_id' => null,
+                    'provider_process' => null,
+                    'provider_http_status' => null,
+                    'error_code' => null,
+                    'accepted_at' => null,
                 ])
         ) {
             return;
@@ -75,6 +82,16 @@ class SendApplicantNotification implements ShouldQueue {
                         : null,
                 ],
             );
+
+        if (in_array($result['status'], ['failed', 'unknown'], true)) {
+            Log::warning('Applicant notification not confirmed', [
+                'notification_id' => $notice->id,
+                'channel' => $notice->channel,
+                'status' => $result['status'],
+                'error_code' => $result['error_code'] ?? null,
+                'provider_http_status' => $result['provider_http_status'] ?? null,
+            ]);
+        }
     }
 
     public static function message(array $payload): string {

@@ -43,10 +43,16 @@ class TestApplicantNotification extends Command {
         }
         try {
             if ($channel === 'whatsapp') {
-                $status = $fonnte->send(
+                $result = $fonnte->send(
                     $to,
                     'Pesan uji TTE Ticketing. Integrasi Fonnte Kabupaten Subang. Tidak ada permohonan baru.',
-                )['status'];
+                );
+                $status = $result['status'];
+                foreach (['error_code', 'provider_message_id', 'provider_request_id', 'provider_process', 'provider_http_status'] as $key) {
+                    if (isset($result[$key])) {
+                        $this->line($key . ': ' . $result[$key]);
+                    }
+                }
             } else {
                 Mail::mailer($mailer)
                     ->to($to)
