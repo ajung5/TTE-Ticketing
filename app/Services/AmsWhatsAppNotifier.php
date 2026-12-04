@@ -54,6 +54,10 @@ class AmsWhatsAppNotifier {
         $ticket
             ->forceFill([
                 'ams_notification_revision' => (int) $ticket->ams_notification_revision + 1,
+                'ams_action_confirmed_at' => null,
+                'ams_action_confirmed_by' => null,
+                'ams_action_confirmed_revision' => null,
+                'auto_close_blocked_reason' => null,
             ])
             ->save();
     }

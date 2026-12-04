@@ -448,6 +448,13 @@
                         @endif
                     </select>
                 </label>
+                <label for="report-closure">Metode penutupan
+                    <select id="report-closure" name="closure"><option value="">Semua metode</option>
+                        @foreach (['manual' => 'Manual', 'automatic' => 'Otomatis', 'historical' => 'Historis (belum tercatat)'] as $value => $label)
+                            <option value="{{ $value }}" @selected (($filters['closure'] ?? '') === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
                 <label for="report-display"
                     >Kolom rincian
                     <select id="report-display" name="display">
@@ -796,7 +803,9 @@
                                 <td>{{ $ticket->activation_label }}</td>
                                 <td>{{ $ticket->wa_verification_label }}</td>
                                 <td>{{ $ticket->certificate_status_label }}</td>
-                                <td>{{ $ticket->status_label }}</td>
+                                <td>{{ $ticket->status_label }}
+                                    @if ($ticket->status === 'Done')<div class="small muted">{{ $ticket->closed_by_type === 'automatic' ? 'Otomatis' : ($ticket->closed_by_type === 'manual' ? 'Manual' : 'Historis') }}</div>@endif
+                                </td>
                                 <td>
                                     {{
                                         $ticket->claimant?->name ??

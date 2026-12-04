@@ -965,6 +965,64 @@ Semua permohonan baru diterima melalui formulir internal `GET/POST /permohonan` 
 
 ---
 
+### Notification Management Center dan Smart Auto-Close (24 jam)
+
+Halaman **Admin → Preset WhatsApp** kini menyediakan kategori, pencarian, editor, quick insert placeholder, validasi dan preview fiktif. Preset disimpan melalui validasi backend dan audit log existing. Perubahan tidak mengganti template database yang sudah dikustomisasi. Tanda terima permohonan tetap diatur oleh job terpisah. Uji pengiriman nyata tersedia melalui form khusus di bawah preset tersimpan (admin, konfirmasi eksplisit, pembatasan 3 permintaan per 5 menit, audit log, data fiktif). Gunakan nomor uji sendiri, bukan nomor pemohon. Alternatif uji koneksi/provider via CLI:
+
+```bash
+php artisan tte:notification-test whatsapp
+php artisan tte:notification-test whatsapp --to=628XXXXXXXXXX --send
+```
+
+**Auto-close nonaktif secara default.** Setelah backup database dan migrasi, buka **Admin → Otomatisasi Layanan** (`/admin/otomatisasi`), pilih 24 jam dan peringatan 4 jam, kemudian aktifkan. Hanya tiket yang baru diambil atau dialihkan setelah pengaktifan mendapatkan deadline. Tidak ada backfill atau penutupan massal historis. Pengalihan mereset deadline berdasarkan waktu petugas baru; penonaktifan menjeda evaluasi. Pengaktifan ulang melanjutkan deadline yang sudah tersimpan. Perubahan durasi/peringatan hanya berlaku untuk enrollment berikutnya.
+
+| Kondisi setelah deadline | Keputusan |
+| --- | --- |
+| Reset/Pembaruan, tindakan untuk revisi AMS saat ini dikonfirmasi, akun aktif, WA verified, SE issued/active, notifikasi diterima Fonnte atau konfirmasi manual sah | Selesai otomatis |
+| Pendaftaran Diproses, tindakan dikonfirmasi dan notifikasi diterima Fonnte atau konfirmasi manual sah | Selesai administratif, bukan bukti SE terbit |
+| Pemeriksaan ulang `ready_for_completion`, hasil AMS memenuhi syarat dan terdapat bukti notifikasi tindak lanjut sebelumnya | Selesai otomatis dengan hasil aktual |
+| Belum diperiksa, WA belum verified, SE belum terbit/expired/revoke, salah layanan, tindakan belum dikonfirmasi | Tetap Diproses, alasan ditampilkan |
+| Notifikasi queued/sending/unknown atau belum memiliki bukti pengiriman yang memenuhi syarat | Penutupan ditahan |
+| Tiket simulasi, Open, Returned, Done, atau tanpa deadline | Tidak diproses |
+
+Konfirmasi tindakan tersimpan untuk revisi AMS yang berlaku. Perubahan revisi menghapus bukti konfirmasi tersebut. Sistem tidak menyatakan `provider_accepted` sebagai delivery. Penutupan otomatis memakai transaksi, row lock, pencatatan aktivitas dan audit log dengan actor sistem (null), dan outbox existing untuk Selesai + Survei. Tombol penyelesaian manual serta aturan Pendaftaran existing tetap tersedia. Laporan memiliki filter manual/otomatis/historis (juga berlaku pada CSV); format kolom CSV tetap. Hasil administratif dan metode penutupan merupakan atribut berbeda.
+
+```bash
+# Setelah backup dan pemeriksaan migration pending (jangan migrate:fresh).
+php artisan migrate:status
+php artisan migrate
+php artisan config:clear
+php artisan view:clear
+php artisan view:cache
+php artisan queue:restart
+
+# Terminal terpisah: worker harus dijalankan kembali setelah queue:restart.
+composer dev:notifications
+# Terminal terpisah: scheduler mengevaluasi setiap menit.
+php artisan schedule:work
+```
+
+```bash
+# Diagnosis read-only; dry-run hanya menilai tiket yang sudah jatuh tempo.
+php artisan tte:auto-close-status
+php artisan tte:auto-close-tickets --dry-run
+php artisan schedule:list
+php artisan tte:notification-status --limit=20
+# Evaluasi nyata: dapat menutup tiket dan memasukkan pesan akhir ke antrean.
+php artisan tte:auto-close-tickets
+```
+
+Pada production gunakan scheduler cron `schedule:run` setiap menit dan worker di bawah process manager. Jangan menjalankan scheduler kedua untuk deployment yang sama. Selalu uji pada database staging terisolasi dan gunakan nomor WhatsApp uji sebelum aktivasi. Scheduler yang berhenti menyebabkan penutupan tertunda sampai evaluasi berikutnya. Tidak perlu mengubah token atau `.env` khusus fitur auto-close; integrasi Fonnte tetap memerlukan konfigurasi WA/AMS existing.
+
+```bash
+php artisan test tests/Feature/Notifications
+php artisan test tests/Feature/Presentation
+php artisan test tests/Feature/Reporting
+php artisan test
+```
+
+---
+
 ## 9. Pengujian dan pemeriksaan penerimaan
 
 Jalankan pengujian pada **developer/CI/staging dengan database terisolasi**, bukan pada database produksi:

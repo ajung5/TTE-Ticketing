@@ -29,6 +29,29 @@ class WaTemplateController extends Controller {
         return view('admin.wa-templates', compact('templates'));
     }
 
+    public function testSend(Request $request, WaMessageTemplate $template, \App\Services\FonnteClient $fonnte) {
+        $this->check($request);
+        abort_unless((WaMessageTemplate::TEMPLATE_SERVICE_CODES[$template->event_type] ?? null) === $template->service_code, 404);
+        abort_unless(app(\App\Services\ApplicantNotifier::class)->enabled('whatsapp'), 409, 'Kanal WhatsApp nonaktif.');
+        $data = $request->validate(['to' => ['required', 'string', 'regex:/\A628[0-9]{8,12}\z/'], 'confirm_test' => ['required', 'accepted']]);
+        $values = array_fill_keys(WaMessageTemplate::PLACEHOLDERS, '[contoh]');
+        $values = array_replace($values, [
+            '{nama_pemohon}' => 'Pemohon Contoh', '{nomor_tiket}' => 'TTE-UJI-0001',
+            '{nama_verifikator}' => 'Petugas Contoh', '{inisial_verifikator}' => 'UJI',
+            '{email}' => 'pegawai@example.invalid', '{nik}' => '************0001',
+            '{nip}' => '[NIP contoh]', '{nomor_wa}' => '6280000000000',
+            '{survey_url}' => 'https://example.invalid/survei/contoh', '{form_url}' => 'https://example.invalid/permohonan',
+        ]);
+        $audit = ['actor_id' => $request->user()->id, 'target_type' => 'wa_message_template',
+            'target_id' => $template->id, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('audit_logs')->insert($audit + ['action' => 'admin_wa_template_test_requested']);
+        $result = $fonnte->send($data['to'], "[PESAN UJI — bukan permohonan nyata]\n\n" . strtr($template->body, $values));
+        $status = $result['status'] ?? 'unknown';
+        DB::table('audit_logs')->insert($audit + ['action' => 'admin_wa_template_test_' . (in_array($status, ['provider_accepted','failed','unknown'], true) ? $status : 'unknown')]);
+        $message = $status === 'provider_accepted' ? 'Pesan uji diterima Fonnte; periksa delivery di perangkat.' : 'Hasil pesan uji: ' . $status . '. Periksa provider sebelum mengulang.';
+        return redirect()->route('admin.templates.index', ['preset' => $template->event_type])->with($status === 'provider_accepted' ? 'success' : 'error', $message);
+    }
+
     public function update(Request $request, WaMessageTemplate $template) {
         $this->check($request);
         abort_unless(
@@ -74,7 +97,7 @@ class WaTemplateController extends Controller {
             ]);
         });
         return redirect()
-            ->route('admin.templates.index')
+            ->route('admin.templates.index', $request->input('return_preset') === $template->event_type ? ['preset' => $template->event_type] : [])
             ->with('success', 'Preset WhatsApp berhasil disimpan.');
     }
 }

@@ -407,6 +407,7 @@
             </div>
             <a class="btn btn-primary full mt" href="{{ route('admin.templates.index') }}"
                 >Kelola Preset WhatsApp <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline full mt" href="{{ route('admin.automation.index') }}">Monitoring Otomatisasi Layanan</a>
             <p class="small muted mt">Admin tidak memproses tiket. Pengalihan tanggung jawab tersedia di bagian Statistik Verifikator.</p>
         </section>
     </div>

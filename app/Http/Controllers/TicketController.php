@@ -19,6 +19,8 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller {
+    use \App\Services\TicketAmsDecision;
+
     private function verifier(Request $request): void {
         abort_unless(
             $request->user()->isVerifier(),
@@ -185,219 +187,6 @@ class TicketController extends Controller {
         );
     }
 
-    /** Pilih notifikasi dari hasil AMS aktual, bukan hanya layanan awal. */
-    private function serviceEvent(Ticket $ticket): ?string {
-        if (
-            !$ticket->wa_checked_at ||
-            !in_array($ticket->activation_status, ['activated', 'not_activated'], true)
-        ) {
-            return null;
-        }
-        if ($ticket->activation_status === 'not_activated') {
-            // Penerbitan SE tetap berada pada alur Pendaftaran; aktivasi adalah tahap awal.
-            return $ticket->layanan === 'Pendaftaran' ? 'registration' : 'activation_required';
-        }
-        if (!in_array($ticket->wa_verification_status, ['verified', 'unverified'], true)) {
-            return null;
-        }
-        if ($ticket->certificate_issuance_status === 'not_issued') {
-            return 'certificate_not_issued';
-        }
-        if (
-            $ticket->certificate_issuance_status !== 'issued' ||
-            !in_array($ticket->certificate_validity_status, ['active', 'expired', 'revoked'], true)
-        ) {
-            return null;
-        }
-        // Revoke harus diarahkan ke penerbitan ulang sekalipun WA juga belum verified.
-        if ($ticket->certificate_validity_status === 'revoked') {
-            return 'certificate_revoked';
-        }
-        if ($ticket->wa_verification_status === 'unverified') {
-            return 'unverified';
-        }
-        if ($ticket->certificate_validity_status === 'expired') {
-            return $ticket->layanan === 'Pembaruan' ? 'renewal' : 'service_mismatch';
-        }
-        if (
-            in_array($ticket->recommended_service, ['Reset Passphrase', 'Pembaruan'], true) &&
-            $ticket->recommended_service !== $ticket->layanan
-        ) {
-            return 'service_mismatch';
-        }
-        if ($this->readyAfterCertificateIssuance($ticket)) {
-            return 'ready_for_completion';
-        }
-        if ($ticket->layanan === 'Pendaftaran') {
-            return $this->hasOnboardingHistory($ticket) ? 'registration' : 'service_mismatch';
-        }
-        return match ($ticket->layanan) {
-            'Reset Passphrase' => 'reset',
-            'Pembaruan' => 'renewal',
-            default => null,
-        };
-    }
-
-    /** Notifikasi ditindaklanjuti, kemudian status sertifikat diverifikasi aktif di AMS. */
-    private function readyAfterCertificateIssuance(Ticket $ticket): bool {
-        if (
-            $ticket->activation_status !== 'activated' ||
-            $ticket->wa_verification_status !== 'verified' ||
-            $ticket->certificate_issuance_status !== 'issued' ||
-            $ticket->certificate_validity_status !== 'active'
-        ) {
-            return false;
-        }
-        $notes = [
-            WaMessageTemplate::EVENTS['certificate_not_issued'],
-            WaMessageTemplate::EVENTS['certificate_revoked'],
-        ];
-        if ($ticket->layanan === 'Pembaruan') {
-            $notes[] = WaMessageTemplate::EVENTS['renewal'];
-        }
-        if (
-            TicketActivity::query()
-                ->where('ticket_id', $ticket->id)
-                ->where('action', 'wa_service_confirmed')
-                ->whereIn('note', $notes)
-                ->exists()
-        ) {
-            return true;
-        }
-        // Bukti pemeriksaan AMS yang tercatat tetap sah walaupun notifikasi antara
-        // tidak dikirim melalui aplikasi (misalnya petugas menindaklanjuti secara luring).
-        return $this->hadCertificateState($ticket, 'revoked') ||
-            $this->hadCertificateState($ticket, 'not_issued') ||
-            ($ticket->layanan === 'Pembaruan' && $this->hadCertificateState($ticket, 'expired')) ||
-            // Akun awalnya belum aktif, kemudian aktivasi selesai dan SE aktif:
-            // cukup Tandai Selesai, tanpa notifikasi Reset/Pembaruan tambahan.
-            (in_array($ticket->layanan, ['Reset Passphrase', 'Pembaruan'], true) &&
-                $this->hadActivationFollowUp($ticket));
-    }
-
-    /** Riwayat aktivasi nyata pada tiket yang sama; bukan inferensi dari SE aktif. */
-    private function hadActivationFollowUp(Ticket $ticket): bool {
-        return $this->hasConfirmedNotice($ticket, 'activation_required') ||
-            TicketActivity::query()
-                ->where('ticket_id', $ticket->id)
-                ->where('action', 'ams_checked')
-                ->where('note', 'like', '%Aktivasi: not_activated%')
-                ->exists();
-    }
-
-    private function hadCertificateState(Ticket $ticket, string $status): bool {
-        $needle = $status === 'not_issued' ? 'Penerbitan SE: not_issued' : 'Status SE: ' . $status;
-        return TicketActivity::query()
-            ->where('ticket_id', $ticket->id)
-            ->where('action', 'ams_checked')
-            ->where('note', 'like', '%' . $needle . '%')
-            ->exists();
-    }
-
-    private function continuesPreviousMismatch(Ticket $ticket): bool {
-        return $ticket->service_alignment_status === 'unsuitable' &&
-            ($this->hadCertificateState($ticket, 'revoked') ||
-                $this->hadCertificateState($ticket, 'not_issued'));
-    }
-
-    private function hasConfirmedNotice(Ticket $ticket, string $event): bool {
-        return TicketActivity::query()
-            ->where('ticket_id', $ticket->id)
-            ->where('action', 'wa_service_confirmed')
-            ->where('note', WaMessageTemplate::EVENTS[$event])
-            ->exists();
-    }
-
-    private function hasOnboardingHistory(Ticket $ticket): bool {
-        if (
-            TicketActivity::query()
-                ->where('ticket_id', $ticket->id)
-                ->where('action', 'wa_service_confirmed')
-                ->whereIn('note', [
-                    WaMessageTemplate::EVENTS['unregistered'],
-                    WaMessageTemplate::EVENTS['activation_required'],
-                    WaMessageTemplate::EVENTS['registration'],
-                    WaMessageTemplate::EVENTS['certificate_not_issued'],
-                    WaMessageTemplate::EVENTS['certificate_revoked'],
-                ])
-                ->exists()
-        ) {
-            return true;
-        }
-        // Pemeriksaan sebelumnya adalah bukti bahwa status penerbitan berubah
-        // selama tiket yang sama ditangani, meski notifikasi antara tidak dikonfirmasi.
-        return $this->hadCertificateState($ticket, 'not_issued') ||
-            $this->hadCertificateState($ticket, 'revoked') ||
-            // Perubahan dari belum aktivasi ke SE aktif juga bagian dari onboarding satu tiket.
-            TicketActivity::query()
-                ->where('ticket_id', $ticket->id)
-                ->where('action', 'ams_checked')
-                ->where('note', 'like', '%Aktivasi: not_activated%')
-                ->exists();
-    }
-
-    private function actualProcess(Ticket $ticket, ?string $event): ?string {
-        // Nama notifikasi Pendaftaran Diproses tidak berarti penerbitan sudah dilakukan.
-        if ($ticket->activation_status === 'not_activated') {
-            return 'account_activation';
-        }
-        return match ($event) {
-            'activation_required' => 'account_activation',
-            'unverified' => 'whatsapp_verification',
-            'certificate_not_issued' => 'set_passphrase',
-            'certificate_revoked' => 'certificate_reissuance',
-            'service_mismatch', 'issuance_required' => 'service_correction',
-            'reset' => 'reset_passphrase',
-            'renewal' => 'certificate_renewal',
-            'registration' => 'certificate_issuance',
-            'ready_for_completion' => $this->hasConfirmedNotice($ticket, 'certificate_revoked') ||
-            $this->hadCertificateState($ticket, 'revoked')
-                ? 'certificate_reissuance'
-                : ($this->hasConfirmedNotice($ticket, 'certificate_not_issued') ||
-                $this->hadCertificateState($ticket, 'not_issued') ||
-                // Pembaruan yang memang pernah expired tetap dilaporkan sebagai pembaruan.
-                ($this->hadActivationFollowUp($ticket) &&
-                    !$this->hasConfirmedNotice($ticket, 'renewal') &&
-                    !$this->hadCertificateState($ticket, 'expired'))
-                    ? 'certificate_issuance'
-                    : 'certificate_renewal'),
-            default => null,
-        };
-    }
-
-    private function actualOutcome(Ticket $ticket, string $event): string {
-        if ($event === 'ready_for_completion') {
-            if (
-                $this->hasConfirmedNotice($ticket, 'certificate_revoked') ||
-                $this->hadCertificateState($ticket, 'revoked')
-            ) {
-                return 'certificate_reissued';
-            }
-            if (
-                $this->hasConfirmedNotice($ticket, 'certificate_not_issued') ||
-                $this->hadCertificateState($ticket, 'not_issued')
-            ) {
-                return 'certificate_issued';
-            }
-            if (
-                $this->hasConfirmedNotice($ticket, 'renewal') ||
-                $this->hadCertificateState($ticket, 'expired')
-            ) {
-                return 'certificate_renewed';
-            }
-            if ($this->hadActivationFollowUp($ticket)) {
-                // SE aktif pada pemeriksaan ulang setelah proses aktivasi.
-                return 'certificate_issued';
-            }
-        }
-        return match ($event) {
-            'reset' => 'passphrase_reset',
-            'renewal' => 'certificate_renewed',
-            'registration' => 'certificate_issued',
-            default => 'certificate_issued',
-        };
-    }
-
     /** Keep only internal queue parameters, also across redirects after a ticket action. */
     private function queueContext(Request $request, Ticket $ticket): array {
         $contexts = $request->session()->get('tte_queue_contexts', []);
@@ -560,7 +349,7 @@ class TicketController extends Controller {
                     'status' => 'In Progress',
                     'claimed_by' => $request->user()->id,
                     'claimed_at' => now(),
-                ]);
+                ] + app(\App\Services\TicketAutomationSettings::class)->enrollment($ticket));
             abort_unless($updated === 1, 409, 'Tiket sudah diambil verifikator lain.');
             TicketActivity::create([
                 'ticket_id' => $ticket->id,
@@ -588,7 +377,7 @@ class TicketController extends Controller {
                 409,
                 'Tiket sudah mempunyai catatan tindak lanjut dan tidak dapat dilepas.',
             );
-            $record->update(['status' => 'Open', 'claimed_by' => null, 'claimed_at' => null]);
+            $record->forceFill(['status' => 'Open', 'claimed_by' => null, 'claimed_at' => null, 'auto_close_at' => null, 'auto_close_warning_hours' => null, 'auto_close_blocked_reason' => null])->save();
             TicketActivity::create([
                 'ticket_id' => $record->id,
                 'actor_id' => $request->user()->id,
@@ -793,6 +582,9 @@ class TicketController extends Controller {
             if ($changed || !$priorCheck) {
                 $amsNotifier->advance($record);
             }
+            if ($actionConfirmed && $record->source !== 'simulated') {
+                app(\App\Services\TicketAutomationSettings::class)->confirmAction($record, $request->user()->id);
+            }
             if ($changed) {
                 $record->forceFill(['awaiting_applicant_action' => false])->save();
                 WaNotification::where('ticket_id', $record->id)
@@ -891,6 +683,9 @@ class TicketController extends Controller {
                     409,
                     'Hasil AMS berubah. Muat ulang dan periksa pesan terbaru.',
                 );
+                if (in_array($event, AmsWhatsAppNotifier::ACTION_EVENTS, true)) {
+                    app(\App\Services\TicketAutomationSettings::class)->confirmAction($record, $request->user()->id);
+                }
                 $notice = $notifier->queueService(
                     $record,
                     $event,
@@ -1012,24 +807,7 @@ class TicketController extends Controller {
             // dikirim verifikator. Ini BUKAN bukti akun sudah aktivasi atau SE sudah terbit.
             // Semua dilakukan pada transaksi dan row lock yang sama untuk mencegah double-close.
             if ($event === 'registration' && $record->layanan === 'Pendaftaran') {
-                $record->update([
-                    'status' => 'Done',
-                    'completed_at' => now(),
-                    'resolution_note' => null,
-                    'actual_process' => 'registration_followup',
-                    'service_outcome' => 'registration_processed',
-                    'awaiting_applicant_action' => false,
-                ]);
-                TicketActivity::create([
-                    'ticket_id' => $record->id,
-                    'actor_id' => $request->user()->id,
-                    'action' => 'completed',
-                    'note' =>
-                        'Notifikasi Pendaftaran Diproses telah dikonfirmasi; ' .
-                        'tiket diselesaikan secara administratif, bukan bukti penerbitan SE.',
-                ]);
-                $notifier->retireService($record);
-                $notifier->queueFinal($record);
+                app(\App\Services\TicketCompletionService::class)->finish($record, $event, $request->user()->id);
             }
         });
         if ($ticket->layanan === 'Pendaftaran' && $ticket->fresh()->status === 'Done') {
@@ -1273,31 +1051,7 @@ class TicketController extends Controller {
                 409,
                 'Notifikasi layanan belum dibuat. Konfirmasi tindakan saat menyimpan hasil AMS atau kirim dan konfirmasi notifikasi layanan terlebih dahulu.',
             );
-            $outcome = $this->actualOutcome($record, $event);
-            $process = $this->actualProcess($record, $event);
-            $record->update([
-                'status' => 'Done',
-                'completed_at' => now(),
-                'resolution_note' => null,
-                'actual_process' => $process,
-                'service_outcome' => $outcome,
-                'awaiting_applicant_action' => false,
-            ]);
-            TicketActivity::create([
-                'ticket_id' => $record->id,
-                'actor_id' => $request->user()->id,
-                'action' => 'completed',
-                'note' =>
-                    'Hasil aktual: ' .
-                    $record->service_outcome_label .
-                    '; Proses: ' .
-                    $record->actual_process_label .
-                    ($serviceNotificationConfirmed
-                        ? ''
-                        : '; konfirmasi notifikasi layanan belum tercatat'),
-            ]);
-            $amsNotifier->retireService($record);
-            $amsNotifier->queueFinal($record);
+            app(\App\Services\TicketCompletionService::class)->finish($record, $event, $request->user()->id, false, $serviceNotificationConfirmed);
         });
         return back()->with(
             'success',

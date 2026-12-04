@@ -579,3 +579,59 @@ document.addEventListener('submit', (event) => {
 })();
 
 /* ===== END account-dialogs ===== */
+
+/* TTE_NOTIFICATION_CENTER_AUTOCLOSE_V1 */
+(() => {
+    const root = document.querySelector('.tte-notification-center');
+    const toolbar = document.querySelector('[data-preset-toolbar]');
+    if (!root || !toolbar) return;
+    const nav = root.querySelector('[data-preset-nav]');
+    const buttons = [...nav.querySelectorAll('[data-preset-select]')];
+    const panels = [...root.querySelectorAll('[data-preset-code]')];
+    const search = toolbar.querySelector('[data-preset-search]');
+    const category = toolbar.querySelector('[data-preset-category]');
+    const known = new Set([...root.querySelectorAll('[data-insert-token]')].map(el => el.dataset.insertToken));
+    const dirty = new Set();
+    let active = panels.find(el => el.open)?.dataset.presetCode || panels[0]?.dataset.presetCode;
+    function select(code) {
+        active = code;
+        panels.forEach(p => { p.open = p.dataset.presetCode === code; });
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.presetSelect === code)));
+    }
+    function filter() {
+        const q = search.value.trim().toLowerCase();
+        buttons.forEach(b => { b.hidden = (category.value && category.value !== b.dataset.presetGroup) || !(`${b.textContent} ${b.dataset.presetSelect}`.toLowerCase().includes(q)); });
+        nav.querySelectorAll('[data-preset-nav-group]').forEach(g => { g.hidden = ![...g.querySelectorAll('button')].some(b => !b.hidden); });
+        const visible = buttons.filter(b => !b.hidden);
+        toolbar.querySelector('[data-preset-empty]').hidden = visible.length !== 0;
+        if (visible.length && !visible.some(b => b.dataset.presetSelect === active)) select(visible[0].dataset.presetSelect);
+    }
+    panels.forEach(p => {
+        const editor = p.querySelector('textarea[name="body"]');
+        const form = editor?.form;
+        if (!form) return;
+        const saved = editor.value;
+        const reset = p.querySelector('[data-preset-reset]');
+        const validate = p.querySelector('[data-preset-validation]');
+        const status = p.querySelector('[data-preset-dirty]');
+        const update = () => {
+            const v = editor.value;
+            const unknown = [...v.matchAll(/\{[^{}]+\}/g)].map(m => m[0]).filter(x => !known.has(x));
+            const required = v.includes('{nama_pemohon}') && v.includes('{nomor_tiket}') && (v.includes('{nama_verifikator}') || v.includes('{inisial_verifikator}'));
+            validate.textContent = `${v.length}/3500 karakter · ${required ? 'Token wajib tersedia' : 'Token wajib belum lengkap'}${unknown.length ? ' · Token tidak dikenal: ' + [...new Set(unknown)].join(', ') : ''}`;
+            status.textContent = v === saved ? 'Draft sama dengan isi awal' : 'Perubahan belum disimpan';
+            if (v === saved) dirty.delete(p.dataset.presetCode); else dirty.add(p.dataset.presetCode);
+            reset.hidden = v === saved;
+        };
+        editor.addEventListener('input', update);
+        reset.addEventListener('click', () => { editor.value = saved; editor.dispatchEvent(new Event('input', {bubbles: true})); });
+        form.addEventListener('submit', () => dirty.delete(p.dataset.presetCode));
+        p.querySelector('summary')?.addEventListener('click', e => { if (root.classList.contains('is-enhanced')) e.preventDefault(); });
+        update();
+    });
+    buttons.forEach(b => b.addEventListener('click', () => select(b.dataset.presetSelect)));
+    search.addEventListener('input', filter); category.addEventListener('change', filter);
+    window.addEventListener('beforeunload', event => { if (dirty.size) { event.preventDefault(); event.returnValue = ''; } });
+    root.classList.add('is-enhanced'); nav.hidden = false; toolbar.hidden = false;
+    select(active); filter();
+})();

@@ -55,6 +55,10 @@ class Ticket extends Model {
     protected function casts(): array {
         return [
             'claimed_at' => 'datetime',
+            'auto_close_at' => 'datetime',
+            'auto_closed_at' => 'datetime',
+            'ams_action_confirmed_at' => 'datetime',
+            'ams_action_confirmed_revision' => 'integer',
             'completed_at' => 'datetime',
             'wa_checked_at' => 'datetime',
             'nik' => 'encrypted',

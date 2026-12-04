@@ -5289,3 +5289,26 @@ html[data-theme='dark'] .tte-login-page .auth-card {
         cursor: wait;
     }
 }
+
+/* TTE_NOTIFICATION_CENTER_AUTOCLOSE_V1 */
+.tte-notification-toolbar { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.tte-notification-toolbar[hidden], .tte-preset-nav[hidden], .tte-preset-nav-button[hidden], [data-preset-nav-group][hidden], [data-preset-reset][hidden] { display: none !important; }
+.tte-notification-toolbar label { flex: 1 1 12rem; }
+.tte-notification-center { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.tte-notification-center > * { min-width: 0; }
+.tte-preset-nav { display: grid; gap: .75rem; }
+.tte-preset-nav [data-preset-nav-group] { display: grid; gap: .3rem; }
+.tte-preset-nav-button { text-align: left; justify-content: flex-start; white-space: normal; width: 100%; }
+.tte-preset-nav-button[aria-pressed="true"] { border: 1px solid currentColor; font-weight: 700; }
+.tte-preset-workspace { display: grid; gap: 1rem; grid-template-columns: minmax(0,1fr); align-items: start; }
+.tte-preset-workspace textarea { min-height: 16rem; resize: vertical; }
+.tte-preset-chat { border-radius: 12px; padding: 1rem; border: 1px solid #718a80; }
+.tte-preset-chat .tte-preset-preview { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tte-notification-center.is-enhanced .tte-preset-detail:not([open]) { display: none; }
+.tte-notification-center.is-enhanced .tte-preset-detail > summary { cursor: default; }
+.tte-notification-center .sticky-guide { position: static; }
+@media (min-width: 1000px) {
+    .tte-notification-center.is-enhanced { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3.5fr); }
+    .tte-notification-center.is-enhanced > aside { grid-column: 2; }
+    .tte-preset-workspace { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+}

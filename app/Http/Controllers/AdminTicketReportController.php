@@ -44,6 +44,7 @@ class AdminTicketReportController extends Controller {
             'layanan' => ['nullable', Rule::in(['Reset Passphrase', 'Pembaruan', 'Pendaftaran'])],
             'verifier' => ['nullable', 'integer', 'min:1'],
             'display' => ['nullable', Rule::in(['compact', 'full'])],
+            'closure' => ['nullable', Rule::in(['manual', 'automatic', 'historical'])],
         ]);
         $mode = $data['mode'] ?? 'month';
         if ($mode === 'custom') {
@@ -79,7 +80,7 @@ class AdminTicketReportController extends Controller {
         }
         $filters['status'] = $data['status'] ?? '';
         $filters += array_filter(
-            \Illuminate\Support\Arr::only($data, ['q', 'opd', 'layanan', 'verifier', 'display']),
+            \Illuminate\Support\Arr::only($data, ['q', 'opd', 'layanan', 'verifier', 'display', 'closure']),
             static fn($value) => $value !== null && $value !== '',
         );
         return [$from->utc(), $to->addDay()->utc(), $filters, $label];
@@ -111,6 +112,14 @@ class AdminTicketReportController extends Controller {
         ) {
             if (isset($filters[$filter])) {
                 $query->where($column, $filters[$filter]);
+            }
+        }
+        if (isset($filters['closure'])) {
+            $query->where('status', 'Done');
+            if ($filters['closure'] === 'historical') {
+                $query->whereNull('closed_by_type');
+            } else {
+                $query->where('closed_by_type', $filters['closure']);
             }
         }
         if (isset($filters['q'])) {

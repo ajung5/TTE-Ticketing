@@ -15,6 +15,15 @@
         </div>
         <span class="pill pill-blue">● Self-Claim Aktif</span>
     </div>
+    @php
+        $autoPolicy = app(\App\Services\TicketAutomationSettings::class)->current();
+        $myAuto = \App\Models\Ticket::where('claimed_by', auth()->id())->where('status', 'In Progress')->whereNotNull('auto_close_at');
+        $myDue = (clone $myAuto)->where('auto_close_at', '<=', now())->count();
+        $mySoon = (clone $myAuto)->where('auto_close_at', '>', now())->get(['auto_close_at','auto_close_warning_hours'])->filter(fn($t) => $t->auto_close_at->timestamp - now()->timestamp <= (int) $t->auto_close_warning_hours * 3600)->count();
+    @endphp
+    @if ($autoPolicy->enabled && ($myDue || $mySoon))
+        <div class="alert warn" role="status"><strong>Auto-close: {{ $mySoon }} mendekati deadline, {{ $myDue }} melewati deadline.</strong> Periksa kelayakan pada detail tiket. Tiket yang belum memenuhi syarat tidak ditutup.</div>
+    @endif
     @if (($stats['overdue'] ?? 0) > 0)
         <div id="overdue-reminder" class="alert warn" role="status">
             <strong>Perhatian: {{ $stats['overdue'] }} tiket belum selesai lebih dari 24 jam</strong>

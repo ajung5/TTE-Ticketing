@@ -15,3 +15,5 @@ if (config('email_directory.spreadsheet_id') && config('email_directory.service_
 }
 
 Schedule::command('tte:dispatch-applicant-notifications')->everyMinute()->withoutOverlapping(5);
+
+Schedule::command('tte:auto-close-tickets')->everyMinute()->withoutOverlapping(5);

@@ -135,7 +135,10 @@ class AdminTicketTransferController extends Controller {
                 ->forceFill([
                     'claimed_by' => $newOwner->id,
                     'claimed_at' => now(),
-                ])
+                    'ams_action_confirmed_at' => null,
+                    'ams_action_confirmed_by' => null,
+                    'ams_action_confirmed_revision' => null,
+                ] + app(\App\Services\TicketAutomationSettings::class)->enrollment($record))
                 ->save();
             TicketActivity::create([
                 'ticket_id' => $record->id,

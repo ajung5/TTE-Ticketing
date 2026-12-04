@@ -163,6 +163,7 @@
                                 <use href="#tte-ico-message" />
                             </svg>
                             Preset WhatsApp</a>
+                        <a class="nav-item {{ request()->routeIs('admin.automation.*') ? 'active' : '' }}" href="{{ route('admin.automation.index') }}"><svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-message" /></svg>Otomatisasi Layanan</a>
                     @elseif (auth()->user()->isLeader())
                         <a
                             class="nav-item {{ request()->routeIs('leader.dashboard') ? 'active' : '' }}"

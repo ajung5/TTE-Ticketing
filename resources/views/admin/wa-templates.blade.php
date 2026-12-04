@@ -4,25 +4,58 @@
     <div class="page-heading">
         <div>
             <div class="eyebrow">ADMIN / PENGATURAN</div>
-            <h1>Preset Pesan WhatsApp</h1>
+            <h1>Pusat Notifikasi WhatsApp</h1>
             <p class="muted">Preset notifikasi untuk alur pemeriksaan AMS BSrE dan penyelesaian tiket.</p>
         </div>
         <span
             class="pill pill-blue">{{ count(\App\Models\WaMessageTemplate::EVENTS) }} jenis notifikasi</span>
     </div>
     <div class="note-box notice-blue">
-        <strong>Pengiriman dilakukan secara manual oleh verifikator.</strong>
+        <strong>Fonnte API · {{ app(\App\Services\AmsWhatsAppNotifier::class)->enabled() ? 'Kanal AMS aktif' : 'Kanal AMS nonaktif' }}</strong>
         <p class="small muted">Preset untuk Reset, Pembaruan, dan Pendaftaran dipisahkan. Tautan survei internal otomatis ditambahkan ke notifikasi Selesai. Jangan meminta OTP, password, atau passphrase.</p>
     </div>
-    <p class="small muted tte-preset-hint">Pilih satu jenis notifikasi untuk membuka editor pesan.</p>
-    <div class="columns template-columns">
+    <div class="stat-grid tte-notification-stats">
+        <section class="card"><p class="small muted">Preset layanan</p><h2>{{ count(\App\Models\WaMessageTemplate::EVENTS) }}</h2></section>
+        <section class="card"><p class="small muted">Provider</p><h2>Fonnte</h2><p class="small muted">Status konfigurasi, bukan bukti koneksi/delivery.</p></section>
+        <section class="card"><p class="small muted">Otomatisasi</p><a class="btn btn-outline" href="{{ route('admin.automation.index') }}">Pengaturan &amp; monitoring</a></section>
+    </div>
+    @php
+        $presetGroups = ['Layanan' => ['reset','renewal','registration'], 'Hasil AMS' => \App\Services\AmsWhatsAppNotifier::FACT_EVENTS, 'Kirim ulang' => ['activation_link','renewal_link','wa_verify_link','reset_resend'], 'Penyelesaian' => ['completed']];
+        $selectedPreset = old('return_preset', request()->query('preset', 'reset'));
+        if (!is_string($selectedPreset) || !array_key_exists($selectedPreset, \App\Models\WaMessageTemplate::EVENTS)) { $selectedPreset = 'reset'; }
+    @endphp
+    <div class="tte-notification-toolbar card" data-preset-toolbar hidden>
+        <label for="preset-search">Cari preset <input type="search" id="preset-search" data-preset-search placeholder="Nama notifikasi atau event" /></label>
+        <label for="preset-category">Kategori <select id="preset-category" data-preset-category><option value="">Semua kategori</option>@foreach (array_keys($presetGroups) as $group)<option>{{ $group }}</option>@endforeach</select></label>
+        <p class="small muted" data-preset-empty hidden>Preset tidak ditemukan.</p>
+    </div>
+    <p class="small muted tte-preset-hint">Pilih preset. Perubahan belum disimpan sampai tombol Simpan Preset ditekan.</p>
+    <div class="tte-notification-center">
+        <nav class="card tte-preset-nav" aria-label="Daftar preset" data-preset-nav hidden>
+            @foreach ($presetGroups as $group => $events)
+                <div data-preset-nav-group="{{ $group }}"><strong>{{ $group }}</strong>
+                @foreach ($events as $code)
+                    <button type="button" class="btn btn-ghost tte-preset-nav-button" data-preset-select="{{ $code }}" data-preset-group="{{ $group }}" aria-pressed="{{ $selectedPreset === $code ? 'true' : 'false' }}">{{ \App\Models\WaMessageTemplate::EVENTS[$code] }}</button>
+                @endforeach
+                </div>
+            @endforeach
+        </nav>
         <section class="stack">
             @foreach (\App\Models\WaMessageTemplate::EVENTS as $eventCode => $eventLabel)
-                @php ($template = $templates->get($eventCode))
+                @php
+                    $template = $templates->get($eventCode);
+                    $trigger = match (true) {
+                        in_array($eventCode, \App\Services\AmsWhatsAppNotifier::ACTION_EVENTS, true) => 'Simpan AMS dengan konfirmasi tindakan pelayanan atau tombol kirim Fonnte.',
+                        in_array($eventCode, \App\Services\AmsWhatsAppNotifier::FACT_EVENTS, true) => 'Saat keputusan pemeriksaan AMS sesuai event ini (jika event dipilih backend).',
+                        $eventCode === 'completed' => 'Setelah tiket berstatus Selesai, termasuk auto-close.',
+                        default => 'Setelah tindakan pengiriman ulang tautan AMS dicatat.',
+                    };
+                @endphp
                 <details
                     class="card template-card tte-preset-detail"
                     name="tte-wa-preset"
-                    @if ($loop->first) open @endif>
+                    data-preset-code="{{ $eventCode }}"
+                    @if ($selectedPreset === $eventCode) open @endif>
                     <summary class="section-heading tte-preset-summary">
                         <div>
                             <div class="eyebrow">NOTIFIKASI {{ $loop->iteration }}</div>
@@ -46,6 +79,9 @@
                             class="stack">
                             @csrf
                             @method ('PUT')
+                            <input type="hidden" name="return_preset" value="{{ $eventCode }}" />
+                            <div class="note-box"><strong>Trigger pengiriman</strong><p class="small muted">{{ $trigger }} Pengiriman manual tetap tersedia sesuai status notifikasi.</p></div>
+                            <div class="tte-preset-workspace"><div class="stack">
                             @if ($eventCode === 'wa_verify_link')
                                 <p class="small muted">Arahkan pemohon ke chat WhatsApp dari BSrE yang berisi tautan verifikasi nomor. Pesan dari petugas hanya memberi tahu pemohon bahwa kirim ulang sudah diminta.</p>
                             @endif
@@ -58,7 +94,7 @@
                                 maxlength="3500"
                                 required
                                 class="template-textarea"
-                                >{{ old('body', $template->body) }}</textarea
+                                >{{ old('return_preset') === $eventCode ? old('body', $template->body) : $template->body }}</textarea
                             >
                             <div class="tte-preset-quick-tokens" aria-label="Placeholder penting">
                                 <span>Masukkan placeholder:</span>
@@ -95,7 +131,10 @@
                                     <p class="small muted mt">Wajib: {nama_pemohon}, {nomor_tiket}, serta salah satu dari {nama_verifikator} atau {inisial_verifikator}. Gunakan {survey_url} untuk notifikasi Selesai.</p>
                                 </div>
                             </details>
-                            <div class="tte-preset-sample">
+                            <p class="small muted" data-preset-validation aria-live="polite"></p>
+                            <p class="small muted" data-preset-dirty aria-live="polite"></p>
+                            </div>
+                            <div class="tte-preset-sample tte-preset-chat">
                                 <strong>Pratinjau dengan data contoh</strong>
                                 <p class="tte-preview-caption">Contoh fiktif di browser, tanpa mengambil identitas pemohon atau mengirim pesan.</p>
                                 <div
@@ -103,15 +142,28 @@
                                     data-tte-preset-preview
                                     aria-live="off"></div>
                             </div>
+                            </div>
                             <div class="template-actions">
                                 <span class="small muted">Terakhir diperbarui {{
                                     $template->updated_at
                                         ?->timezone('Asia/Jakarta')
                                         ->format('d M Y H:i')
                                 }}</span>
+                                <button class="btn btn-outline" type="button" data-preset-reset hidden>Batalkan perubahan draft</button>
                                 <button class="btn btn-primary" type="submit">Simpan Preset</button>
                             </div>
                         </form>
+                        <details class="mt">
+                            <summary>Uji pengiriman preset tersimpan (opsional)</summary>
+                            <form method="post" action="{{ route('admin.templates.test', $template) }}" class="stack mt">
+                                @csrf
+                                <input type="hidden" name="return_preset" value="{{ $eventCode }}" />
+                                <label>Nomor WhatsApp uji (628...) <input type="tel" name="to" required pattern="628[0-9]{8,12}" maxlength="15" autocomplete="off" /></label>
+                                <label><input type="checkbox" name="confirm_test" value="1" required /> Saya menguasai nomor uji dan memahami satu pesan nyata akan dikirim. Gunakan preset tersimpan, bukan draft.</label>
+                                <p class="small muted">Placeholder memakai data contoh; periksa teks literal preset sebelum mengirim. Tautan placeholder survei/permohonan fiktif. Jangan gunakan nomor pemohon. Maksimal 3 permintaan dalam 5 menit.</p>
+                                <button type="submit" class="btn btn-outline">Kirim satu pesan uji</button>
+                            </form>
+                        </details>
                     @else
                         <div class="alert error">
                             Preset belum tersedia. Jalankan

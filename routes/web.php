@@ -182,6 +182,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/laporan-tiket/csv', [AdminTicketReportController::class, 'csv'])
         ->middleware('throttle:10,1')
         ->name('admin.reports.tickets.csv');
+    Route::get('/admin/otomatisasi', [\App\Http\Controllers\TicketAutomationController::class, 'index'])->name('admin.automation.index');
+    Route::put('/admin/otomatisasi', [\App\Http\Controllers\TicketAutomationController::class, 'update'])->middleware('throttle:10,1')->name('admin.automation.update');
+    Route::post('/admin/wa-templates/{template}/test', [WaTemplateController::class, 'testSend'])->middleware('throttle:3,5')->name('admin.templates.test');
     Route::get('/admin/wa-templates', [WaTemplateController::class, 'index'])->name(
         'admin.templates.index',
     );

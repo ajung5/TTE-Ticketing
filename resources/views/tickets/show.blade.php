@@ -28,6 +28,7 @@
             @endif
         </div>
     </div>
+    @include ('tickets.auto-close-status')
     <div class="tte-ticket-context" aria-label="Ringkasan tiket">
         <span><strong>Pemohon</strong> {{ $ticket->nama_user }}</span>
         <span><strong>Unit Kerja</strong> {{ $ticket->opd ?: '-' }}</span>
