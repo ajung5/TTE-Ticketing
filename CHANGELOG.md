@@ -6,6 +6,9 @@ tidak dengan sendirinya menjadi rilis production.
 
 ## [Belum dirilis] — 2026-12-04
 
+- Lacak Tiket dipindahkan ke baris atas sebelum kop instansi, sejajar sakelar tema.
+- Himbauan akses email dinas menjadi panel buka-tutup kuning dengan arahan pembuatan akun bagi pemohon yang belum memiliki email.
+
 - Kontrol tema, profil, dan logout dipindahkan ke kanan atas untuk seluruh role internal, termasuk mobile.
 - Profil/password dibuka dan disimpan dalam modal dengan validasi, pembaruan identitas header, serta sinkronisasi token CSRF setelah regenerasi sesi.
 - Logout memakai modal konfirmasi; tombol Batal dan Escape mempertahankan sesi.

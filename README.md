@@ -19,13 +19,15 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ### Pembaruan akun dan formulir — 4 Desember 2026
 
+- Pemberitahuan akses email dinas memakai panel buka-tutup native dengan judul kuning **HARAP BACA TERLEBIH DAHULU**. Panel awalnya tertutup dan dapat dibuka melalui mouse, sentuhan, atau keyboard, termasuk tanpa JavaScript. Pemohon yang belum memiliki email diarahkan ke Pengelola Email Dinas untuk pembuatan akun, menggunakan kontak resmi yang sudah dikonfigurasi.
+
 - Kontrol akun admin, verifikator, dan pimpinan berada di kanan atas: sakelar tema, profil, dan keluar. Form profil/password memakai modal sehingga halaman kerja tetap terbuka. Pesan sukses/validasi tampil di modal; tombol keluar membuka konfirmasi sebelum POST logout.
 - Setelah penyimpanan modal, nama/inisial di header serta seluruh token CSRF halaman diperbarui mengikuti regenerasi sesi. Perubahan email tetap membutuhkan password saat ini, dan peran akun tidak dapat diubah melalui profil. Halaman `/profile` tetap menjadi fallback tanpa JavaScript.
 
 - Menu **Akun Pimpinan** hanya tersedia bagi admin. Password minimal 12 karakter dengan huruf besar/kecil, angka, dan simbol. Email harus unik, termasuk terhadap akun nonaktif; role ditetapkan server sebagai `leader` dan pembuatan dicatat di audit log.
 - Naskah S&K tanggal 4 Desember 2026 mencakup 10 bagian, nama layanan TTE Ticketing, dan kontak `diskominfo@subang.go.id`. Contoh kategori data spesifik yang tidak diminta formulir dihapus dari template. Isi lainnya mengikuti naskah pengelola, bukan hasil audit kepatuhan hukum.
 - Persetujuan baru bisa dicentang setelah seluruh isi S&K ditampilkan hingga bagian akhir. Checkbox tidak otomatis dicentang. Ini kontrol interaksi browser, bukan bukti bahwa pengguna memahami naskah; backend tetap mewajibkan persetujuan.
-- Tombol **Lacak Tiket** berada di bawah judul formulir dan melebar penuh pada mobile. Toggle sidebar desktop berada di dekat nama aplikasi.
+- Tombol **Lacak Tiket** berada di atas kop instansi, sejajar dengan sakelar tema. Toggle sidebar desktop berada di dekat nama aplikasi.
 - Tidak memerlukan migrasi, perubahan `.env`, atau build Vite. Setelah memasang perubahan, jalankan `php artisan optimize:clear` dan `php artisan view:cache`. Versi rilis tetap 1.6.0 sampai rilis baru ditetapkan.
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug

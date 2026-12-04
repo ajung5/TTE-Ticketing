@@ -212,8 +212,17 @@
                             )
                         }}</span>
                     </div>
-                    <div class="tte-account-actions" aria-label="Pengaturan akun">
-                        @include ('layouts.theme-toggle')
+                    <div
+                        class="tte-account-actions {{ request()->routeIs('public.form') ? 'tte-account-actions--request' : '' }}"
+                        aria-label="Pengaturan akun">
+                        @if (request()->routeIs('public.form'))
+                            <div class="request-tracking-tools">
+                                @include ('public.tracking-button')
+                                @include ('layouts.theme-toggle')
+                            </div>
+                        @else
+                            @include ('layouts.theme-toggle')
+                        @endif
                         <a
                             href="{{ route('profile') }}"
                             class="tte-topbar-user tte-account-profile"
@@ -296,7 +305,13 @@
         </main>
     @else
         <main class="auth-page {{ request()->routeIs('public.*') ? 'public-auth-page' : '' }}">
-            <div class="tte-guest-tools">@include ('layouts.theme-toggle')</div>
+            <div
+                class="tte-guest-tools {{ request()->routeIs('public.form') ? 'tte-guest-tools--request' : '' }}">
+                @if (request()->routeIs('public.form'))
+                    @include ('public.tracking-button')
+                @endif
+                @include ('layouts.theme-toggle')
+            </div>
             @if (session('success'))
                 <div class="alert success" role="status">{{ session('success') }}</div>
             @endif

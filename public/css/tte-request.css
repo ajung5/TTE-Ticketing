@@ -971,43 +971,83 @@
 }
 /* ===== END public/css/wa-phone-prefix.css ===== */
 
-/* Akses email dinas: prasyarat sebelum permohonan TTE. */
+/* Native disclosure keeps the email prerequisite visible without a long banner. */
 .public-request-v5 .request-email-access-notice {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #243450;
+}
+.public-request-v5 .request-email-access-notice__toggle {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    gap: 13px;
-    padding: 18px 20px;
-    border: 1px solid #e9cd91;
-    border-left: 4px solid #b98527;
-    border-radius: 12px;
-    background: #fff9ec;
-    color: #593c14;
+    grid-template-columns: 44px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 16px 18px;
+    border: 2px solid #2f6fed;
+    border-radius: 18px;
+    background: #fff000;
+    color: #272b32;
+    cursor: pointer;
+    list-style: none;
+}
+.request-email-access-notice__toggle::-webkit-details-marker {
+    display: none;
+}
+.request-email-access-notice__toggle::marker {
+    content: '';
+}
+.public-request-v5 .request-email-access-notice__toggle:focus-visible {
+    outline: 3px solid #2f6fed;
+    outline-offset: 4px;
 }
 .public-request-v5 .request-email-access-notice__icon {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: #f4dfb5;
-    color: #784d11;
-    font-size: 18px;
-    font-weight: 800;
+    background: #d9cc00;
+    color: #272b32;
 }
-.public-request-v5 .request-email-access-notice__body {
+.request-email-access-notice__heading {
+    display: grid;
+    gap: 4px;
     min-width: 0;
 }
-.public-request-v5 .request-email-access-notice h2 {
-    margin: 2px 0 8px;
-    color: #593c14;
+.request-email-access-notice__heading strong {
     font-size: 16px;
-    font-weight: 800;
     line-height: 1.4;
 }
+.request-email-access-notice__heading > span {
+    font-size: 14px;
+    line-height: 1.5;
+}
+.request-email-access-notice__heading small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+.request-email-access-notice__chevron {
+    transition: transform 0.15s ease;
+}
+.request-email-access-notice[open] .request-email-access-notice__chevron {
+    transform: rotate(180deg);
+}
+.public-request-v5 .request-email-access-notice__body {
+    margin-top: 12px;
+    padding: 20px;
+    border: 1px solid #d5dfec;
+    border-radius: 14px;
+    background: #fff;
+    color: #243450;
+    min-width: 0;
+}
 .public-request-v5 .request-email-access-notice p {
-    margin: 0 0 8px;
-    font-size: 13px;
-    line-height: 1.65;
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.75;
 }
 .public-request-v5 .request-email-access-notice p a {
     color: #12563e;
@@ -1028,18 +1068,40 @@
     flex: none;
 }
 @media (max-width: 540px) {
-    .public-request-v5 .request-email-access-notice {
-        grid-template-columns: 26px minmax(0, 1fr);
-        gap: 10px;
-        padding: 15px 12px;
+    .public-request-v5 .request-email-access-notice__toggle {
+        grid-template-columns: 32px minmax(0, 1fr) 20px;
+        gap: 9px;
+        padding: 14px 12px;
+        border-radius: 14px;
     }
     .public-request-v5 .request-email-access-notice__icon {
-        width: 26px;
-        height: 26px;
-        font-size: 15px;
+        width: 32px;
+        height: 32px;
     }
-    .public-request-v5 .request-email-access-notice h2 {
-        font-size: 14px;
+    .request-email-access-notice__icon svg {
+        width: 20px;
+        height: 20px;
+    }
+    .request-email-access-notice__chevron {
+        width: 20px;
+        height: 20px;
+    }
+    .request-email-access-notice__heading strong {
+        font-size: 13px;
+    }
+    .request-email-access-notice__heading > span {
+        font-size: 12px;
+    }
+    .request-email-access-notice__heading small {
+        font-size: 11px;
+    }
+    .public-request-v5 .request-email-access-notice__body {
+        padding: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .request-email-access-notice__chevron {
+        transition: none;
     }
 }
 
@@ -1216,15 +1278,10 @@
     html[data-theme='dark'] .public-request-v5 .required-mark {
         color: var(--catalog-danger);
     }
-    html[data-theme='dark']
-        .public-request-v5
-        :is(.request-email-access-notice, .request-email-access-notice__icon) {
-        background: var(--catalog-warning-bg);
-        color: var(--catalog-warning);
-        border-color: #77603a;
-    }
-    html[data-theme='dark'] .public-request-v5 .request-email-access-notice h2 {
-        color: var(--catalog-warning);
+    html[data-theme='dark'] .public-request-v5 .request-email-access-notice__body {
+        background: var(--catalog-panel);
+        color: var(--catalog-text);
+        border-color: var(--catalog-border);
     }
     html[data-theme='dark']
         .public-request-v5
@@ -1282,31 +1339,89 @@
     outline-offset: 3px;
 }
 
-/* Terms and prominent tracking on the request page. */
-.public-request-v5 .request-tracking {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    margin: 0 0 22px; padding: 18px 20px; border: 1px solid #adcce3;
-    border-radius: 14px; background: #eef7ff; color: #173759;
+/* Tracking shares the utility row above the official letterhead. */
+.tte-guest-tools--request {
+    width: min(100%, 980px);
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
-.request-tracking p { margin: 4px 0 0; font-size: 13px; }
-.request-tracking-button { min-height: 48px; flex: 0 0 auto; gap: 10px; }
-.request-tracking-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
-.public-request-v5 .terms-content { max-height: 320px; max-height: min(320px, 55svh); padding: 16px; line-height: 1.75; font-size: 14px; overflow-wrap: anywhere; }
-.terms-content h3 { margin: 24px 0 10px; font-size: 15px; line-height: 1.5; }
-.terms-content p { margin: 0 0 14px; }
-.terms-content ul, .terms-content ol { padding-left: 22px; }
-.terms-content li { margin-bottom: 8px; }
-.terms-content a { text-decoration: underline; }
-.terms-end { padding-top: 12px; border-top: 1px solid #c7d6e3; }
-.terms-read-status { margin: 12px 0; font-size: 13px; line-height: 1.5; font-weight: 600; }
-.terms-agreement:has(input:disabled) { opacity: .65; cursor: not-allowed; }
-.terms-agreement input:disabled { cursor: not-allowed; }
-html[data-theme='dark'] .public-request-v5 .request-tracking { background: var(--catalog-info-bg); border-color: #3d5d93; color: var(--catalog-text); }
-@media (max-width: 600px) {
-    .public-request-v5 .request-tracking { flex-direction: column; align-items: stretch; padding: 16px; }
-    .request-tracking-button { width: 100%; justify-content: center; }
+.request-tracking-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.tte-account-actions--request {
+    flex-wrap: wrap;
+}
+.request-tracking-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    flex: 0 0 auto;
+    gap: 8px;
+    padding: 10px 14px;
+    white-space: nowrap;
+}
+.request-tracking-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
 }
 
-.public-request-v5 .terms-content h3 { color: inherit; }
-.public-request-v5 .terms-content a { color: #bce8ff; }
-.public-request-v5 .consent-section .terms-read-status { color: #e3efe8; }
+/* Readable consent content. */
+.public-request-v5 .terms-content {
+    max-height: 320px;
+    max-height: min(320px, 55svh);
+    padding: 16px;
+    line-height: 1.75;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.terms-content h3 {
+    margin: 24px 0 10px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.terms-content p {
+    margin: 0 0 14px;
+}
+.terms-content ul,
+.terms-content ol {
+    padding-left: 22px;
+}
+.terms-content li {
+    margin-bottom: 8px;
+}
+.terms-content a {
+    text-decoration: underline;
+}
+.terms-end {
+    padding-top: 12px;
+    border-top: 1px solid #c7d6e3;
+}
+.terms-read-status {
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+.terms-agreement:has(input:disabled) {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+.terms-agreement input:disabled {
+    cursor: not-allowed;
+}
+.public-request-v5 .terms-content h3 {
+    color: inherit;
+}
+.public-request-v5 .terms-content a {
+    color: #bce8ff;
+}
+.public-request-v5 .consent-section .terms-read-status {
+    color: #e3efe8;
+}

@@ -41,14 +41,6 @@
             <p>Lengkapi data berikut untuk mengajukan layanan Tanda Tangan Elektronik.</p>
         </div>
 
-        <nav class="request-tracking" aria-label="Pelacakan permohonan">
-            <div><strong>Sudah mengajukan permohonan?</strong><p>Periksa perkembangan layanan dengan nomor tiket Anda.</p></div>
-            <a href="{{ route('public.tracking') }}" class="btn btn-primary request-tracking-button">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-                Lacak Tiket
-            </a>
-        </nav>
-
         <div class="public-layout">
             <section class="card public-form-card">
                 <form
@@ -73,22 +65,24 @@
                         $hasEmailAdminWhatsApp =
                             is_string($emailAdminContactUrl) && str_starts_with($emailAdminContactUrl, 'https://wa.me/');
                     @endphp
-                    <section
-                        class="request-email-access-notice"
-                        id="email-access-notice"
-                        aria-labelledby="email-access-notice-title">
-                        <span class="request-email-access-notice__icon" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M10.3 3.9 2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                                <path d="M12 9v4m0 4h.01" />
-                            </svg>
-                        </span>
+                    <details class="request-email-access-notice" id="email-access-notice">
+                        <summary class="request-email-access-notice__toggle">
+                            <span class="request-email-access-notice__icon" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </span>
+                            <span class="request-email-access-notice__heading">
+                                <strong>HARAP BACA TERLEBIH DAHULU</strong>
+                                <span id="email-access-notice-title">Pastikan Email Dinas Dapat Diakses</span>
+                                <small>Klik untuk membuka atau menutup petunjuk.</small>
+                            </span>
+                            <svg class="request-email-access-notice__chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+                        </summary>
                         <div class="request-email-access-notice__body">
-                            <h2 id="email-access-notice-title">
-                                Pastikan Email Dinas Dapat Diakses
-                            </h2>
                             <p>Sebelum mengajukan layanan <strong>Reset Passphrase, Pembaruan, atau Penerbitan Sertifikat Elektronik</strong>, pastikan Anda dapat login dan mengakses kotak masuk email kedinasan pribadi melalui <a href="https://mail.subang.go.id" target="_blank" rel="noopener noreferrer">mail.subang.go.id</a>.</p>
-                            <p>Apabila belum memiliki akun email dinas, lupa username, atau lupa password, silakan menghubungi Pengelola Email Dinas Kabupaten Subang melalui kontak berikut:</p>
+                            <p><strong>Belum memiliki email dinas?</strong> Silakan hubungi <strong>Pengelola Email Dinas Kabupaten Subang</strong> untuk bantuan pembuatan akun. Jika lupa username, atau lupa password, hubungi pengelola melalui kontak yang sama:</p>
                             @if ($hasEmailAdminWhatsApp && is_string($emailAdminContactPhone) && $emailAdminContactPhone !== '')
                                 <p class="request-email-access-notice__phone">
                                     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -108,7 +102,7 @@
                                 <p class="request-email-access-notice__phone">Silakan hubungi helpdesk internal untuk informasi kontak pengelola email.</p>
                             @endif
                         </div>
-                    </section>
+                    </details>
 
                     <section class="request-step request-entry">
                         <div class="request-step-title">
