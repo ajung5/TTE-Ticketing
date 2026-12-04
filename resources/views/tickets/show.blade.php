@@ -74,7 +74,23 @@
             pesan.
         </div>
     @endif
-    <div class="columns detail-columns">
+    <nav class="tte-workspace-tabs" aria-label="Bagian penanganan tiket" hidden>
+        @foreach ([
+                'ams' => 'Pemeriksaan AMS',
+                'followup' => 'Tindak lanjut',
+                'notifications' => 'Notifikasi',
+                'history' => 'Riwayat',
+                'all' => 'Semua'
+            ]
+            as $key => $label)
+            <button type="button" class="btn btn-outline" data-ticket-tab="{{ $key }}">
+                {{ $label }}
+            </button>
+        @endforeach
+    </nav>
+    <div
+        class="columns detail-columns tte-compact-workspace"
+        data-ticket-errors="{{ $errors->any() ? '1' : '0' }}">
         <section class="card ticket-applicant" aria-labelledby="applicant-heading">
             <div class="section-heading">
                 <div>
@@ -277,7 +293,7 @@
                 </div>
             @endif
         </section>
-        <div class="ticket-overview">
+        <div class="ticket-overview" data-ticket-panel="followup">
             <section class="tte-next-action" aria-label="Tindakan berikutnya">
                 <div class="tte-next-eyebrow">
                     Tindakan Berikutnya · Tahap {{ $nextAction['step'] }} dari 4
@@ -324,6 +340,7 @@
             @endif
         </div>
         <div class="stack ticket-workflow">
+            @include ('tickets.applicant-notifications')
             @if ($ticket->status === 'In Progress')
                 @php
                     $issuanceNoticeConfirmed = $ticket->activities
@@ -335,7 +352,7 @@
                         ])
                         ->isNotEmpty();
                 @endphp
-                <section class="card" id="tte-ams-check">
+                <section class="card" id="tte-ams-check" data-ticket-panel="ams">
                     <div class="section-heading">
                         <div>
                             <div class="eyebrow">LANGKAH 1 / PEMERIKSAAN AMS</div>
@@ -389,7 +406,7 @@
                 </section>
             @endif
             @if ($serviceEvent === 'ready_for_completion')
-                <section class="card">
+                <section class="card" data-ticket-panel="followup">
                     <div class="section-heading">
                         <div>
                             <div class="eyebrow">LANGKAH 2 / HASIL PEMERIKSAAN ULANG</div>
@@ -404,7 +421,10 @@
             @endif
 
             @if ($serviceMessage && $serviceEvent)
-                <section class="card whatsapp-card" id="tte-service-notification">
+                <section
+                    class="card whatsapp-card"
+                    id="tte-service-notification"
+                    data-ticket-panel="notifications">
                     <div class="section-heading">
                         <div>
                             <div class="eyebrow">LANGKAH 2 / NOTIFIKASI SESUAI AMS</div>
@@ -530,7 +550,10 @@
 
             @if ($ticket->status === 'Done' && $waMessage)
                 @php ($notification = $ticket->whatsappNotifications->firstWhere( 'event_type', 'completed' ))
-                <section class="card whatsapp-card" id="tte-final-notification">
+                <section
+                    class="card whatsapp-card"
+                    id="tte-final-notification"
+                    data-ticket-panel="notifications">
                     <div class="section-heading">
                         <div>
                             <div class="eyebrow">LANGKAH 3 / NOTIFIKASI AKHIR</div>
@@ -594,7 +617,7 @@
                 </section>
             @endif
 
-            <section class="card" id="tte-ticket-workflow">
+            <section class="card" id="tte-ticket-workflow" data-ticket-panel="followup">
                 <div class="section-heading">
                     <div>
                         <div class="eyebrow">WORKFLOW</div>
@@ -715,7 +738,7 @@
             @if (in_array($ticket->status, ['In Progress', 'Done'], true) &&
                 $ticket->claimed_by === auth()->id() &&
                 $ticket->source !== 'simulated')
-                <section class="card" id="tte-ams-links">
+                <section class="card" id="tte-ams-links" data-ticket-panel="followup">
                     <div class="section-heading">
                         <div>
                             <h2>Kirim Ulang Tautan AMS BSrE</h2>
@@ -845,7 +868,7 @@
                 </section>
             @endif
         </div>
-        <details class="card tte-history-details">
+        <details class="card tte-history-details" data-ticket-panel="history">
             <summary class="section-heading tte-disclosure-heading">
                 <div>
                     <div class="eyebrow">JEJAK AKTIVITAS</div>
@@ -859,6 +882,7 @@
                         <div>
                             <strong>{{
                                 match ($entry->action) {
+                                    'applicant_notification_retry' => 'Tanda terima pemohon diantrekan ulang',
                                     'claimed' => 'Tiket diambil',
                                     'released' => 'Tiket dilepas',
                                     'note' => 'Catatan tindak lanjut',

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Notifications\TtePasswordResetNotification;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,6 +17,18 @@ class User extends Authenticatable {
 
     public function isAdmin(): bool {
         return $this->role === 'admin';
+    }
+
+    public function isLeader(): bool {
+        return $this->role === 'leader';
+    }
+
+    public function getRoleLabelAttribute(): string {
+        return match ($this->role) {
+            'admin' => 'Administrator',
+            'leader' => 'Pimpinan',
+            default => 'Verifikator',
+        };
     }
 
     public function isVerifier(): bool {

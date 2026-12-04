@@ -30,6 +30,7 @@
             <h1>Terima kasih, permohonan Anda tercatat.</h1>
             <p class="muted">Simpan nomor tiket berikut sebagai referensi saat menghubungi petugas layanan TTE.</p>
             <div class="public-ticket-number" id="tte-ux-ticket-number">{{ $ticketNumber }}</div>
+            <p><a class="btn btn-primary" href="{{ route('public.tracking', ['ticket' => $ticketNumber]) }}">Lacak Tiket</a></p>
             <div class="tte-ux-copy-controls">
                 <button type="button" class="btn btn-outline" data-tte-ticket-copy>
                     Salin Nomor Tiket

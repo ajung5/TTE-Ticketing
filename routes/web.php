@@ -1,23 +1,30 @@
 <?php
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AdminTicketTransferController;
-use App\Http\Controllers\AdminTicketReportController;
 use App\Http\Controllers\AdminSurveyController;
+use App\Http\Controllers\AdminTicketReportController;
+use App\Http\Controllers\AdminTicketTransferController;
+use App\Http\Controllers\ApplicantNotificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LeaderDashboardController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\PublicTicketController;
+use App\Http\Controllers\PublicTrackingController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketResetResendController;
 use App\Http\Controllers\VerifierManagementController;
 use App\Http\Controllers\WaTemplateController;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (Request $request) {
     return redirect()->route($request->user() !== null ? 'dashboard' : 'public.form');
 });
+Route::get('/tracking', [PublicTrackingController::class, 'show'])->name('public.tracking');
+Route::post('/tracking', [PublicTrackingController::class, 'search'])
+    ->middleware('throttle:tte-tracking')
+    ->name('public.tracking.search');
 Route::get('/permohonan', [PublicTicketController::class, 'create'])->name('public.form');
 Route::post('/permohonan', [PublicTicketController::class, 'store'])
     ->middleware('throttle:5,10')
@@ -55,6 +62,15 @@ Route::middleware('guest')->group(function () {
         ->name('password.update');
 });
 Route::middleware('auth')->group(function () {
+    Route::get('/pimpinan/dashboard', [LeaderDashboardController::class, 'index'])->name(
+        'leader.dashboard',
+    );
+    Route::post('/tickets/{ticket}/applicant-notifications/{notification}/retry', [
+        ApplicantNotificationController::class,
+        'retry',
+    ])
+        ->middleware('throttle:6,1')
+        ->name('tickets.applicant-notifications.retry');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
     Route::patch('/profile', [AuthController::class, 'updateProfile'])

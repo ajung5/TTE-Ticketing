@@ -355,3 +355,17 @@ document.addEventListener('submit', (event) => {
         if (event.key === key || event.key === null) apply(event.newValue);
     });
 })();
+
+/* v1.6 tte-monitor */
+(() => {
+    const select = document.getElementById('leader-period');
+    if (!select) return;
+    const update = () =>
+        document.querySelectorAll('[data-periods]').forEach((label) => {
+            const active = label.dataset.periods.split(' ').includes(select.value);
+            label.hidden = !active;
+            label.querySelectorAll('input').forEach((input) => (input.disabled = !active));
+        });
+    select.addEventListener('change', update);
+    update();
+})();

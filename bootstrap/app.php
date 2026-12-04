@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RestrictLeaderAccess;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Tidak menggunakan Sanctum; autentikasi web memakai session Laravel.
         $middleware->trustProxies(at: '*');
+        $middleware->web(append: [RestrictLeaderAccess::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

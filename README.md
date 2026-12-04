@@ -2,15 +2,24 @@
 
 **Sistem Manajemen Layanan Tanda Tangan Elektronik (TTE) dan Sertifikat Elektronik (SE)** untuk mendukung pelayanan di lingkungan Pemerintah Kabupaten Subang.
 
-Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan tiket baru ke satu inbox operasional, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
+Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi ini mencakup fitur di `main` hingga 21 November 2026. [Commit dasar `5ca710b`](https://github.com/ajung5/TTE-Ticketing/commit/5ca710bc583e7b1c6b80f2c93e9a1047ed0eaa1a)
+> Dokumentasi diperbarui untuk **v1.6.0 — 4 Desember 2026**, berdasarkan commit `4068155f989224827584c79aa71d525c3f3b430c`.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
 
+## Baru pada v1.6.0
+
+- **Pimpinan:** hanya dashboard pemantauan dan pengaturan profil. Statistik harian, mingguan, bulanan, tahunan/custom serta performa tiap verifikator. Buat akun melalui `php artisan tte:create-leader`.
+- **Tanda terima pemohon:** nomor tiket + link tracking via Fonnte dan SMTP existing. Aktifkan kedua kanal melalui `.env`, jalankan queue worker `notifications,default` dan scheduler. Tindakan serta notifikasi tindak lanjut AMS tetap mengikuti alur existing.
+- **Tracking:** `/tracking`, dengan nomor tiket + email/NIP/NIK terverifikasi. Data pribadi lengkap dan catatan internal tidak ditampilkan.
+- **Form/UI:** hapus field NIP tambahan, pertahankan NIP direktori, area scroll ketentuan, tab ruang kerja verifikator dan grid AMS yang lebih ringkas.
+
+**Panduan lengkap:** [Pemasangan patch, Fonnte, SMTP, worker, akun pimpinan dan definisi statistik](docs/UPGRADE_1_6_0.md). Jalankan migrasi outbox sebelum mengaktifkan aplikasi. Tidak ada pengiriman massal ke tiket lama dan tidak ada perubahan otomatis pada `.env`.
+
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.4.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.6.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |
@@ -64,23 +73,23 @@ Perubahan profil dan inisial **tidak memerlukan migrasi database**. Uji pada lin
 
 ### Hak akses
 
-| Kapabilitas | Pemohon (tanpa login) | Verifikator | Administrator |
-| --- | :---: | :---: | :---: |
-| Mengisi formulir permohonan | Ya | — | — |
-| Mencari NIK 16 digit atau NIP 18 digit melalui direktori | Ya | — | — |
-| Mengambil tiket baru (*self-claim*) | — | Ya | **Tidak** |
-| Memeriksa AMS, mengirim pesan layanan, menyelesaikan atau mengembalikan tiket | — | Tiket miliknya | **Tidak** |
-| Mencatat pengiriman ulang tautan AMS dan mengonfirmasi pemberitahuan WA | — | Tiket miliknya | — |
-| Mengalihkan penanggung jawab tiket yang sedang diproses | — | — | Ya |
-| Melihat statistik tiket | — | Statistik pekerjaan sendiri | Statistik keseluruhan |
-| Mengelola akun verifikator | — | — | Ya |
-| Mengelola template WhatsApp | — | — | Ya |
-| Melihat laporan tiket dan mengunduh CSV | — | — | Ya |
-| Mengisi survei melalui signed URL | Ya | — | — |
-| Melihat hasil survei | — | — | Ya |
-| Memperbarui profil sendiri (nama, email, inisial) | — | Ya | Ya |
-| Mengubah password sendiri | — | Ya | Ya |
-| Mengirim tautan reset password verifikator | — | — | Ya |
+| Kapabilitas | Pemohon (tanpa login) | Verifikator | Administrator | Pimpinan |
+| --- | :---: | :---: | :---: | :---: |
+| Mengisi formulir permohonan | Ya | — | — | — |
+| Mencari NIK 16 digit atau NIP 18 digit melalui direktori | Ya | — | — | — |
+| Mengambil tiket baru (*self-claim*) | — | Ya | **Tidak** | — |
+| Memeriksa AMS, mengirim pesan layanan, menyelesaikan atau mengembalikan tiket | — | Tiket miliknya | **Tidak** | — |
+| Mencatat pengiriman ulang tautan AMS dan mengonfirmasi pemberitahuan WA | — | Tiket miliknya | — | — |
+| Mengalihkan penanggung jawab tiket yang sedang diproses | — | — | Ya | — |
+| Melihat statistik tiket | — | Statistik pekerjaan sendiri | Statistik keseluruhan | Pemantauan layanan dan verifikator |
+| Mengelola akun verifikator | — | — | Ya | — |
+| Mengelola template WhatsApp | — | — | Ya | — |
+| Melihat laporan tiket dan mengunduh CSV | — | — | Ya | — |
+| Mengisi survei melalui signed URL | Ya | — | — | — |
+| Melihat hasil survei | — | — | Ya | — |
+| Memperbarui profil sendiri (nama, email, inisial) | — | Ya | Ya | Ya |
+| Mengubah password sendiri | — | Ya | Ya | Ya |
+| Mengirim tautan reset password verifikator | — | — | Ya | — |
 
 Tiket **Baru** diambil sendiri oleh verifikator. Untuk mengganti penanggung jawab tiket **Diproses**, admin membuka **Pengalihan Tiket Aktif** dan memilih **Alihkan** pada baris tiket yang dimaksud. Pilih verifikator tujuan, isi alasan, lalu klik **Simpan pengalihan** dan konfirmasi. Tombol **Batal** kembali ke daftar, sedangkan **Salin nomor** menyalin nomor tiket dari baris tersebut. Sistem mencatat petugas asal, petugas tujuan, dan alasan. Sejak itu, hanya pemilik baru yang dapat melanjutkan pemeriksaan. Admin tetap mengelola akun verifikator dan dapat menonaktifkan akun dengan mempertahankan riwayatnya.
 
@@ -88,7 +97,7 @@ Tiket **Baru** diambil sendiri oleh verifikator. Untuk mengganti penanggung jawa
 
 ### Formulir permohonan
 
-Pemohon mengisi NIK/NIP, jenis layanan, nomor WhatsApp, data profil, persetujuan pemrosesan data, dan tanda tangan pada kanvas. Nama, NIP, jabatan, serta OPD dapat dikoreksi oleh pemohon; **alamat email dinas diambil ulang dari direktori pada sisi server** dan tidak boleh diubah lewat browser. UPTD berasal dari direktori.
+Pemohon mengisi NIK/NIP, jenis layanan, nomor WhatsApp, data profil, persetujuan pemrosesan data, dan tanda tangan pada kanvas. Nama, jabatan, serta OPD dapat dikoreksi oleh pemohon; NIP tambahan tidak ditampilkan dan NIP tersimpan mengikuti direktori; **alamat email dinas diambil ulang dari direktori pada sisi server** dan tidak boleh diubah lewat browser. UPTD berasal dari direktori.
 
 Tanda tangan pada formulir adalah **bukti persetujuan pengajuan**, bukan TTE tersertifikasi BSrE. Gambar tanda tangan disimpan di penyimpanan privat Laravel, tidak sebagai file publik.
 
@@ -746,6 +755,9 @@ tail -n 80 storage/logs/laravel.log
 | `/permohonan` | Formulir permohonan | Publik |
 | `/permohonan/cek-nik` | Pencarian direktori NIK/NIP (POST) | Publik, dibatasi rate limit |
 | `/permohonan/berhasil` | Konfirmasi pengajuan | Session pemohon |
+| `/tracking` | Nomor tiket + identitas pemohon | Publik, POST dibatasi rate limit |
+| `/pimpinan/dashboard` | Statistik layanan dan performa verifikator | Pimpinan |
+| `/profile` | Profil dan password sendiri | Admin, verifikator, pimpinan |
 | `/login` | Login petugas | Publik |
 | `/tickets` | Antrean dan filter tiket | Verifikator |
 | `/tickets/{ticket}` | Detail, pemeriksaan AMS, WhatsApp, workflow | Verifikator yang berhak |

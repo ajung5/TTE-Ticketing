@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Ticket;
 use App\Services\ActiveTicketGuard;
-use App\Services\DailyTicketNumber;
+use App\Services\ApplicantNotifier;
 use App\Services\CertificateServiceRecommendation;
+use App\Services\DailyTicketNumber;
 use App\Services\EmailDirectoryService;
 use App\Services\NewTicketEmailNotifier;
 use Illuminate\Database\QueryException;
@@ -54,6 +55,7 @@ class PublicTicketController extends Controller {
                 ->header('Cache-Control', 'private, no-store, max-age=0')
                 ->header('X-Robots-Tag', 'noindex, nofollow');
         }
+
         return response()
             ->json([
                 'status' => 'found',
@@ -65,7 +67,10 @@ class PublicTicketController extends Controller {
                 'jabatan' => (string) ($record->jabatan ?? ''),
                 'opd' => (string) ($record->unit_kerja ?: $record->nama_unor ?? ''),
                 'uptd' => trim((string) ($record->uptd ?? '')),
-                'certificate' => app(CertificateServiceRecommendation::class)->evaluate($record->status_sertifikat, $record->certificate_expires_at),
+                'certificate' => app(CertificateServiceRecommendation::class)->evaluate(
+                    $record->status_sertifikat,
+                    $record->certificate_expires_at,
+                ),
             ])
             ->header('Cache-Control', 'private, no-store, max-age=0')
             ->header('X-Robots-Tag', 'noindex, nofollow');
@@ -85,7 +90,6 @@ class PublicTicketController extends Controller {
                 ],
                 'nama_user' => ['required', 'string', 'min:3', 'max:160'],
                 'nik' => ['required', 'regex:/\A(?:[0-9]{16}|[0-9]{18})\z/'],
-                'nip' => ['nullable', 'string', 'max:32'],
                 'no_wa' => [
                     'required',
                     'string',
@@ -126,7 +130,10 @@ class PublicTicketController extends Controller {
             ]);
         }
         $certificatePolicy = app(CertificateServiceRecommendation::class);
-        $certificate = $certificatePolicy->evaluate($person->status_sertifikat, $person->certificate_expires_at);
+        $certificate = $certificatePolicy->evaluate(
+            $person->status_sertifikat,
+            $person->certificate_expires_at,
+        );
         if ($message = $certificatePolicy->mismatch($certificate, $data['layanan'])) {
             throw ValidationException::withMessages(['layanan' => $message]);
         }
@@ -167,12 +174,12 @@ class PublicTicketController extends Controller {
                 'signature_data' => 'Tanda tangan tidak valid. Silakan gambar ulang.',
             ]);
         }
-        // Only a directory-verified NIK/NIP is authoritative. The editable NIP
-        // form value is NOT used as the identity of the applicant.
+        // NIK/NIP and identity fingerprints always come from the trusted directory.
         $fingerprints = $guard->fingerprints(
             (string) ($person->nik ?? ''),
             (string) ($person->nip ?? ''),
         );
+
         return $guard->synchronized($fingerprints, function () use (
             $guard,
             $fingerprints,
@@ -191,6 +198,7 @@ class PublicTicketController extends Controller {
             }
             if ($active = $guard->active($fingerprints)) {
                 $guard->blocked($active, $externalId, 'direct', $data['layanan']);
+
                 return redirect()->route('public.success')->with('active_request_notice', true);
             }
             $path = 'signatures/' . Str::uuid() . '.png';
@@ -213,7 +221,7 @@ class PublicTicketController extends Controller {
                         'external_submission_id' => $externalId,
                         'nama_user' => $data['nama_user'],
                         'nik' => $person->nik ?: null,
-                        'nip' => ($data['nip'] ?? null) ?: $person->nip,
+                        'nip' => $person->nip,
                         'email' => $person->email,
                         'directory_email' => $person->email,
                         'applicant_nik_hash' => $fingerprints['nik'],
@@ -230,6 +238,8 @@ class PublicTicketController extends Controller {
                         'consent_accepted_at' => now(),
                         'signature_path' => $path,
                     ]);
+                    app(ApplicantNotifier::class)->record($ticket);
+
                     return $ticket;
                 }, 3);
             } catch (\Throwable $e) {
@@ -245,6 +255,7 @@ class PublicTicketController extends Controller {
                 throw $e;
             }
             $notifier->notify($ticket);
+
             return redirect()
                 ->route('public.success')
                 ->with('submission_success_ticket', $ticket->ticket_number);
@@ -257,6 +268,7 @@ class PublicTicketController extends Controller {
         if (!$ticketNumber && !$activeRequestNotice) {
             return redirect()->route('public.form');
         }
+
         return response()
             ->view('public.success', compact('ticketNumber', 'activeRequestNotice'))
             ->withHeaders([

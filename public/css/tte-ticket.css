@@ -153,3 +153,69 @@
         border-color: #2a6753;
     }
 }
+
+/* Compact AMS: retain the existing sequential validation and keyboard controls. */
+.tte-ams-compact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.tte-ams-compact-grid .ams-field {
+    margin: 0;
+    padding: 12px;
+    min-width: 0;
+}
+.tte-ams-compact-grid .ams-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.tte-ams-compact-grid .ams-choice {
+    padding: 10px;
+    min-height: 42px;
+    flex: 1 1 110px;
+}
+.tte-compact-workspace .ams-actions {
+    position: sticky;
+    bottom: 12px;
+    z-index: 3;
+    padding: 12px;
+    background: var(--card-bg, #292e37);
+    border: 1px solid var(--border, #484e5a);
+    border-radius: 12px;
+}
+:root[data-theme='light'] .tte-compact-workspace .ams-actions {
+    background: #fff;
+}
+.tte-ams-note summary {
+    cursor: pointer;
+    padding: 8px 0;
+}
+.tte-compact-workspace .ticket-applicant {
+    align-self: start;
+}
+@media (min-width: 1100px) {
+    .tte-compact-workspace .ticket-applicant {
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow: auto;
+    }
+}
+@media (max-width: 720px) {
+    .tte-ams-compact-grid {
+        grid-template-columns: 1fr;
+    }
+    .tte-compact-workspace .ams-actions {
+        bottom: 6px;
+    }
+}
+
+@media (min-width: 861px) {
+    .tte-compact-workspace {
+        grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+        grid-template-areas: 'overview applicant' 'workflow applicant' 'history applicant';
+        grid-template-rows: auto auto 1fr;
+        gap: 18px;
+    }
+}

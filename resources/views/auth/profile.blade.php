@@ -62,7 +62,7 @@
                     <input
                         id="profile-role"
                         type="text"
-                        value="{{ $user->isAdmin() ? 'Administrator' : 'Verifikator' }}"
+                        value="{{ $user->role_label }}"
                         readonly
                         aria-readonly="true" />
                 </div>

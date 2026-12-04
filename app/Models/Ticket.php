@@ -79,12 +79,17 @@ class Ticket extends Model {
         return $this->hasMany(WaNotification::class);
     }
 
+    public function applicantNotifications(): HasMany {
+        return $this->hasMany(ApplicantNotification::class);
+    }
+
     public function resetResends(): HasMany {
         return $this->hasMany(TicketResetResend::class);
     }
 
     public function getMaskedNikAttribute(): string {
         $value = (string) ($this->nik ?? '');
+
         return preg_match('/^[0-9]{16}$/', $value) ? str_repeat('•', 12) . substr($value, -4) : '-';
     }
 
@@ -134,6 +139,7 @@ class Ticket extends Model {
         if ($this->wa_verification_status !== 'verified') {
             return 'WA belum diperiksa';
         }
+
         return $this->certificate_status_label;
     }
 

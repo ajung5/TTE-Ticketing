@@ -6,14 +6,15 @@ use App\Services\LoginCaptcha;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller {
     public function form(LoginCaptcha $captcha) {
@@ -25,37 +26,57 @@ class AuthController extends Controller {
 
     public function login(Request $request, LoginCaptcha $captcha) {
         // Do not flash email, password or the single-use CAPTCHA token to the session.
-        $validator = Validator::make($request->all(), [
-            'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'max:1024'],
-            'cf-turnstile-response' => ['required', 'string', 'max:2048'],
-        ], [
-            'cf-turnstile-response.required' => 'Selesaikan verifikasi CAPTCHA terlebih dahulu.',
-        ]);
+        $validator = Validator::make(
+            $request->all(),
+            [
+                'email' => ['required', 'email', 'max:255'],
+                'password' => ['required', 'string', 'max:1024'],
+                'cf-turnstile-response' => ['required', 'string', 'max:2048'],
+            ],
+            [
+                'cf-turnstile-response.required' =>
+                    'Selesaikan verifikasi CAPTCHA terlebih dahulu.',
+            ],
+        );
         if ($validator->fails()) {
             if ($request->expectsJson()) {
-                throw new \Illuminate\Validation\ValidationException($validator);
+                throw new ValidationException($validator);
             }
-            return redirect()->route('login')->withErrors($validator)
+
+            return redirect()
+                ->route('login')
+                ->withErrors($validator)
                 ->header('Cache-Control', 'no-store, private');
         }
         $data = $validator->validated();
         if (!$captcha->verify($data['cf-turnstile-response'])) {
             $message = 'Verifikasi CAPTCHA gagal atau tidak tersedia. Silakan coba kembali.';
             if ($request->expectsJson()) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['cf-turnstile-response' => $message]);
+                throw ValidationException::withMessages(['cf-turnstile-response' => $message]);
             }
-            return redirect()->route('login')->withErrors(['cf-turnstile-response' => $message])
+
+            return redirect()
+                ->route('login')
+                ->withErrors(['cf-turnstile-response' => $message])
                 ->header('Cache-Control', 'no-store, private');
         }
         if (!Auth::attempt(['email' => $data['email'], 'password' => $data['password']], false)) {
-            return redirect()->route('login')
+            return redirect()
+                ->route('login')
                 ->withErrors(['email' => 'Email atau password tidak sesuai.'])
                 ->header('Cache-Control', 'no-store, private');
         }
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'))->header('Cache-Control', 'no-store, private');
+        if ($request->user()->isLeader()) {
+            return redirect()
+                ->route('leader.dashboard')
+                ->header('Cache-Control', 'no-store, private');
+        }
+
+        return redirect()
+            ->intended(route('dashboard'))
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function logout(Request $request) {
@@ -74,7 +95,7 @@ class AuthController extends Controller {
         $user = $request->user();
 
         abort_unless(
-            $user?->isAdmin() || $user?->isVerifier(),
+            $user?->isAdmin() || $user?->isVerifier() || $user?->isLeader(),
             403,
             'Akses profil tidak diizinkan.',
         );
@@ -145,7 +166,9 @@ class AuthController extends Controller {
                 'actor_id' => $user->id,
                 'action' => $user->isAdmin()
                     ? 'admin_updated_own_profile'
-                    : 'verifier_updated_own_profile',
+                    : ($user->isLeader()
+                        ? 'leader_updated_own_profile'
+                        : 'verifier_updated_own_profile'),
                 'target_type' => 'user',
                 'target_id' => $user->id,
                 'created_at' => now(),
@@ -157,12 +180,7 @@ class AuthController extends Controller {
 
         return redirect()
             ->route('profile')
-            ->with(
-                'success',
-                'Profil ' .
-                    ($user->isAdmin() ? 'administrator' : 'verifikator') .
-                    ' berhasil diperbarui.',
-            );
+            ->with('success', 'Profil ' . strtolower($user->role_label) . ' berhasil diperbarui.');
     }
 
     public function changePassword(Request $request) {

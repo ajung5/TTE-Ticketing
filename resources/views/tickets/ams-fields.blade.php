@@ -50,61 +50,66 @@
 @endphp
 <p class="small muted">Pilih satu hasil per pertanyaan sesuai pemeriksaan di AMS BSrE.</p>
 <noscript><p>Aktifkan JavaScript untuk menampilkan tahapan pemeriksaan AMS.</p></noscript>
-@foreach ($groups as $name => [$question, $shortLabel, $options])
-    @php
-        $first = $loop->first;
-        $selected = $answer($name);
-        if (
-            !$retry &&
-            $name === 'service_alignment_status' &&
-            $ticket->certificate_validity_status === 'active'
-        ) {
-            // A prior automatic mismatch can continue on this ticket without a new recommendation.
-            if ($savedCorrection) {
-                $selected = 'unsuitable';
-            } elseif ($continuationMismatch) {
-                $selected = 'suitable';
-            } elseif ($selected === 'unsuitable') {
-                $selected = null;
+<div class="tte-ams-compact-grid">
+    @foreach ($groups as $name => [$question, $shortLabel, $options])
+        @php
+            $first = $loop->first;
+            $selected = $answer($name);
+            if (
+                !$retry &&
+                $name === 'service_alignment_status' &&
+                $ticket->certificate_validity_status === 'active'
+            ) {
+                // A prior automatic mismatch can continue on this ticket without a new recommendation.
+                if ($savedCorrection) {
+                    $selected = 'unsuitable';
+                } elseif ($continuationMismatch) {
+                    $selected = 'suitable';
+                } elseif ($selected === 'unsuitable') {
+                    $selected = null;
+                }
             }
-        }
-    @endphp
-    <fieldset
-        class="ams-conditional ams-field"
-        data-ams-field="{{ $name }}"
-        data-summary-label="{{ $shortLabel }}"
-        @if (!$first) hidden disabled @endif>
-        <legend>{{ $question }}</legend>
-        <div class="ams-choices">
-            @foreach ($options as $value => $label)
-                @continue ($name === 'recommended_service' && $value === $ticket->layanan)
-                <label class="ams-choice">
-                    <input
-                        type="radio"
-                        name="{{ $name }}"
-                        value="{{ $value }}"
-                        @checked ($selected === $value)
-                        @required ($first) />
-                    <span>{{ $label }}</span>
-                </label>
-            @endforeach
-        </div>
-        @if ($name === 'service_alignment_status')
-            <p class="small muted">Pilih “Belum sesuai” jika pemohon perlu mengajukan layanan lain.</p>
-        @endif
-    </fieldset>
-@endforeach
-<label for="ams-note"
-    >Catatan pemeriksaan (opsional)
-    <textarea
-        id="ams-note"
-        name="wa_verification_note"
-        rows="2"
-        maxlength="500"
-        placeholder="Catatan hasil pemeriksaan tanpa OTP atau passphrase"
-        >{{ is_string($note) ? $note : '' }}</textarea
-    >
-</label>
+        @endphp
+        <fieldset
+            class="ams-conditional ams-field"
+            data-ams-field="{{ $name }}"
+            data-summary-label="{{ $shortLabel }}"
+            @if (!$first) hidden disabled @endif>
+            <legend>{{ $question }}</legend>
+            <div class="ams-choices">
+                @foreach ($options as $value => $label)
+                    @continue ($name === 'recommended_service' && $value === $ticket->layanan)
+                    <label class="ams-choice">
+                        <input
+                            type="radio"
+                            name="{{ $name }}"
+                            value="{{ $value }}"
+                            @checked ($selected === $value)
+                            @required ($first) />
+                        <span>{{ $label }}</span>
+                    </label>
+                @endforeach
+            </div>
+            @if ($name === 'service_alignment_status')
+                <p class="small muted">Pilih “Belum sesuai” jika pemohon perlu mengajukan layanan lain.</p>
+            @endif
+        </fieldset>
+    @endforeach
+</div>
+<details class="tte-ams-note" @if ($note || $errors->has('wa_verification_note')) open @endif>
+    <summary>Catatan pemeriksaan (opsional)</summary>
+    <label for="ams-note"
+        >Catatan pemeriksaan (opsional)
+        <textarea
+            id="ams-note"
+            name="wa_verification_note"
+            rows="2"
+            maxlength="500"
+            placeholder="Catatan hasil pemeriksaan tanpa OTP atau passphrase"
+            >{{ is_string($note) ? $note : '' }}</textarea
+        >
+    </label>
+</details>
 <section class="ams-summary" aria-labelledby="ams-summary-heading" hidden>
     <h3 id="ams-summary-heading">Ringkasan &amp; tindak lanjut</h3>
     <p id="ams-decision-preview" role="status" aria-live="polite" aria-atomic="true"></p>

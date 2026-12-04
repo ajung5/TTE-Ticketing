@@ -364,3 +364,59 @@
         }, 250);
     });
 })();
+
+/* v1.6 tte-workspace */
+(() => {
+    const root = document.querySelector('.tte-compact-workspace');
+    const nav = document.querySelector('.tte-workspace-tabs');
+    if (!root || !nav) return;
+    const panels = [...root.querySelectorAll('[data-ticket-panel]')];
+    const buttons = [...nav.querySelectorAll('[data-ticket-tab]')];
+    function activate(key) {
+        panels.forEach((panel) => {
+            panel.hidden = key !== 'all' && panel.dataset.ticketPanel !== key;
+            if (!panel.hidden && panel.matches('details')) panel.open = true;
+        });
+        buttons.forEach((button) => {
+            const active = button.dataset.ticketTab === key;
+            button.setAttribute('aria-pressed', String(active));
+            button.classList.toggle('btn-primary', active);
+        });
+        const workflow = root.querySelector('.ticket-workflow');
+        if (workflow) workflow.hidden = ![...workflow.children].some((child) => !child.hidden);
+    }
+    buttons.forEach((button) => {
+        const key = button.dataset.ticketTab;
+        button.hidden = key !== 'all' && !panels.some((panel) => panel.dataset.ticketPanel === key);
+        button.addEventListener('click', () => activate(key));
+    });
+    function revealHash(hash) {
+        let target;
+        try {
+            target = document.getElementById(decodeURIComponent(hash.replace(/^#/, '')));
+        } catch (_) {
+            return false;
+        }
+        const panel = target?.closest('[data-ticket-panel]');
+        if (!panel) return false;
+        activate(panel.dataset.ticketPanel);
+        return true;
+    }
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href^="#"]');
+        if (link) revealHash(link.hash);
+    });
+    window.addEventListener('hashchange', () => revealHash(location.hash));
+    document.addEventListener(
+        'invalid',
+        (event) => {
+            const panel = event.target.closest('[data-ticket-panel]');
+            if (panel) activate(panel.dataset.ticketPanel);
+        },
+        true,
+    );
+    nav.hidden = false;
+    if (root.dataset.ticketErrors === '1') activate('all');
+    else if (!revealHash(location.hash))
+        activate(panels.some((p) => p.dataset.ticketPanel === 'ams') ? 'ams' : 'followup');
+})();

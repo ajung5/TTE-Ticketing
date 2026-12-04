@@ -13,3 +13,5 @@ Artisan::command('inspire', function () {
 if (config('email_directory.spreadsheet_id') && config('email_directory.service_account_json')) {
     Schedule::command('tte:sync-email-directory')->everyFiveMinutes()->withoutOverlapping(15);
 }
+
+Schedule::command('tte:dispatch-applicant-notifications')->everyMinute()->withoutOverlapping(5);

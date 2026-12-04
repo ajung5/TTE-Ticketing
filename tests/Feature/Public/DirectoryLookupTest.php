@@ -113,7 +113,7 @@ it(
         try {
             $sync->import([directoryRows()[0], ['1', 'Contoh', '123', '', 'example@subang.go.id']]);
             $this->fail('Invalid NIK should throw.');
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             expect($e->getMessage())->toContain('16 digit');
         }
         expect(EmailDirectory::count())->toBe(1);
@@ -133,8 +133,8 @@ it(
         expect($ticket->nik)->toBe('3273010101010001');
         expect($ticket->signature_path)->not->toBeNull();
         expect(Storage::disk('local')->exists($ticket->signature_path))->toBeTrue();
-        $verifier = \App\Models\User::factory()->create(['role' => 'verifier']);
-        $other = \App\Models\User::factory()->create(['role' => 'verifier']);
+        $verifier = User::factory()->create(['role' => 'verifier']);
+        $other = User::factory()->create(['role' => 'verifier']);
         $this->actingAs($other)->get(route('tickets.signature', $ticket))->assertForbidden();
         $ticket->update(['claimed_by' => $verifier->id, 'status' => 'In Progress']);
         $this->actingAs($verifier)
@@ -180,27 +180,24 @@ it('does not store plaintext NIK or email in directory columns', function () {
     expect($person->getRawOriginal('email'))->not->toContain('pemohon@subang.go.id');
 });
 
-it(
-    'allows correcting directory name, NIP, jabatan and OPD while email stays server-authoritative',
-    function () {
-        Storage::fake('local');
-        app(EmailDirectorySync::class)->import(directoryRows("ma'mun.adnan@subang.go.id"));
-        $data = directFormWithSignature();
-        $data['nama_user'] = 'Nama Koreksi Resmi';
-        $data['nip'] = '199901012025011001';
-        $data['jabatan'] = 'Pranata Komputer Ahli Pertama';
-        $data['opd'] = 'Dinas Komunikasi dan Informatika';
-        $data['email'] = 'alamat-palsu@subang.go.id';
+it('allows correcting profile fields while NIP and email stay server-authoritative', function () {
+    Storage::fake('local');
+    app(EmailDirectorySync::class)->import(directoryRows("ma'mun.adnan@subang.go.id"));
+    $data = directFormWithSignature();
+    $data['nama_user'] = 'Nama Koreksi Resmi';
+    $data['nip'] = '199901012025011001';
+    $data['jabatan'] = 'Pranata Komputer Ahli Pertama';
+    $data['opd'] = 'Dinas Komunikasi dan Informatika';
+    $data['email'] = 'alamat-palsu@subang.go.id';
 
-        $this->post(route('public.submit'), $data)->assertRedirect(route('public.success'));
-        $ticket = Ticket::where('source', 'direct')->firstOrFail();
-        expect($ticket->nama_user)->toBe('Nama Koreksi Resmi');
-        expect($ticket->nip)->toBe('199901012025011001');
-        expect($ticket->jabatan)->toBe('Pranata Komputer Ahli Pertama');
-        expect($ticket->opd)->toBe('Dinas Komunikasi dan Informatika');
-        expect($ticket->email)->toBe("ma'mun.adnan@subang.go.id");
-    },
-);
+    $this->post(route('public.submit'), $data)->assertRedirect(route('public.success'));
+    $ticket = Ticket::where('source', 'direct')->firstOrFail();
+    expect($ticket->nama_user)->toBe('Nama Koreksi Resmi');
+    expect($ticket->nip)->toBe('198901012020011001');
+    expect($ticket->jabatan)->toBe('Pranata Komputer Ahli Pertama');
+    expect($ticket->opd)->toBe('Dinas Komunikasi dan Informatika');
+    expect($ticket->email)->toBe("ma'mun.adnan@subang.go.id");
+});
 
 it('shows immutable email and only NIK and service before successful lookup', function () {
     $response = $this->get(route('public.form'))->assertOk()->assertSee('tte-request.css');
@@ -218,7 +215,7 @@ it('shows immutable email and only NIK and service before successful lookup', fu
 });
 
 it('limits active WhatsApp phone input to Indonesian numeric mobile formats', function () {
-    $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+    $this->withoutMiddleware(ThrottleRequests::class);
     Storage::fake('local');
     app(EmailDirectorySync::class)->import(directoryRows());
 
@@ -392,7 +389,7 @@ it('rejects invalid identifiers and refuses NIP duplicates during sync', functio
         '',
     ];
     expect(fn() => app(EmailDirectorySync::class)->import($duplicate))->toThrow(
-        \RuntimeException::class,
+        RuntimeException::class,
         'NIP duplikat',
     );
     expect(EmailDirectory::count())->toBe(1);

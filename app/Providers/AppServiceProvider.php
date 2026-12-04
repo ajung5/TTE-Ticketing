@@ -17,6 +17,27 @@ class AppServiceProvider extends ServiceProvider {
         // Berlaku untuk Antrean Tiket, Hasil Survei, dan Laporan Tiket.
         Paginator::defaultView('pagination.tte');
 
+        RateLimiter::for('tte-tracking', function (Request $request) {
+            $blocked = fn(Request $request, array $headers) => response(
+                'Terlalu banyak percobaan. Silakan coba lagi nanti.',
+                429,
+                $headers + [
+                    'Cache-Control' => 'no-store, private',
+                    'X-Robots-Tag' => 'noindex, nofollow',
+                    'Referrer-Policy' => 'no-referrer',
+                ],
+            );
+
+            return [
+                Limit::perMinute(10)
+                    ->by('ip:' . $request->ip())
+                    ->response($blocked),
+                Limit::perDay(120)
+                    ->by('daily:' . $request->ip())
+                    ->response($blocked),
+            ];
+        });
+
         // Respons khusus survei tetap membawa status 429 dan header Retry-After.
         $surveyLimitResponse = function (Request $request, array $headers) {
             $retryAfter = max(1, (int) ($headers['Retry-After'] ?? 60));
@@ -95,6 +116,7 @@ class AppServiceProvider extends ServiceProvider {
 
         RateLimiter::for('tte-password-email', function (Request $request) {
             $emailHash = hash('sha256', strtolower(trim((string) $request->input('email', ''))));
+
             return [
                 Limit::perMinutes(10, 12)->by('ip:' . $request->ip()),
                 Limit::perMinutes(10, 3)->by('email:' . $emailHash),

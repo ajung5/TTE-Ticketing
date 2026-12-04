@@ -2,7 +2,10 @@
 
 namespace Tests;
 
+use Database\Seeders\WaTemplatePresetsSeeder;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Schema;
 
 abstract class TestCase extends BaseTestCase {
     /**
@@ -36,6 +39,9 @@ abstract class TestCase extends BaseTestCase {
             'SESSION_DRIVER' => 'array',
             'QUEUE_CONNECTION' => 'sync',
             'MAIL_MAILER' => 'array',
+            'TTE_APPLICANT_WA_ENABLED' => 'false',
+            'TTE_APPLICANT_EMAIL_ENABLED' => 'false',
+            'FONNTE_TOKEN' => '',
         ];
         foreach ($testingEnvironment as $key => $value) {
             $_ENV[$key] = $value;
@@ -61,6 +67,9 @@ abstract class TestCase extends BaseTestCase {
         $settings->set('session.driver', 'array');
         $settings->set('queue.default', 'sync');
         $settings->set('mail.default', 'array');
+        $settings->set('applicant_notifications.whatsapp_enabled', false);
+        $settings->set('applicant_notifications.email_enabled', false);
+        $settings->set('applicant_notifications.fonnte_token', null);
         $application->make('db')->purge('sqlite');
 
         if (
@@ -81,14 +90,12 @@ abstract class TestCase extends BaseTestCase {
 
         // Migration baru hanya membuat skema. Test memakai preset asli dari seeder
         // tanpa membuat akun awal (DB SQLite :memory: sudah dipaksa saat bootstrap).
-        if (\Illuminate\Support\Facades\Schema::hasTable('wa_message_templates')) {
-            $this->seed(\Database\Seeders\WaTemplatePresetsSeeder::class);
+        if (Schema::hasTable('wa_message_templates')) {
+            $this->seed(WaTemplatePresetsSeeder::class);
         }
 
         // Only TestCase's HTTP requests skip CSRF; production still enforces it.
         // Authentication, authorization, signed URLs and throttling stay active.
-        $this->withoutMiddleware(
-            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
-        );
+        $this->withoutMiddleware(PreventRequestForgery::class);
     }
 }

@@ -4,6 +4,7 @@ use App\Models\Ticket;
 use App\Models\TicketEmailChange;
 use App\Models\User;
 use App\Services\EmailDirectorySync;
+use App\Support\VersionedAsset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -111,7 +112,7 @@ it('checks active identity by NIP from the directory, not a browser edited NIP f
     $this->post(route('public.submit'), $first)->assertRedirect(route('public.success'));
     $ticket = Ticket::firstOrFail();
     // NIP display remains editable as in the current form; the guard uses directory identity.
-    expect($ticket->nip)->toBe('199901019999991234');
+    expect($ticket->nip)->toBe('198901012020011001');
     $again = v61Payload();
     $again['nik'] = '198901012020011001'; // NIP-only lookup
     $this->post(route('public.submit'), $again)->assertRedirect(route('public.success'));
@@ -219,7 +220,7 @@ it(
             ->assertSee('data-email-admin-wa="1"', false)
             ->assertSee('https://wa.me/6281212345678?text=Halo%20Pengelola%20Email', false)
             ->assertSee('tte-request.js')
-            ->assertSee(\App\Support\VersionedAsset::url('js/tte-request.js'), false);
+            ->assertSee(VersionedAsset::url('js/tte-request.js'), false);
     },
 );
 

@@ -24,7 +24,7 @@
     const signatureInput = document.getElementById('signature_data');
     const signatureStatus = document.getElementById('signature-status');
     const consent = form.querySelector('[name="persetujuan"]');
-    const profileKeys = ['nama_user', 'nip', 'jabatan', 'opd'];
+    const profileKeys = ['nama_user', 'jabatan', 'opd'];
     const profileInputs = Object.fromEntries(
         profileKeys.map((key) => [key, document.getElementById(key)]),
     );
@@ -83,16 +83,30 @@
     }
 
     function certificateMismatch() {
-        return Boolean(certificate?.recommended_service && layanan.value && certificate.recommended_service !== layanan.value);
+        return Boolean(
+            certificate?.recommended_service &&
+            layanan.value &&
+            certificate.recommended_service !== layanan.value,
+        );
     }
     function renderCertificateWarning() {
         const mismatch = certificateMismatch();
         certificateAction.hidden = !mismatch;
-        certificateTitle.textContent = mismatch ? 'Jenis layanan tidak sesuai' : 'Informasi Sertifikat Elektronik';
-        certificateMessage.textContent = certificate ? certificate.message + (mismatch ? ' Silakan pilih layanan ' + certificate.recommended_label + '.' : '') : '';
-        const showExpiry = certificate && (certificate.expires_label || ['active', 'expired', 'revoked'].includes(certificate.state));
+        certificateTitle.textContent = mismatch
+            ? 'Jenis layanan tidak sesuai'
+            : 'Informasi Sertifikat Elektronik';
+        certificateMessage.textContent = certificate
+            ? certificate.message +
+              (mismatch ? ' Silakan pilih layanan ' + certificate.recommended_label + '.' : '')
+            : '';
+        const showExpiry =
+            certificate &&
+            (certificate.expires_label ||
+                ['active', 'expired', 'revoked'].includes(certificate.state));
         certificateExpiry.hidden = !showExpiry;
-        certificateExpiry.textContent = showExpiry ? 'Tanggal berakhir SE: ' + (certificate.expires_label || 'Belum tersedia di direktori') : '';
+        certificateExpiry.textContent = showExpiry
+            ? 'Tanggal berakhir SE: ' + (certificate.expires_label || 'Belum tersedia di direktori')
+            : '';
         certificateAction.textContent = mismatch ? 'Pilih ' + certificate.recommended_label : '';
     }
     certificateAction.addEventListener('click', () => {

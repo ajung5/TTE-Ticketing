@@ -4,7 +4,23 @@ Format ini memisahkan **versi rilis aplikasi** dari **identitas perubahan**. Nom
 `VERSION` hanya naik saat sebuah rilis disetujui; perubahan pada branch `main`
 tidak dengan sendirinya menjadi rilis production.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-04
+
+### Fitur
+
+- Role pimpinan dengan akses backend terbatas ke dashboard dan profil; filter statistik WIB harian/mingguan/bulanan/tahunan/custom serta performa verifikator.
+- Tanda terima otomatis pemohon melalui Fonnte dan SMTP existing, outbox transaksi, queue setelah commit, recovery scheduler, status penerimaan penyedia dan retry terbatas.
+- Tracking publik menggunakan nomor tiket dan identitas yang cocok; NIP/NIK berbasis direktori, throttle, no-store, tanpa paparan data pemohon lengkap.
+- Tab verifikator dan grid AMS ringkas; field NIP tambahan dihapus, ketentuan bisa digulir.
+- Perintah pembuatan pimpinan, pemeriksaan konfigurasi/pesan uji, dan panduan konfigurasi/deployment.
+
+### Validasi dan kompatibilitas
+
+- Tidak mengubah APP_KEY/SMTP existing, tidak mengirim ke tiket lama atau simulasi, serta mempertahankan konfirmasi tindakan AMS manual.
+- Pengujian role, periode lintas hari WIB, tracking, rollback outbox, duplikasi, kegagalan penyedia dan SMTP; lingkungan tes mematikan integrasi nyata.
+- README diselaraskan dari 1.4.0 ke VERSION 1.6.0. Baseline VERSION sebelumnya 1.5.3; bagian histori yang belum didokumentasikan tidak direkonstruksi tanpa bukti.
+
+## Perubahan existing yang sudah tercakup dalam baseline 1.5.3
 
 ### Perbaikan
 

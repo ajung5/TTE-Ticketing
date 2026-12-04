@@ -4,6 +4,7 @@
     <link rel="stylesheet" href="{{ \App\Support\VersionedAsset::url('css/tte-request.css') }}" />
 @endpush
 @section ('content')
+    <p class="small"><a href="{{ route('public.tracking') }}">Sudah mengajukan? Lacak tiket Anda</a></p>
     <div class="public-request-wrap public-request-v5">
         <header class="public-header" aria-label="Identitas instansi">
             <div class="official-letterhead">
@@ -62,8 +63,8 @@
                     @php
                         $emailAdminContactUrl = config('email_directory.admin_contact_url');
                         $emailAdminContactPhone = config('email_directory.admin_contact_phone');
-                        $hasEmailAdminWhatsApp = is_string($emailAdminContactUrl)
-                            && str_starts_with($emailAdminContactUrl, 'https://wa.me/');
+                        $hasEmailAdminWhatsApp =
+                            is_string($emailAdminContactUrl) && str_starts_with($emailAdminContactUrl, 'https://wa.me/');
                     @endphp
                     <section
                         class="request-email-access-notice"
@@ -76,16 +77,11 @@
                             </svg>
                         </span>
                         <div class="request-email-access-notice__body">
-                            <h2 id="email-access-notice-title">Pastikan Email Dinas Dapat Diakses</h2>
-                            <p>
-                                Sebelum mengajukan layanan <strong>Reset Passphrase, Pembaruan, atau Penerbitan Sertifikat Elektronik</strong>,
-                                pastikan Anda dapat login dan mengakses kotak masuk email kedinasan pribadi melalui
-                                <a href="https://mail.subang.go.id" target="_blank" rel="noopener noreferrer">mail.subang.go.id</a>.
-                            </p>
-                            <p>
-                                Apabila belum memiliki akun email dinas, lupa username, atau lupa password,
-                                silakan menghubungi Pengelola Email Dinas Kabupaten Subang melalui kontak berikut:
-                            </p>
+                            <h2 id="email-access-notice-title">
+                                Pastikan Email Dinas Dapat Diakses
+                            </h2>
+                            <p>Sebelum mengajukan layanan <strong>Reset Passphrase, Pembaruan, atau Penerbitan Sertifikat Elektronik</strong>, pastikan Anda dapat login dan mengakses kotak masuk email kedinasan pribadi melalui <a href="https://mail.subang.go.id" target="_blank" rel="noopener noreferrer">mail.subang.go.id</a>.</p>
+                            <p>Apabila belum memiliki akun email dinas, lupa username, atau lupa password, silakan menghubungi Pengelola Email Dinas Kabupaten Subang melalui kontak berikut:</p>
                             @if ($hasEmailAdminWhatsApp && is_string($emailAdminContactPhone) && $emailAdminContactPhone !== '')
                                 <p class="request-email-access-notice__phone">
                                     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -95,7 +91,11 @@
                                 </p>
                             @elseif ($hasEmailAdminWhatsApp)
                                 <p class="request-email-access-notice__phone">
-                                    <a href="{{ $emailAdminContactUrl }}" target="_blank" rel="noopener noreferrer">WhatsApp Pengelola Email Dinas</a>
+                                    <a
+                                        href="{{ $emailAdminContactUrl }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        >WhatsApp Pengelola Email Dinas</a>
                                 </p>
                             @else
                                 <p class="request-email-access-notice__phone">Silakan hubungi helpdesk internal untuk informasi kontak pengelola email.</p>
@@ -160,7 +160,6 @@
                                 </select>
                             </label>
                         </div>
-
                     </section>
 
                     <p id="request-details-pending" class="request-pending-note small muted" role="status">Data pemohon tampil otomatis setelah NIK/NIP ditemukan.</p>
@@ -188,16 +187,6 @@
                                     value="{{ old('nama_user') }}"
                                     autocomplete="name"
                                     placeholder="Nama lengkap sesuai identitas" />
-                            </label>
-                            <label for="nip"
-                                >NIP (jika ada)
-                                <input
-                                    id="nip"
-                                    name="nip"
-                                    maxlength="32"
-                                    value="{{ old('nip') }}"
-                                    autocomplete="off"
-                                    placeholder="NIP pegawai" />
                             </label>
                             <label for="jabatan"
                                 >Jabatan <span class="required-mark">*</span>
@@ -280,7 +269,11 @@
                         <h2 id="terms-title" class="terms-title">Syarat dan Ketentuan</h2>
                         <div class="terms-divider"></div>
                         <p class="terms-intro">Kami menghargai privasi Anda dan berkomitmen untuk melindungi data pribadi yang Anda berikan kepada kami. <span class="required-mark">*</span></p>
-                        <div class="terms-content">
+                        <div
+                            class="terms-content"
+                            tabindex="0"
+                            role="region"
+                            aria-label="Isi syarat dan ketentuan">
                             Dengan ini, saya menyatakan bahwa data yang saya berikan dalam
                             formulir/dokumen ini adalah benar, lengkap, dan sesuai dengan keadaan
                             yang sebenarnya dan saya memberikan persetujuan kepada
@@ -289,7 +282,7 @@
                             <strong>data pribadi saya</strong> sesuai dengan
                             <strong>kebijakan privasi</strong> dan peraturan perundang-undangan yang
                             berlaku.
-                            <p class="terms-notification">Saya juga bersedia menerima pemberitahuan terkait status permohonan layanan TTE melalui nomor WhatsApp yang saya cantumkan.</p>
+                            <p class="terms-notification">Saya juga bersedia menerima pemberitahuan terkait status permohonan layanan TTE melalui nomor WhatsApp yang saya cantumkan dan email kedinasan yang terdaftar.</p>
                         </div>
                         <label class="public-check terms-agreement">
                             <input
@@ -348,8 +341,14 @@
         <p id="certificate-warning-expiry" class="certificate-dialog__expiry" hidden></p>
         <p class="certificate-dialog__note">Permohonan belum dikirim. Sesuaikan jenis layanan untuk melanjutkan.</p>
         <div class="certificate-dialog__actions">
-            <button type="button" id="certificate-warning-action" class="btn certificate-dialog__primary" hidden></button>
-            <button type="button" class="btn btn-outline" data-certificate-close autofocus>Kembali ke formulir</button>
+            <button
+                type="button"
+                id="certificate-warning-action"
+                class="btn certificate-dialog__primary"
+                hidden></button>
+            <button type="button" class="btn btn-outline" data-certificate-close autofocus>
+                Kembali ke formulir
+            </button>
         </div>
     </dialog>
     @error ('layanan')
@@ -364,7 +363,13 @@
             <h2 id="certificate-server-title">Periksa jenis layanan</h2>
             <p id="certificate-server-message">{{ $message }}</p>
             <div class="certificate-dialog__actions">
-                <button type="button" class="btn certificate-dialog__primary" data-certificate-close autofocus>Kembali ke formulir</button>
+                <button
+                    type="button"
+                    class="btn certificate-dialog__primary"
+                    data-certificate-close
+                    autofocus>
+                    Kembali ke formulir
+                </button>
             </div>
         </dialog>
     @enderror

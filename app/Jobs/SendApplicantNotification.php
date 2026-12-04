@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Mail\ApplicantTicketReceived;
+use App\Models\ApplicantNotification;
+use App\Services\ApplicantNotifier;
+use App\Services\FonnteClient;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+class SendApplicantNotification implements ShouldQueue {
+    use Queueable;
+
+    public int $tries = 1;
+
+    public int $timeout = 60;
+
+    public function __construct(public int $notificationId) {}
+
+    public function handle(ApplicantNotifier $notifier, FonnteClient $fonnte): void {
+        $notice = ApplicantNotification::find($this->notificationId);
+        if (!$notice || $notice->status !== 'queued') {
+            return;
+        }
+        if (!$notifier->enabled($notice->channel)) {
+            ApplicantNotification::whereKey($notice->id)
+                ->where('status', 'queued')
+                ->update(['status' => 'disabled']);
+
+            return;
+        }
+        if (
+            !ApplicantNotification::whereKey($notice->id)
+                ->where('status', 'queued')
+                ->update([
+                    'status' => 'sending',
+                    'attempted_at' => now(),
+                    'attempts' => DB::raw('attempts + 1'),
+                ])
+        ) {
+            return;
+        }
+        try {
+            $payload = $notice->payload;
+            if ($notice->channel === 'whatsapp') {
+                $result = $fonnte->send($notice->recipient, self::message($payload));
+            } else {
+                $mailer = (string) config('applicant_notifications.mailer');
+                if (config('mail.mailers.' . $mailer . '.transport') !== 'smtp') {
+                    $result = ['status' => 'failed', 'error_code' => 'smtp_not_configured'];
+                } else {
+                    Mail::mailer($mailer)
+                        ->to($notice->recipient)
+                        ->send(new ApplicantTicketReceived($payload));
+                    $result = ['status' => 'smtp_accepted', 'error_code' => null];
+                }
+            }
+        } catch (Throwable) {
+            $result = ['status' => 'unknown', 'error_code' => 'transport_result_unknown'];
+        }
+        ApplicantNotification::whereKey($notice->id)
+            ->where('status', 'sending')
+            ->update(
+                $result + [
+                    'accepted_at' => in_array(
+                        $result['status'],
+                        ['smtp_accepted', 'provider_accepted'],
+                        true,
+                    )
+                        ? now()
+                        : null,
+                ],
+            );
+    }
+
+    public static function message(array $payload): string {
+        return "Permohonan TTE Anda telah tercatat.\nNomor tiket: {$payload['ticket_number']}\nLayanan: {$payload['service']}\nLacak tiket: {$payload['tracking_url']}\nMasukkan nomor tiket dan email/NIP/NIK pemohon untuk melihat status.\nDiskominfo Kabupaten Subang. Petugas tidak meminta OTP, password, atau passphrase.";
+    }
+}
