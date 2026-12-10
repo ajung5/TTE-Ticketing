@@ -22,14 +22,14 @@
         <section class="tte-monitor-stats">
             @if(in_array($filters['tab'], ['health', 'sync'], true))
                 <article class="card tte-monitor-stat"><p>Direktori email</p><strong>{{ number_format($health['directory_count'], 0, ',', '.') }}</strong><small>{{ $health['directory_fresh'] ? 'Data segar' : 'Perlu sinkronisasi' }}</small></article>
-                <article class="card tte-monitor-stat"><p>Sinkronisasi terakhir</p><strong class="tte-monitor-small-value">{{ $health['directory_last'] }}</strong><small>{{ $health['sheet_configured'] ? 'Google Sheets terkonfigurasi' : 'Periksa konfigurasi Sheets' }}</small></article>
+                <article class="card tte-monitor-stat"><p>Sinkronisasi terakhir</p><strong class="tte-monitor-small-value">{{ $health['directory_last'] }}</strong><small>{{ $health['sheet_configured'] ? 'Google Sheets terkonfigurasi' : 'Periksa konfigurasi Sheets' }} · Batas usia {{ $health['directory_max_age'] }} jam</small></article>
             @endif
             @if(in_array($filters['tab'], ['health', 'queue'], true))
                 <article class="card tte-monitor-stat"><p>Pending jobs</p><strong>{{ $health['pending_jobs'] ?? '—' }}</strong><small>Driver: {{ $health['queue_driver'] }}</small></article>
                 <article class="card tte-monitor-stat"><p>Failed jobs</p><strong>{{ $health['failed_jobs'] ?? '—' }}</strong><small>Indikator antrean</small></article>
             @endif
             @if($filters['tab'] === 'health')
-                <article class="card tte-monitor-stat"><p>SMTP</p><strong class="tte-monitor-small-value">{{ $health['smtp_ready'] ? 'Terkonfigurasi' : 'Perlu diperiksa' }}</strong><small>Konfigurasi, bukan bukti delivery</small></article>
+                <article class="card tte-monitor-stat"><p>SMTP</p><strong class="tte-monitor-small-value">{{ $health['smtp_ready'] ? 'Terkonfigurasi' : 'Perlu diperiksa' }}</strong><small>Mailer: {{ $health['mailer'] }} · Konfigurasi, bukan bukti delivery</small></article>
                 <article class="card tte-monitor-stat"><p>Fonnte</p><strong class="tte-monitor-small-value">{{ config('applicant_notifications.whatsapp_enabled') ? 'Aktif' : 'Nonaktif' }}</strong><small>Konfigurasi kanal, bukan status device</small></article>
             @endif
         </section>
@@ -133,7 +133,7 @@
             @endif
         </section>
     @else
-        <section class="card stack"><h2>Ringkasan operasional</h2><p class="muted">Indikator konfigurasi dan jumlah antrean bukan bukti bahwa scheduler, worker, SMTP, atau Fonnte sedang berjalan normal. Gunakan tab terkait untuk penelusuran detail.</p><a href="{{ route('admin.dashboard') }}#tte-health" class="btn btn-outline">Buka dashboard kesehatan</a></section>
+        <section class="card stack"><h2>Ringkasan operasional</h2><p class="muted">Indikator konfigurasi dan jumlah antrean bukan bukti bahwa scheduler, worker, SMTP, atau Fonnte sedang berjalan normal. Gunakan tab terkait untuk penelusuran detail.</p><a href="{{ route('admin.overview') }}" class="btn btn-outline">Kembali ke Dashboard</a></section>
     @endif
 
     <dialog id="tte-monitor-dialog" class="tte-monitor-dialog" aria-labelledby="tte-monitor-dialog-title">

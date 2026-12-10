@@ -117,6 +117,11 @@
                 <div class="sidebar-group" id="tte-sidebar-menu">
                     <div class="nav-caption">WORKSPACE</div>
                     @if (auth()->user()->isAdmin())
+                        <a class="nav-item {{ request()->routeIs('admin.overview') ? 'active' : '' }}"
+                            href="{{ route('admin.overview') }}"
+                            @if (request()->routeIs('admin.overview')) aria-current="page" @endif>
+                            <svg class="nav-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+                            Dashboard</a>
                         <a
                             class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                             href="{{ route('admin.dashboard') }}"

@@ -365,11 +365,15 @@ it('displays read-only system health to admin and protects admin/verifier separa
     $this->actingAs($admin)
         ->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertSee('Kesehatan Sistem TTE')
-        ->assertSee('Direktori Email')
-        ->assertSee('Status konfigurasi, bukan bukti email terkirim');
+        ->assertDontSee('id="tte-health"', false);
+    $this->get(route('admin.monitoring.index', ['tab' => 'health']))
+        ->assertOk()
+        ->assertSee('Direktori email')
+        ->assertSee('SMTP')
+        ->assertSee('Konfigurasi, bukan bukti delivery');
     $this->get(route('admin.verifiers.index'))->assertOk()->assertSee('Kirim Reset Email');
     $this->actingAs($verifier)->get(route('admin.dashboard'))->assertForbidden();
+    $this->get(route('admin.monitoring.index', ['tab' => 'health']))->assertForbidden();
 });
 
 it('uses synthetic data preview rather than a real employee record in preset editor', function () {

@@ -11,7 +11,7 @@ class DashboardController extends Controller {
         }
 
         return $request->user()->isAdmin()
-            ? redirect()->route('admin.dashboard')
+            ? redirect()->route('admin.overview')
             : redirect()->route('tickets.index');
     }
 }

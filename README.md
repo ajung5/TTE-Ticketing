@@ -2,11 +2,19 @@
 
 **Sistem Manajemen Layanan Tanda Tangan Elektronik (TTE) dan Sertifikat Elektronik (SE)** untuk mendukung pelayanan di lingkungan Pemerintah Kabupaten Subang.
 
-Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
+Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, Monitoring & Audit Center *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi disiapkan untuk **v1.10.0 — 10 Desember 2026 (Monitoring & Audit Center)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
+> Dokumentasi disiapkan untuk **v1.11.0 — 11 Desember 2026 (Admin Dashboard & Statistics)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
+
+<!-- TTE_RELEASE_1_11_0 -->
+## Baru pada v1.11.0 — Admin Dashboard & Statistics
+
+- **Dashboard Admin:** ringkasan tiket masuk/selesai hari ini, antrean aktif, grafik batang 7/30 hari kalender WIB, distribusi status, dan tiket yang melewati ambang perhatian.
+- **Statistik Layanan:** analisis periode, hasil AMS, distribusi layanan/hasil aktual, dan kinerja verifikator. URL lama /admin tetap digunakan untuk statistik dan drill-down antrean.
+- **Monitoring & Audit Center:** menjadi satu-satunya halaman kesehatan sistem; tab aktif pada light mode menggunakan teks putih dengan latar olive gelap.
+- Grafik dibuat dari agregasi database, tanpa CDN/dependensi baru, migration, atau perubahan alur permohonan.
 
 <!-- TTE_RELEASE_1_10_0 -->
 ## Baru pada v1.10.0 — Monitoring & Audit Center
@@ -73,7 +81,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.10.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.11.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |
@@ -148,7 +156,7 @@ Perubahan profil dan inisial **tidak memerlukan migrasi database**. Uji pada lin
 
 Tiket **Baru** diambil sendiri oleh verifikator. Untuk mengganti penanggung jawab tiket **Diproses**, admin membuka **Pengalihan Tiket Aktif** dan memilih **Alihkan** pada baris tiket yang dimaksud. Pilih verifikator tujuan, isi alasan, lalu klik **Simpan pengalihan** dan konfirmasi. Tombol **Batal** kembali ke daftar, sedangkan **Salin nomor** menyalin nomor tiket dari baris tersebut. Sistem mencatat petugas asal, petugas tujuan, dan alasan. Sejak itu, hanya pemilik baru yang dapat melanjutkan pemeriksaan. Admin tetap mengelola akun verifikator dan dapat menonaktifkan akun dengan mempertahankan riwayatnya.
 
-**UX terkini:** antrean verifikator memprioritaskan **Milik Saya**, sedangkan antrean Baru diurutkan dari tiket yang lebih lama; halaman detail menonjolkan layanan diajukan dan panel **Tindakan Berikutnya** berbasis keputusan backend. Admin memiliki statistik, rincian laporan dan indikator kesehatan direktori/SMTP/queue yang **informatif saja** (bukan bukti pengiriman email atau keberhasilan scheduler). Preset WA memiliki pratinjau dengan data fiktif dan panduan token di setiap editor. Footer seluruh halaman menampilkan copyright **DiskominfoSubang 2026–tahun berjalan** di kiri serta `vX.X.X` di kanan sesuai file `VERSION` di root repository.
+**UX terkini:** antrean verifikator memprioritaskan **Milik Saya**, sedangkan antrean Baru diurutkan dari tiket yang lebih lama; halaman detail menonjolkan layanan diajukan dan panel **Tindakan Berikutnya** berbasis keputusan backend. Admin memiliki Dashboard operasional, Statistik Layanan, rincian laporan dan indikator kesehatan direktori/SMTP/queue di Monitoring & Audit Center yang **informatif saja** (bukan bukti pengiriman email atau keberhasilan scheduler). Preset WA memiliki pratinjau dengan data fiktif dan panduan token di setiap editor. Footer seluruh halaman menampilkan copyright **DiskominfoSubang 2026–tahun berjalan** di kiri serta `vX.X.X` di kanan sesuai file `VERSION` di root repository.
 
 ### Formulir permohonan
 

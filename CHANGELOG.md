@@ -8,6 +8,22 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.11.0] - 2026-12-11
+
+**Admin Dashboard & Statistics**
+
+### Ditambahkan
+- Dashboard Admin terpisah dengan KPI harian, grafik tiket masuk/selesai 7/30 hari WIB, distribusi status, dan tautan antrean perhatian.
+- Regression test untuk otorisasi, pemisahan kesehatan sistem, dan batas tanggal grafik WIB.
+
+### Diubah
+- Statistik Layanan berfokus pada analisis periode, AMS, jenis layanan/hasil aktual, dan verifikator.
+- Kesehatan sistem berada di Monitoring & Audit Center; tab aktif light mode menggunakan teks putih.
+- Admin diarahkan ke Dashboard baru; rute Statistik Layanan lama dipertahankan.
+
+### Kompatibilitas
+- Tanpa migration, CDN, dependensi baru, atau perubahan workflow tiket.
+
 ## [1.10.0] - 2026-12-10
 
 **Monitoring & Audit Center**

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Ticket;
 use App\Models\User;
-use App\Services\TteSystemHealth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -55,7 +54,6 @@ class AdminController extends Controller {
             ->get()
             ->keyBy('claimed_by');
         $verifiers = User::where('role', 'verifier')->orderBy('name')->get();
-        $health = app(TteSystemHealth::class)->summary();
         $attentionHours = max(1, (int) config('tte.ticket_attention_hours', 24));
         $attention = [
             'hours' => $attentionHours,
@@ -65,19 +63,7 @@ class AdminController extends Controller {
             'idle' => Ticket::where('status', 'In Progress')
                 ->where('updated_at', '<', now()->subHours($attentionHours))
                 ->count(),
-            'weekly_in' => Ticket::where('created_at', '>=', now()->subDays(7))->count(),
-            'weekly_done' => Ticket::where('status', 'Done')
-                ->where('completed_at', '>=', now()->subDays(7))
-                ->count(),
         ];
-        $warningLabels = array_keys(
-            array_filter([
-                'Direktori email perlu diperbarui' => !$health['directory_fresh'],
-                'Akses Google Sheets belum lengkap' => !$health['sheet_configured'],
-                'Konfigurasi SMTP perlu diperiksa' => !$health['smtp_ready'],
-                'Ada pekerjaan antrean yang gagal' => ($health['failed_jobs'] ?? 0) > 0,
-            ]),
-        );
         $attentionList = null;
         $attentionType = $request->query('attention');
         if (in_array($attentionType, ['waiting', 'idle'], true)) {
@@ -179,8 +165,6 @@ class AdminController extends Controller {
                 'verifiers',
                 'ams',
                 'outcomes',
-                'health',
-                'warningLabels',
                 'attentionList',
                 'attentionType',
                 'attention',
