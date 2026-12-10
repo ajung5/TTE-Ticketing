@@ -27,10 +27,17 @@
     if (back && document.referrer) {
         try {
             const target = new URL(document.referrer);
-            if (target.origin === location.origin && !target.search && !target.hash &&
-                target.pathname !== location.pathname && !target.pathname.startsWith('/errors/')) {
+            if (
+                target.origin === location.origin &&
+                !target.search &&
+                !target.hash &&
+                target.pathname !== location.pathname &&
+                !target.pathname.startsWith('/errors/')
+            ) {
                 back.href = target.origin + target.pathname;
             }
-        } catch { /* use safe fallback */ }
+        } catch {
+            /* use safe fallback */
+        }
     }
 })();
