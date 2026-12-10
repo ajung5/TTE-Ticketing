@@ -1578,3 +1578,39 @@
         .public-request-v5 .terms-dialog-footer .terms-done { width: 100%; }
     }
 }
+
+/* TTE_UI_HOTFIX_CONTRAST_ARROW_V2 */
+@media screen {
+    /* The modal is intentionally dark in both modes. Scope the override to
+       this dialog, not to the rest of the light-mode public form. */
+    html[data-theme='light'] #terms-dialog[open] {
+        background: #123044;
+        color: #fff;
+        color-scheme: dark;
+    }
+    html[data-theme='light'] #terms-dialog .terms-content {
+        background: #193b50;
+        color: #fff !important;
+    }
+    html[data-theme='light'] #terms-dialog .terms-content *,
+    html[data-theme='light'] #terms-dialog #terms-dialog-title,
+    html[data-theme='light'] #terms-dialog #terms-modal-status,
+    html[data-theme='light'] #terms-dialog #terms-close {
+        color: #fff !important;
+    }
+    html[data-theme='light'] #terms-dialog .terms-content a {
+        text-decoration: underline;
+    }
+    html[data-theme='light'] #terms-dialog #terms-done {
+        background: #294c63;
+        border-color: #a5b9ca;
+        color: #fff !important;
+    }
+    html[data-theme='light'] #terms-dialog #terms-done:not(:disabled):hover {
+        background: #345f78;
+    }
+    html[data-theme='light'] #terms-dialog #terms-done:disabled {
+        background: #405d70;
+        opacity: 1;
+    }
+}

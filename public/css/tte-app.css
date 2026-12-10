@@ -5544,3 +5544,36 @@ html[data-theme='dark'] .tte-login-page .auth-card {
     html,body,.tte-internal.shell,.tte-guest-shell,.tte-internal .main,.tte-internal .content,.tte-guest-scroll { height:auto; max-height:none; overflow:visible; display:block; }
     .tte-guest-header { display:none; }
 }
+
+/* TTE_UI_HOTFIX_CONTRAST_ARROW_V2 */
+@media screen {
+    /* The tracking link lives in the header, outside .auth-page. */
+    html[data-theme='light'] .tte-guest-header a.request-tracking-button.btn-primary,
+    html[data-theme='light'] .tte-account-actions a.request-tracking-button.btn-primary {
+        color: #fff;
+    }
+    html[data-theme='light'] .tte-guest-header a.request-tracking-button.btn-primary:is(:hover,:focus-visible,:active,:visited),
+    html[data-theme='light'] .tte-account-actions a.request-tracking-button.btn-primary:is(:hover,:focus-visible,:active,:visited) {
+        color: #fff;
+    }
+    /* Preserve original responsive visibility, bottom offset and scroll behavior. */
+    .tte-back-to-top:not([hidden]) {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        box-sizing: border-box;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+    }
+    .tte-back-to-top svg {
+        display: block;
+        width: 22px;
+        height: 22px;
+        flex: none;
+        color: inherit;
+    }
+}

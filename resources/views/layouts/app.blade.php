@@ -343,7 +343,12 @@
         aria-label="Kembali ke atas"
         title="Kembali ke atas"
         hidden>
-        <span aria-hidden="true">↑</span> Ke Atas
+        {{-- TTE_UI_HOTFIX_CONTRAST_ARROW_V2 --}}
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true" focusable="false">
+            <path d="M12 19V5m-6 6 6-6 6 6" />
+        </svg>
     </button>
     <div id="clipboard-status" class="clipboard-status" role="status" aria-live="polite"></div>
 </body>
