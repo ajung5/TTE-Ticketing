@@ -173,6 +173,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:10,1')
         ->name('admin.transfers.store');
     Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/admin/monitoring', [\App\Http\Controllers\AdminMonitoringController::class, 'index'])
+        ->middleware('throttle:60,1')->name('admin.monitoring.index');
+    Route::post('/admin/monitoring/export', [\App\Http\Controllers\AdminMonitoringController::class, 'export'])
+        ->middleware('throttle:5,1')->name('admin.monitoring.export');
     Route::get('/admin/survei', [AdminSurveyController::class, 'index'])->name(
         'admin.surveys.index',
     );

@@ -39,6 +39,7 @@ class AuthController extends Controller {
             ],
         );
         if ($validator->fails()) {
+            \App\Support\MonitoringTelemetry::loginFailure('invalid_input');
             if ($request->expectsJson()) {
                 throw new ValidationException($validator);
             }
@@ -50,6 +51,7 @@ class AuthController extends Controller {
         }
         $data = $validator->validated();
         if (!$captcha->verify($data['cf-turnstile-response'])) {
+            \App\Support\MonitoringTelemetry::loginFailure('captcha_failed');
             $message = 'Verifikasi CAPTCHA gagal atau tidak tersedia. Silakan coba kembali.';
             if ($request->expectsJson()) {
                 throw ValidationException::withMessages(['cf-turnstile-response' => $message]);
@@ -61,6 +63,7 @@ class AuthController extends Controller {
                 ->header('Cache-Control', 'no-store, private');
         }
         if (!Auth::attempt(['email' => $data['email'], 'password' => $data['password']], false)) {
+            \App\Support\MonitoringTelemetry::loginFailure('invalid_credentials');
             return redirect()
                 ->route('login')
                 ->withErrors(['email' => 'Email atau password tidak sesuai.'])

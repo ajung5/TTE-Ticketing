@@ -166,6 +166,12 @@
                             </svg>
                             Preset WhatsApp</a>
                         <a class="nav-item {{ request()->routeIs('admin.automation.*') ? 'active' : '' }}" href="{{ route('admin.automation.index') }}"><svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-message" /></svg>Otomatisasi Layanan</a>
+                        <div class="nav-caption">MONITORING</div>
+                        <a class="nav-item {{ request()->routeIs('admin.monitoring.*') ? 'active' : '' }}"
+                            href="{{ route('admin.monitoring.index') }}"
+                            @if (request()->routeIs('admin.monitoring.*')) aria-current="page" @endif>
+                            <svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-stats" /></svg>
+                            Monitoring Sistem</a>
                     @elseif (auth()->user()->isLeader())
                         <a
                             class="nav-item {{ request()->routeIs('leader.dashboard') ? 'active' : '' }}"

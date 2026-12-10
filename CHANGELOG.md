@@ -8,6 +8,22 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.10.0] - 2026-12-10
+
+**Monitoring & Audit Center**
+
+### Ditambahkan
+- Menu Monitoring Sistem Admin dengan tujuh tab, filter dan pagination, pencarian Request ID, snapshot error/tren, modal detail dan copy ID.
+- Metadata audit sistem/aktivitas tiket, outbox notifikasi, kesehatan direktori, queue database dan failed jobs.
+- Log JSON terpisah untuk eksekusi sinkronisasi dan kategori kegagalan login (tanpa identitas/payload); riwayat dimulai sejak instalasi.
+- Ekspor CSV metadata terbatas, POST/CSRF, rate limit dan audit event.
+- Dokumentasi dan regression test untuk otorisasi, pencarian, privasi, ekspor, dan seluruh tab.
+
+### Kompatibilitas
+- Memakai struktur tabel/log yang sudah tersedia; tidak ada migration atau dependensi baru.
+- Retensi 14 file harian dan bounded snapshot, bukan total trafik. HTTP 404/422 yang tidak dicatat oleh kebijakan v1.9.0 tetap tidak tersedia di Error Log.
+- Tidak ada penghapusan log, retry job, perubahan proses bisnis, pengiriman pesan, commit, tag, atau deployment otomatis. Lakukan UAT dan regression test sebelum rilis production.
+
 ## [1.9.0] - 2026-12-10
 
 **Friendly Error Handling & Observability**

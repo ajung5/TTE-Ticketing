@@ -4,9 +4,18 @@
 
 Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi disiapkan untuk **v1.9.0 — 10 Desember 2026 (Friendly Error Handling & Observability)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
+> Dokumentasi disiapkan untuk **v1.10.0 — 10 Desember 2026 (Monitoring & Audit Center)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
+
+<!-- TTE_RELEASE_1_10_0 -->
+## Baru pada v1.10.0 — Monitoring & Audit Center
+
+- **Monitoring Sistem (Admin-only):** tujuh tab dalam satu workspace — Kesehatan Sistem, Error Log, Audit Log, Log Notifikasi, Log Sinkronisasi, Queue Monitoring, dan Security Events.
+- **Error Log:** pencarian Request ID, kode/route, tanggal/status/level, snapshot statistik/tren, detail dan salin ID.
+- **Audit & operasional:** metadata audit/tiket, outbox notifikasi, queue database/failed jobs; histori sinkronisasi dan login gagal dicatat secara terstruktur mulai rilis ini.
+- **Keamanan:** read-only, tanpa raw stack trace atau payload, ekspor CSV dibatasi dan dicatat ke audit log, akses khusus Admin, retensi log 14 file harian dan batas baca.
+- Tidak menambah migration, dependensi, atau mengubah alur tiket dan permohonan publik. Lihat [Monitoring & Audit Center](docs/monitoring.md).
 
 <!-- TTE_RELEASE_1_9_0 -->
 ## Baru pada v1.9.0 — Friendly Error Handling & Observability
@@ -64,7 +73,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.9.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.10.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |
