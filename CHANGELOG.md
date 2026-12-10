@@ -8,6 +8,21 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.9.0] - 2026-12-10
+
+**Friendly Error Handling & Observability**
+
+### Ditambahkan
+- Template error global responsive dengan palet light/dark dan bahasa kasual-profesional, termasuk 13 status HTTP; kode error dan UUID referensi dapat disalin.
+- Middleware diagnostik request, kode error kontekstual dan header X-Request-ID/X-Error-Code; metadata tambahan pada JSON error.
+- Log JSON rotasi harian untuk error penting (tanpa body, URL, query string atau data sensitif di channel baru).
+- Halaman statis reverse proxy 502/504 dan panduan NGINX/Wazuh opsional.
+- Regression test untuk error HTML/JSON, privasi, validasi, status dan header protokol.
+
+### Kompatibilitas
+- Pertahankan redirect login/validasi, tracking 422, survei 429 dan kontrak respons direktori email; tidak mengubah proses bisnis, skema database, UI permohonan atau dependensi aplikasi.
+- Metadata rilis bukan bukti kelulusan test/UAT/deployment. Tidak melakukan commit, tag, migration, reload NGINX atau deploy otomatis.
+
 ## [1.8.0] - 2026-12-10
 
 **Warm Olive UI/UX & Viewport Update**

@@ -4,9 +4,19 @@
 
 Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi disiapkan untuk **v1.8.0 — 10 Desember 2026 (Warm Olive UI/UX & Viewport Update)**, berdasarkan baseline source `0fe22f0d14d27d6d3e2bef1f6c7cb302528888c1`. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
+> Dokumentasi disiapkan untuk **v1.9.0 — 10 Desember 2026 (Friendly Error Handling & Observability)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
+
+<!-- TTE_RELEASE_1_9_0 -->
+## Baru pada v1.9.0 — Friendly Error Handling & Observability
+
+- **Error page terpusat:** 13 kategori HTTP (400/401/403/404/405/409/419/422/429/500/502/503/504), bahasa ramah, desain Warm Olive/Navy-Indigo, responsive, navigasi GET aman dan salin kode referensi.
+- **Kode error & korelasi:** X-Request-ID dibuat server; X-Error-Code dan field JSON error_code/request_id pada respons error tanpa menghapus kontrak validasi. Pesan konflik tiket/AMS/notifikasi bersifat kontekstual.
+- **Observability:** log JSON harian terpisah untuk error penting, 14 file retensi, tanpa payload atau identitas sensitif di channel diagnostik. Stack trace tetap mengikuti konfigurasi Laravel; production wajib APP_DEBUG=false.
+- Respons tracking 422, survei 429, redirect validasi/form dan struktur direktori email tetap kompatibel; tidak mengubah tampilan formulir atau workflow AMS.
+- Halaman proxy 502/504 statis tersedia untuk konfigurasi NGINX opsional; monitoring Wazuh dan konfigurasi server tidak diterapkan otomatis.
+- Dokumentasi dan regression test: [Error Handling](docs/error-handling.md). Jalankan `php artisan optimize:clear`, `php artisan view:cache` dan `php artisan test` sebelum deployment.
 
 <!-- TTE_RELEASE_1_8_0 -->
 ## Baru pada v1.8.0 — Warm Olive UI/UX & Viewport Update
@@ -54,7 +64,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.8.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.9.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |
