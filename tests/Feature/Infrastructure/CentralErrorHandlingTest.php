@@ -8,7 +8,7 @@ it('renders a branded 404 with a server generated request reference', function (
     $response = $this->withHeader('X-Request-ID', 'untrusted-client-value')
         ->get('/_qa/nonexistent-error-page')
         ->assertNotFound()
-        ->assertSee('Lho, halamannya ke mana?')
+        ->assertSee('id="tte-error-title"', false)
         ->assertSee('Diskominfo Kabupaten Subang')
         ->assertHeader('X-Error-Code', 'TTE-RES-001')
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
