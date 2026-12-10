@@ -128,17 +128,20 @@
         '(max-width: 680px), (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 600px)',
     );
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // TTE_UIUX_WARM_OLIVE_V180: the scroll pane replaces window scrolling.
+    const pane = document.querySelector('[data-tte-scroll-pane]');
+    const scrollTarget = pane || window;
     function update() {
-        const hidden = !mobile.matches || window.scrollY <= 0;
+        const hidden = !mobile.matches || (pane ? pane.scrollTop : window.scrollY) <= 0;
         if (button.hidden !== hidden) button.hidden = hidden;
     }
     function watchScroll() {
-        if (mobile.matches) window.addEventListener('scroll', update, { passive: true });
-        else window.removeEventListener('scroll', update);
+        if (mobile.matches) scrollTarget.addEventListener('scroll', update, { passive: true });
+        else scrollTarget.removeEventListener('scroll', update);
         update();
     }
     button.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: motion.matches ? 'instant' : 'smooth' });
+        scrollTarget.scrollTo({ top: 0, behavior: motion.matches ? 'instant' : 'smooth' });
     });
     if (mobile.addEventListener) mobile.addEventListener('change', watchScroll);
     else mobile.addListener(watchScroll);

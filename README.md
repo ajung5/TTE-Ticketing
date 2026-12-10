@@ -4,9 +4,19 @@
 
 Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, dashboard kesehatan sistem *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi disiapkan untuk **v1.7.0 — 4 Desember 2026 (Notification & Service Automation Update)**, berdasarkan baseline source `99579cd9f5515a1524689711b13a0de1083f7707`. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
+> Dokumentasi disiapkan untuk **v1.8.0 — 10 Desember 2026 (Warm Olive UI/UX & Viewport Update)**, berdasarkan baseline source `0fe22f0d14d27d6d3e2bef1f6c7cb302528888c1`. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
+
+<!-- TTE_RELEASE_1_8_0 -->
+## Baru pada v1.8.0 — Warm Olive UI/UX & Viewport Update
+
+- **Design system Asetra:** Warm Olive untuk light mode; navy/indigo untuk dark mode; sidebar terkelompok, breadcrumb, kartu KPI dan warna status semantik.
+- **Viewport workspace:** header dan footer tidak ikut digulir; konten memiliki area scroll sendiri. Menu mobile bisa dibuka/tutup dan sidebar desktop dapat diperkecil. Sidebar dapat digulir secara independen jika menu panjang.
+- **Kontras dan responsive:** teks serta label disesuaikan dengan warna permukaan, kontrol filter tidak melampaui container, informasi pemohon tampil sebelum workflow pada mobile. Tombol kembali ke atas menargetkan pane konten, bukan halaman browser.
+- **Halaman publik:** formulir, tracking, survei dan pemulihan akun menggunakan header/footer tetap. Login mempertahankan desain split beridentitas instansi dan kebijakan dark mode/CAPTCHA.
+- Tidak mengubah logika backend, skema data, notifikasi, role, format tiket atau mekanisme keamanan; tidak membutuhkan dependensi baru.
+- **Verifikasi lokal:** jalankan `php artisan optimize:clear`, `php artisan view:cache` dan `php artisan test` pada database testing terisolasi. Uji desktop/mobile, tema, scroll, dialog, formulir, tanda tangan, CAPTCHA dan workflow tiket. Lihat [CHANGELOG](CHANGELOG.md).
 
 <!-- TTE_RELEASE_1_7_0 -->
 ## Baru pada v1.7.0 — Notification & Service Automation Update
@@ -44,7 +54,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.7.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.8.0**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |

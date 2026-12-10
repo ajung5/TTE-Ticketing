@@ -264,3 +264,13 @@
         outline-offset: 3px;
     }
 }
+
+/* TTE_UIUX_WARM_OLIVE_V180 */
+@media screen {
+    html[data-theme='light'] .survey-wrap :is(.survey-card,.survey-question) { background:var(--tte-panel); border-color:var(--line); box-shadow:none; color:var(--ink); }
+    html[data-theme='light'] .survey-wrap :is(.survey-question legend,.survey-ticket) { color:var(--ink); }
+    html[data-theme='light'] .survey-wrap .survey-ticket { background:var(--tte-raised); border-color:var(--line); }
+    html[data-theme='light'] .survey-wrap .survey-score span { background:var(--tte-control); color:var(--ink); border-color:var(--tte-control-border); }
+    html[data-theme='light'] .survey-wrap .survey-score input:checked + span { background:var(--tte-primary); color:#fff; border-color:var(--tte-primary); }
+    html[data-theme='light'] .survey-mark { background:var(--tte-primary); color:#fff; }
+}

@@ -40,6 +40,7 @@
 </head>
 
 <body>
+    {{-- TTE_UIUX_WARM_OLIVE_V180 --}}
     @auth
         {{-- Ikon SVG lokal. Tidak memerlukan CDN / webfont. --}}
         <svg class="tte-icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -114,7 +115,7 @@
                     <span>Menu Navigasi</span><span aria-hidden="true" class="tte-menu-chevron">▾</span>
                 </button>
                 <div class="sidebar-group" id="tte-sidebar-menu">
-                    <div class="nav-caption">MENU UTAMA</div>
+                    <div class="nav-caption">WORKSPACE</div>
                     @if (auth()->user()->isAdmin())
                         <a
                             class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
@@ -123,19 +124,6 @@
                                 <use href="#tte-ico-stats" />
                             </svg>
                             Statistik Layanan</a>
-                        <a
-                            class="nav-item {{ request()->routeIs('admin.verifiers.*') ? 'active' : '' }}"
-                            href="{{ route('admin.verifiers.index') }}"
-                            ><svg class="nav-symbol" aria-hidden="true" focusable="false">
-                                <use href="#tte-ico-users" />
-                            </svg>
-                            Manajemen Verifikator</a>
-                        <a
-                            class="nav-item {{ request()->routeIs('admin.leaders.*') ? 'active' : '' }}"
-                            href="{{ route('admin.leaders.index') }}">
-                            <svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-users" /></svg>
-                            Akun Pimpinan
-                        </a>
                         <a
                             class="nav-item {{ request()->routeIs('admin.transfers.*') ? 'active' : '' }}"
                             href="{{ route('admin.transfers.index') }}"
@@ -156,6 +144,20 @@
                                 <use href="#tte-ico-survey" />
                             </svg>
                             Hasil Survei</a>
+                        <div class="nav-caption">MASTER DATA</div>
+                        <a
+                            class="nav-item {{ request()->routeIs('admin.verifiers.*') ? 'active' : '' }}"
+                            href="{{ route('admin.verifiers.index') }}"
+                            ><svg class="nav-symbol" aria-hidden="true" focusable="false">
+                                <use href="#tte-ico-users" />
+                            </svg>
+                            Manajemen Verifikator</a>
+                        <a
+                            class="nav-item {{ request()->routeIs('admin.leaders.*') ? 'active' : '' }}"
+                            href="{{ route('admin.leaders.index') }}">
+                            <svg class="nav-symbol" aria-hidden="true" focusable="false"><use href="#tte-ico-users" /></svg>
+                            Akun Pimpinan
+                        </a>
                         <a
                             class="nav-item {{ request()->routeIs('admin.templates.*') ? 'active' : '' }}"
                             href="{{ route('admin.templates.index') }}"
@@ -179,6 +181,7 @@
                             Antrean Tiket</a>
                     @endif
                     @unless (auth()->user()->isLeader())
+                        <div class="nav-caption">LAYANAN PUBLIK</div>
                         <a
                             class="nav-item"
                             href="{{ route('public.form') }}"
@@ -198,7 +201,7 @@
             <main class="main">
                 <header class="topbar tte-account-topbar">
                     <div class="tte-topbar-context">
-                        <span><span class="topbar-circle"></span> Sistem Manajemen Layanan TTE</span>
+                        <span>Workspace <span class="tte-crumb-divider" aria-hidden="true">/</span> <strong>@yield ('title', 'Layanan TTE')</strong></span>
                         <span class="topbar-date">{{
                             now('Asia/Jakarta')->translatedFormat(
                                 'l, d F Y',
@@ -255,7 +258,7 @@
                     </div>
                 </header>
                 @include ('auth.account-dialogs', ['user' => auth()->user()])
-                <div class="content">
+                <div class="content" id="tte-scroll-content" data-tte-scroll-pane tabindex="0" aria-label="Konten utama">
                     @if (session('success'))
                         <div class="alert success" role="status">{{ session('success') }}</div>
                     @endif
@@ -270,11 +273,28 @@
                         </div>
                     @endif
                     @yield ('content')
-                    @include ('layouts.footer')
                 </div>
+                @include ('layouts.footer')
             </main>
         </div>
-    @elseif (request()->routeIs('login'))
+    @else
+        <div class="tte-guest-shell">
+            <header class="tte-guest-header">
+                <div class="tte-guest-brand">
+                    <img src="{{ \App\Support\VersionedAsset::url('favicon.svg') }}" alt="" width="32" height="32" />
+                    <span>TTE Ticketing · Diskominfo Subang</span>
+                </div>
+                @unless (request()->routeIs('login'))
+                    <div class="tte-guest-tools {{ request()->routeIs('public.form') ? 'tte-guest-tools--request' : '' }}">
+                        @if (request()->routeIs('public.form'))
+                            @include ('public.tracking-button')
+                        @endif
+                        @include ('layouts.theme-toggle')
+                    </div>
+                @endunless
+            </header>
+            <div class="tte-guest-scroll" id="tte-scroll-content" data-tte-scroll-pane tabindex="0" aria-label="Konten utama">
+        @if (request()->routeIs('login'))
         <main class="auth-page tte-login-page">
             @include ('auth.login-brand')
             <div class="tte-login-panel">
@@ -293,18 +313,10 @@
                     @endif
                     @yield ('content')
                 </div>
-                @include ('layouts.footer')
             </div>
         </main>
-    @else
+        @else
         <main class="auth-page {{ request()->routeIs('public.*') ? 'public-auth-page' : '' }}">
-            <div
-                class="tte-guest-tools {{ request()->routeIs('public.form') ? 'tte-guest-tools--request' : '' }}">
-                @if (request()->routeIs('public.form'))
-                    @include ('public.tracking-button')
-                @endif
-                @include ('layouts.theme-toggle')
-            </div>
             @if (session('success'))
                 <div class="alert success" role="status">{{ session('success') }}</div>
             @endif
@@ -318,8 +330,11 @@
                 </div>
             @endif
             @yield ('content')
-            @include ('layouts.footer')
         </main>
+        @endif
+            </div>
+            @include ('layouts.footer')
+        </div>
     @endauth
     <button
         type="button"

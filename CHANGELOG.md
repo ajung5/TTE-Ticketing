@@ -8,6 +8,23 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.8.0] - 2026-12-10
+
+**Warm Olive UI/UX & Viewport Update**
+
+### Perubahan
+- Design system Warm Olive/Earth Tone dari Asetra: sidebar, navigasi terkelompok, breadcrumb, kartu KPI, status semantik, filter, tombol dan permukaan formulir.
+- Header dan footer tetap di viewport pada workspace internal dan halaman publik/login; konten digulir dalam pane tersendiri. Sidebar mempunyai scroll independen hanya jika menu melebihi tinggi layar.
+- Perbaiki kontras light mode untuk teks, label, card, badge, input, tabel dan status. Dark mode menggunakan palet navy/indigo; login dan CAPTCHA tetap dark sesuai kebijakan sebelumnya.
+- Penyesuaian responsif untuk pencarian/filter, detail pemohon pada mobile, tombol kembali ke atas, dan print layout.
+- Pertahankan route, role, self-claim, pengalihan tiket, pemeriksaan AMS, notifikasi Fonnte, otomatisasi, survei, validasi dan keamanan yang sudah ada.
+
+### Kompatibilitas
+- Baseline source: `0fe22f0d14d27d6d3e2bef1f6c7cb302528888c1` (v1.7.0).
+- Tidak menambah migration, dependensi, atau variabel lingkungan. Migration yang masih pending dari rilis sebelumnya tetap harus ditangani.
+- Jalankan `php artisan optimize:clear`, `php artisan view:cache` dan regression test pada database testing terisolasi; lakukan UAT desktop/mobile kedua tema sebelum deployment.
+- Metadata versi bukan bukti UAT atau deployment. Tidak membuat tag atau commit otomatis.
+
 ## [1.7.0] - 2026-12-04
 
 **Notification & Service Automation Update**

@@ -242,3 +242,15 @@
         color: #c7daff;
     }
 }
+
+/* TTE_UIUX_WARM_OLIVE_V180 */
+@media screen {
+    html[data-theme='light'] .tte-compact-workspace :is(.ticket-applicant,.ams-actions,.tte-ux-ticket-ams) { background:var(--tte-panel); border-color:var(--line); color:var(--ink); }
+    html[data-theme='light'] .tte-compact-workspace :is(.tte-ux-ams-item,.verification-panel,.verification-status) { background:var(--tte-raised); border-color:var(--line); color:var(--ink); }
+    .tte-compact-workspace .ticket-applicant { max-height:none; }
+    @media (min-width:1100px) { .tte-compact-workspace .ticket-applicant { position:static; overflow:visible; } }
+    @media (max-width:860px) {
+        .tte-compact-workspace { grid-template-columns:minmax(0,1fr); grid-template-areas:'applicant' 'overview' 'workflow' 'history'; }
+        .tte-compact-workspace .ticket-applicant { position:static; }
+    }
+}

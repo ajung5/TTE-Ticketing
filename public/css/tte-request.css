@@ -1504,3 +1504,23 @@
         color-scheme: light;
     }
 }
+
+/* TTE_UIUX_WARM_OLIVE_V180 */
+@media screen {
+    html[data-theme='light'] .public-request-v5 {
+        --tte-border: #d1c9ba; --tte-navy: #293126; --tte-muted: #525b4e; --tte-green: #536442;
+    }
+    html[data-theme='light'] .public-request-v5 :is(.public-form-card,.request-step,.request-email-access-notice__body) {
+        background: var(--tte-panel); color: var(--ink); border-color: var(--line); box-shadow:none; border-radius:9px;
+    }
+    html[data-theme='light'] .public-request-v5 .request-entry { background:var(--tte-raised); }
+    html[data-theme='light'] .public-request-v5 :is(label,.request-step-title p,.public-title-block p) { color:var(--muted); }
+    html[data-theme='light'] .public-request-v5 .request-step-number { background:#dce4d3; color:#435237; border-color:#b4bba7; }
+    html[data-theme='light'] .public-request-v5 :is(input:not([type='hidden'],[type='checkbox'],[type='radio'],[type='range']),select,textarea) { background:var(--tte-control); color:var(--ink); border-color:var(--tte-control-border); }
+    html[data-theme='light'] .public-request-v5 .request-email-access-notice__toggle { background:#efe2cc; color:#684717; border-color:#aa8a52; border-radius:9px; }
+    html[data-theme='light'] .public-request-v5 .request-email-access-notice__toggle * { color:inherit; }
+    html[data-theme='light'] .public-request-v5 .request-email-access-notice__icon { background:#e0c58e; color:#684717; }
+    html[data-theme='light'] .public-request-v5 .btn-primary { background:var(--tte-primary); color:#fff; border-color:var(--tte-primary); }
+    /* Preserve signature evidence and captcha behavior, not recolor canvas. */
+    html[data-theme] :is(#signature-pad,.signature-evidence) { background:#fff; color-scheme:light; }
+}

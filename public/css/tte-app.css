@@ -5312,3 +5312,235 @@ html[data-theme='dark'] .tte-login-page .auth-card {
     .tte-notification-center.is-enhanced > aside { grid-column: 2; }
     .tte-preset-workspace { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
 }
+
+/* TTE_UIUX_WARM_OLIVE_V180 — Asetra-inspired presentation layer. */
+@media screen {
+    html[data-theme='light'] {
+        --bg: #eae2d6; --ink: #293126; --muted: #525b4e; --line: #d1c9ba;
+        --blue: #536442; --green: #376640; --shadow: none;
+        --tte-panel: #f7f2eb; --tte-raised: #eee9df; --tte-control: #eeeeee;
+        --tte-readable-muted: #525b4e; --tte-control-border: #8a887e;
+        --tte-focus-ring: #435237; --tte-accent: #536442;
+        --tte-nav: #7a8a60; --tte-nav-text: #131b10; --tte-nav-active: #435237;
+        --tte-nav-hover: #96a37e; --tte-nav-border: #66764e;
+        --tte-primary: #536442; --tte-primary-text: #fff; --tte-primary-hover: #435237;
+        --tte-info-bg: #dce6eb; --tte-info-fg: #3c5c6e;
+        --tte-good-bg: #dce8db; --tte-good-fg: #376640;
+        --tte-warn-bg: #efe2cc; --tte-warn-fg: #684717;
+        --tte-bad-bg: #ecd8cf; --tte-bad-fg: #824a38;
+        --tte-neutral-bg: #dadccf; --tte-neutral-fg: #394a30;
+        color-scheme: light;
+    }
+    html[data-theme='dark'] {
+        --catalog-bg: #10141f; --catalog-panel: #1b2232; --catalog-raised: #20283b;
+        --catalog-hover: #29344e; --catalog-border: #2b3448; --catalog-text: #edf0f7;
+        --catalog-secondary: #e1e6f0; --catalog-muted: #9ba8bd;
+        --catalog-primary: #6269d4; --catalog-link: #a5b4fc;
+        --catalog-info-bg: #233c57; --catalog-success: #7ce4bd; --catalog-success-bg: #1e3d38;
+        --catalog-warning: #f5bf74; --catalog-warning-bg: #443930;
+        --catalog-danger: #ff9fa8; --catalog-danger-bg: #49313e;
+        --tte-panel: var(--catalog-panel); --tte-raised: var(--catalog-raised);
+        --tte-control: #141a28; --tte-nav: #151a28; --tte-nav-text: #edf0f7;
+        --tte-nav-active: #303b58; --tte-nav-hover: #242d40; --tte-nav-border: #2b3448;
+        --tte-primary: #535abf; --tte-primary-hover: #464ca8; --tte-primary-text: #fff;
+        --tte-focus-ring: #a5b4fc; --tte-control-border: #7b8698;
+    }
+    /* Viewport shell: only the designated content pane scrolls. Header/footer
+       occupy normal grid/flex tracks, so content is never obscured by overlays. */
+    html, body { height: 100%; min-height: 0; margin: 0; overflow: hidden; }
+    .tte-internal.shell, .tte-guest-shell {
+        height: 100vh; height: 100dvh; min-height: 0; max-height: 100dvh;
+        overflow: hidden; width: 100%; background: var(--bg); color: var(--ink);
+    }
+    .tte-internal.shell { display: flex; align-items: stretch; }
+    .tte-internal .main {
+        display: flex; flex-direction: column; flex: 1 1 0%; min-height: 0;
+        min-width: 0; overflow: hidden; background: var(--bg);
+    }
+    .tte-internal .topbar, .tte-guest-header {
+        position: relative; flex: 0 0 auto; height: auto; min-height: 60px;
+        padding: 10px clamp(12px, 2vw, 30px); background: var(--tte-panel);
+        border-bottom: 1px solid var(--line); color: var(--ink);
+    }
+    .tte-internal .content, .tte-guest-scroll {
+        display: block; flex: 1 1 0%; min-height: 0; max-height: none;
+        min-width: 0; width: 100%; overflow-y: auto; overflow-x: hidden;
+        overscroll-behavior-y: contain; scroll-padding: 16px;
+        scrollbar-gutter: stable; -webkit-overflow-scrolling: touch;
+    }
+    [data-tte-scroll-pane]:focus-visible { outline: 2px solid var(--tte-focus-ring); outline-offset: -2px; }
+    .tte-internal .content { max-width: none; margin: 0; padding: 24px clamp(14px, 2.4vw, 36px); }
+    .tte-internal .main > .tte-site-footer, .tte-guest-shell > .tte-site-footer {
+        flex: 0 0 auto; position: relative; margin: 0; max-width: none;
+        padding: 9px clamp(12px, 2vw, 30px) calc(9px + env(safe-area-inset-bottom, 0px));
+        background: var(--tte-panel); border-top: 1px solid var(--line);
+        color: var(--muted); font-size: 12px; min-width: 0;
+    }
+    .tte-guest-shell { display: flex; flex-direction: column; }
+    .tte-guest-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tte-guest-brand { display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 750; color: var(--ink); }
+    .tte-guest-brand img { width: 32px; height: 32px; flex: 0 0 32px; }
+    .tte-guest-header .tte-guest-tools { margin: 0; width: auto; max-width: 100%; flex-wrap: wrap; }
+    .tte-guest-scroll > .auth-page {
+        min-height: 100%; max-width: none; height: auto; margin: 0;
+        padding: 24px 18px; justify-content: flex-start; background: var(--bg);
+    }
+    .tte-guest-scroll > .auth-page:not(.public-auth-page):not(.tte-login-page) { justify-content: center; }
+    html[data-theme='dark'] .tte-guest-scroll > .auth-page.tte-login-page {
+        min-height: 100%; height: auto; padding: 0; align-items: stretch;
+    }
+    .tte-login-panel { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .tte-login-brand { background: linear-gradient(145deg,#151a28,#263149); border-color: var(--line); }
+    .tte-login-content { align-self: center; }
+    .tte-internal .sidebar {
+        position: relative; top: auto; height: 100%; min-height: 0; max-height: 100%;
+        align-self: stretch; overflow-y: auto; overflow-x: hidden; padding: 16px 12px;
+        background: var(--tte-nav); color: var(--tte-nav-text); border-color: var(--tte-nav-border);
+        overscroll-behavior: contain;
+    }
+    .tte-internal .sidebar .brand { padding-bottom: 12px; color: var(--tte-nav-text); }
+    .tte-internal .sidebar .brand small { color: var(--tte-nav-text); opacity: 1; font-weight: 500; }
+    .tte-internal .sidebar .nav-caption { color: var(--tte-nav-text); padding: 13px 10px 5px; }
+    .tte-internal .sidebar .nav-item { color: var(--tte-nav-text); border-radius: 6px; padding-block: 10px; }
+    .tte-internal .sidebar .nav-item .nav-symbol { color: inherit; }
+    .tte-internal .sidebar .nav-item:hover { background: var(--tte-nav-hover); color: var(--tte-nav-text); }
+    .tte-internal .sidebar .nav-item.active { background: var(--tte-nav-active); color: #fff; box-shadow: inset 3px 0 #dce4d3; }
+    .tte-internal .sidebar .nav-item.active .nav-symbol { color: #fff; }
+    .tte-internal .sidebar-help { margin: auto 3px 0; padding: 13px; border-radius: 8px; background: var(--tte-nav-hover); border-color: var(--tte-nav-border); color: var(--tte-nav-text); }
+    .tte-internal .sidebar-help :is(strong,p) { color: var(--tte-nav-text); }
+    .tte-internal .sidebar .tte-sidebar-toggle, .tte-internal .sidebar .tte-mobile-menu-toggle {
+        background: var(--tte-nav-active); border-color: var(--tte-nav-border); color: #fff;
+    }
+    .tte-internal .sidebar-group { flex: 0 0 auto; }
+    .tte-internal .tte-topbar-context { min-width: 0; }
+    .tte-internal .tte-topbar-context > span:first-child { flex-wrap: wrap; gap: 6px; }
+    .tte-crumb-divider { opacity: .8; }
+    .tte-internal .tte-topbar-context strong { color: var(--ink); overflow-wrap: anywhere; }
+    .tte-internal .card, .tte-internal .stat-card, .auth-card { border-radius: 9px; box-shadow: none; }
+    .tte-internal .stat-card { border-top: 4px solid #8b9a6e; }
+    .tte-internal .stat-card:has(.stat-amber) { border-top-color: #c3a675; }
+    .tte-internal .stat-card:has(.stat-sky) { border-top-color: #7795a5; }
+    .tte-internal .stat-card:has(.stat-emerald) { border-top-color: #6d9573; }
+    .tte-internal .stat-card:after { display: none; }
+    .tte-internal .stat-card:hover { box-shadow: none; }
+    .tte-internal .stat-top { margin-bottom: 10px; }
+    .tte-internal .stat-micro { font-size: 10px; letter-spacing: .6px; }
+    .tte-internal .stat-number { font-variant-numeric: tabular-nums; }
+    .tte-internal .stat-grid { gap: 12px; }
+    .tte-internal .tte-ux-period-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+    .tte-internal .tte-ux-period-metric { border-radius: 7px; border-top: 3px solid #8b9a6e; }
+    .tte-internal .tte-ux-period-metric:nth-child(2) { border-top-color: #6d9573; }
+    .tte-internal .tte-ux-period-metric:nth-child(3) { border-top-color: #7795a5; }
+    .tte-internal .tte-ux-period-metric:nth-child(4) { border-top-color: #c3a675; }
+    .tte-internal .btn, .auth-page .btn { border-radius: 7px; }
+    .tte-internal .btn-primary, .auth-page .btn-primary { background: var(--tte-primary); border-color: var(--tte-primary); color: var(--tte-primary-text); box-shadow: none; }
+    .tte-internal .btn-primary:hover, .auth-page .btn-primary:hover { background: var(--tte-primary-hover); color: var(--tte-primary-text); }
+    /* Responsive filter controls, without changing form methods/names or hiding fields. */
+    :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-ux-period-custom-fields,.tte-notification-toolbar) {
+        min-width: 0; max-width: 100%; flex-wrap: wrap; gap: 10px;
+    }
+    :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-ux-period-custom-fields,.tte-notification-toolbar) > * {
+        min-width: 0; max-width: 100%;
+    }
+    :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-ux-period-custom-fields,.tte-notification-toolbar) :is(input,select,textarea) {
+        min-width: 0; max-width: 100%; width: 100%;
+    }
+    :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-notification-toolbar) .btn { white-space: normal; }
+    .tte-internal .table-scroll { max-width: 100%; min-width: 0; }
+    .tte-internal .table-scroll table { max-width: none; }
+    .tte-internal .page-heading { margin-bottom: 20px; }
+    .tte-internal .tte-account-actions { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+    .tte-back-to-top:not([hidden]) { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
+    .clipboard-status { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+    /* Light-mode semantic pairs: never globally force white/black on status labels. */
+    html[data-theme='light'] :is(body,.tte-internal,.tte-guest-shell,.auth-page,.main) { background: var(--bg); color: var(--ink); }
+    html[data-theme='light'] :is(h1,h2,h3,h4,.stat-number,.ticket-number,td strong,.tte-ux-period-metric strong,.tte-ux-ams-item strong,.report-metric strong) { color: var(--ink); }
+    html[data-theme='light'] :is(.muted,.stat-micro,.stat-name,.stat-foot,.field-name,.topbar-date,.tte-ux-period-metric .label,.tte-ux-period-metric small,.tte-ux-ams-item span,.tte-site-footer,.tte-site-footer-copy,.tte-site-footer-version,.report-metric small,label) { color: var(--muted); }
+    html[data-theme='light'] :is(a,.eyebrow,.ticket-number,.tte-next-eyebrow) { color: var(--tte-primary-hover); }
+    html[data-theme='light'] :is(.card,.stat-card,.auth-card,.report-metric,.tte-preset-detail,.tte-verifier-dialog,.tte-ux-ticket-ams,.public-success,.tte-account-dialog) {
+        background: var(--tte-panel); border-color: var(--line); color: var(--ink);
+    }
+    html[data-theme='light'] :is(.filters,.report-controls,.tte-ux-period-metric,.tte-ux-ams-item,.tte-ticket-context,.note-box,.tte-health-item,.report-info,.tte-next-action,.tte-preset-inline-guide) {
+        background: var(--tte-raised); border-color: var(--line); color: var(--ink);
+    }
+    html[data-theme='light'] .tte-internal { --tte-account-bg: var(--tte-panel); --tte-account-raised: var(--tte-raised); --tte-account-text: var(--ink); --tte-account-muted: var(--muted); --tte-account-border: var(--line); }
+    html[data-theme='light'] :is(input:not([type='hidden'],[type='checkbox'],[type='radio'],[type='range']),select,textarea) { background: var(--tte-control); color: var(--ink); border-color: var(--tte-control-border); }
+    html[data-theme='light'] :is(input,textarea)::placeholder { color: var(--muted); opacity: 1; }
+    html[data-theme='light'] :is(.btn-outline,.btn-ghost,.btn-copy,.applicant-copy-button,.tte-theme-toggle) { background: var(--tte-neutral-bg); color: var(--tte-neutral-fg); border-color: var(--tte-control-border); }
+    html[data-theme='light'] :is(.btn-outline,.btn-ghost,.btn-copy,.applicant-copy-button):hover { background: #cbd2bf; color: #293126; }
+    html[data-theme='light'] :is(.pill-neutral,.service-chip,.stat-indigo,.avatar,.person-avatar) { background: var(--tte-neutral-bg); color: var(--tte-neutral-fg); border-color: var(--line); }
+    html[data-theme='light'] :is(.pill-blue,.stat-sky,.notice-blue) { background: var(--tte-info-bg); color: var(--tte-info-fg); }
+    html[data-theme='light'] :is(.pill-green,.stat-emerald,.alert.success) { background: var(--tte-good-bg); color: var(--tte-good-fg); }
+    html[data-theme='light'] :is(.stat-amber,.alert.warn,.demo-label) { background: var(--tte-warn-bg); color: var(--tte-warn-fg); }
+    html[data-theme='light'] :is(.alert.error,.tte-internal .pill.tte-pill-returned) { background: var(--tte-bad-bg); color: var(--tte-bad-fg); }
+    html[data-theme='light'] :is(.alert,.notice-blue) :is(strong,.muted,small) { color: inherit; }
+    html[data-theme='light'] :is(.pill,.service-chip) { font-size: 11px; }
+    html[data-theme='light'] :is(thead,th,.report-table th) { background: var(--tte-neutral-bg); color: var(--tte-neutral-fg); border-color: var(--line); }
+    html[data-theme='light'] :is(td,.report-table td) { color: var(--ink); border-color: var(--line); }
+    html[data-theme='light'] tr:hover td { background: var(--tte-raised); }
+    html[data-theme='light'] :is(.tte-queue-tabs a,.tte-ux-focus-link,.service-tab,.tte-page-item) { background: var(--tte-panel); color: var(--ink); border-color: var(--line); }
+    html[data-theme='light'] .tte-page-item[aria-disabled='true'] { background:var(--tte-raised); color:var(--muted); border-color:var(--tte-control-border); }
+    html[data-theme='light'] :is(.tte-queue-tabs a.is-active,.tte-ux-focus-link.is-active,.service-tab.active,.tte-page-item.is-active) { background: var(--tte-primary); color: #fff; border-color: var(--tte-primary); }
+    html[data-theme='light'] :is(.tte-queue-tabs a.is-active,.tte-ux-focus-link.is-active) strong { background: #435237; color: #fff; }
+    html[data-theme='light'] :is(.tte-queue-tabs a,.tte-ux-focus-link):not(.is-active) strong { background: var(--tte-neutral-bg); color: var(--tte-neutral-fg); }
+    /* Explicit foregrounds for links styled as buttons, including hover. */
+    html[data-theme='light'] :is(.tte-internal,.auth-page) .btn-primary,
+    html[data-theme='dark'] :is(.tte-internal,.auth-page) .btn-primary {
+        background:var(--tte-primary); border-color:var(--tte-primary); color:#fff;
+    }
+    html[data-theme='light'] :is(.tte-internal,.auth-page) .btn-primary:hover,
+    html[data-theme='dark'] :is(.tte-internal,.auth-page) .btn-primary:hover {
+        background:var(--tte-primary-hover); color:#fff;
+    }
+    html[data-theme='light'] :is(.tte-internal,.auth-page) .btn-wa {
+        background:#376640; color:#fff;
+    }
+    html[data-theme='light'] :is(.tte-internal,.auth-page) .btn-wa:hover {
+        background:#2b5232; color:#fff;
+    }
+    html[data-theme='light'] :is(.bar-fill,.tte-trend-track > div) { background: #536442; }
+    html[data-theme='dark'] .tte-internal .sidebar { background: var(--tte-nav); }
+    html[data-theme='dark'] .tte-internal .sidebar .nav-item.active { background: var(--tte-nav-active); color: #fff; }
+    html[data-theme='dark'] :is(.tte-queue-tabs a.is-active,.tte-ux-focus-link.is-active,.service-tab.active,.tte-page-item.is-active) { background: var(--tte-primary); color: #fff; }
+    @media (min-width:681px) {
+        .tte-internal .sidebar { flex-shrink: 0; }
+        .tte-internal.tte-sidebar-collapsed .sidebar { padding-inline: 8px; }
+        .tte-internal.tte-sidebar-collapsed .sidebar .nav-item { padding-inline: 8px; }
+    }
+    @media (max-width:680px) {
+        .tte-internal.shell { flex-direction: column; }
+        .tte-internal .sidebar { width: 100%; height: auto; max-height: min(48dvh, 360px); flex: 0 0 auto; padding: 8px 12px; }
+        .tte-internal .sidebar .brand { padding-bottom: 4px; }
+        .tte-internal .sidebar .nav-caption { display: block; width: 100%; }
+        .tte-internal .sidebar.ui-menu-ready:not(.ui-menu-open) .sidebar-group { display: none; }
+        .tte-internal .sidebar.ui-menu-open .sidebar-group { display: grid; grid-template-columns: 1fr; gap: 2px; }
+        .tte-internal .main { width: 100%; }
+        .tte-internal .topbar { min-height: 48px; padding: 7px 12px; }
+        .tte-internal .content { padding: 16px 12px; scrollbar-gutter: auto; }
+        .tte-internal .tte-account-topbar .tte-topbar-context { display: block; flex: 1 1 90px; }
+        .tte-internal .tte-topbar-date { display: none; }
+        .tte-internal .tte-topbar-context > span:first-child { font-size: 11px; }
+        .tte-guest-header { padding: 7px 12px; min-height: 48px; }
+        .tte-guest-brand { font-size: 12px; }
+        .tte-guest-scroll { scrollbar-gutter: auto; }
+        .tte-guest-scroll > .auth-page:not(.tte-login-page) { padding: 16px 12px; }
+        .tte-internal .main > .tte-site-footer,.tte-guest-shell > .tte-site-footer { font-size: 11px; padding-block: 7px calc(7px + env(safe-area-inset-bottom,0px)); }
+        :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-ux-period-custom-fields,.tte-notification-toolbar) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-notification-toolbar) > label { flex: 1 1 140px; }
+        .tte-internal .filters input[type='search'] { grid-column: 1/-1; flex-basis: 100%; }
+    }
+    @media (max-width:360px) {
+        :is(.filters,.transfer-filters,.report-controls,.tte-ux-period-form,.tte-ux-period-custom-fields) { grid-template-columns: minmax(0,1fr); }
+        .tte-internal .tte-account-topbar .tte-topbar-context { display: none; }
+    }
+    @media (max-height:430px) {
+        .tte-internal .sidebar { max-height: 42dvh; }
+        .tte-internal .topbar,.tte-guest-header { min-height: 40px; padding-block: 5px; }
+        .tte-internal .main > .tte-site-footer,.tte-guest-shell > .tte-site-footer { padding-block: 4px; }
+    }
+    @media (min-width:681px) and (max-height:430px) { .tte-internal .sidebar { max-height: 100%; } }
+}
+@media print {
+    html,body,.tte-internal.shell,.tte-guest-shell,.tte-internal .main,.tte-internal .content,.tte-guest-scroll { height:auto; max-height:none; overflow:visible; display:block; }
+    .tte-guest-header { display:none; }
+}
