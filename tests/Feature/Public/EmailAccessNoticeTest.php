@@ -4,7 +4,7 @@ it('menampilkan himbauan akses email dinas sebelum mulai permohonan', function (
     $response = $this->get(route('public.form'))
         ->assertOk()
         ->assertSeeInOrder(
-            ['id="email-access-notice"', 'Pastikan Email Dinas Dapat Diakses', 'Mulai Permohonan'],
+            ['id="email-access-notice"', 'Pastikan Email Dinas Dapat Diakses', 'id="nik"'],
             false,
         )
         ->assertSee('href="https://mail.subang.go.id"', false)
@@ -35,8 +35,8 @@ it('menampilkan himbauan akses email dinas sebelum mulai permohonan', function (
         'Lacak Tiket',
         'Identitas instansi',
         'HARAP BACA TERLEBIH DAHULU',
-        'Mulai Permohonan',
-    ]);
+        'id="nik"',
+    ], false);
 });
 
 it(

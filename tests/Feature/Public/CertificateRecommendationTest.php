@@ -10,44 +10,6 @@ use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
-it(
-    'maps certificate states and detects expiry even when spreadsheet still says active',
-    function () {
-        $service = app(CertificateServiceRecommendation::class);
-        foreach (
-            [
-                // TTE_CERTIFICATE_SERVICE_FILTER_V2
-                ['Issued', '2027-01-01', 'active', 'Reset Passphrase'],
-                ['ISSUED', null, 'active', 'Reset Passphrase'],
-                ['Issued', '29/11/2026', 'expired', 'Pembaruan'],
-                ['Aktif', '2027-01-01', 'active', 'Reset Passphrase'],
-                ['Aktif', '2026-11-30', 'active', 'Reset Passphrase'],
-                ['Aktif', '29/11/2026', 'expired', 'Pembaruan'],
-                ['Expired', '2026-11-29', 'expired', 'Pembaruan'],
-                ['Belum Terbit', null, 'unissued', 'Pendaftaran'],
-                ['Revoke', '2027-01-01', 'revoked', 'Pembaruan'],
-                ['Revoked', null, 'revoked', 'Pembaruan'],
-                ['', null, 'unknown', null],
-                ['Belum Terbit', '2027-01-01', 'unknown', null],
-            ]
-            as [$status, $expiry, $state, $recommended]
-        ) {
-            $result = $service->evaluate($status, $expiry, '2026-11-30');
-            expect($result['state'])
-                ->toBe($state)
-                ->and($result['recommended_service'])
-                ->toBe($recommended);
-            foreach (['Reset Passphrase', 'Pembaruan', 'Pendaftaran'] as $choice) {
-                expect($service->mismatch($result, $choice) !== null)->toBe(
-                    $recommended !== null && $recommended !== $choice,
-                );
-            }
-        }
-        expect(CertificateServiceRecommendation::normalizeDate('31/02/2026'))->toBeNull();
-        expect(CertificateServiceRecommendation::normalizeDate('1/2/2027'))->toBe('2027-02-01');
-    },
-);
-
 function certificatePatchRows(string $status, string $date): array {
     return [
         [

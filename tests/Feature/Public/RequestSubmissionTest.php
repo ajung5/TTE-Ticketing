@@ -15,15 +15,14 @@ uses(RefreshDatabase::class);
 it(
     'menampilkan kop resmi Kabupaten Subang dan form progresif tanpa mengubah syarat persetujuan',
     function () {
-        $response = $this->get(route('public.form'))
+        $this->get(route('public.form'))
             ->assertOk()
             ->assertSee('PEMERINTAH DAERAH KABUPATEN SUBANG')
             ->assertSee('DINAS KOMUNIKASI DAN INFORMATIKA')
             ->assertSee('Jalan Mayjen Soetoyo Nomor 46')
-            ->assertSee('Form Permohonan Layanan TTE')
+            ->assertSee('id="tte-public-form"', false)
             ->assertSee('Lambang Kabupaten Subang')
             ->assertSee('tte-request.css')
-            ->assertSee('Data belum sesuai? Anda bisa memperbaikinya.')
             ->assertSee('id="signature-pad"', false)
             ->assertSee('Syarat dan Ketentuan')
             ->assertSee('Kami menghargai privasi Anda')
@@ -34,16 +33,7 @@ it(
 
         expect(is_file(public_path('images/lambang-kabupaten-subang.png')))->toBeTrue();
 
-        // TTE v69: format-independent semantic HTML assertions (attribute order/newlines do not matter).
-        $html = $response->getContent();
-        $this->assertMatchesRegularExpression(
-            '~<section\b(?=[^>]*\sid="request-details")(?=[^>]*\shidden(?:\s|=|>))[^>]*>~is',
-            $html,
-        );
-        $this->assertMatchesRegularExpression(
-            '~<input\b(?=[^>]*\sid="email_display")(?=[^>]*\stype="email")(?=[^>]*\sreadonly(?:\s|=|>))[^>]*>~is',
-            $html,
-        );
+        // Progressive hidden state and immutable email are covered by DirectoryLookupTest.
     },
 );
 

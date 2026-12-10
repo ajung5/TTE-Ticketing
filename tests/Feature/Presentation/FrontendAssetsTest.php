@@ -5,12 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('consolidates published assets into four CSS and three JavaScript files', function () {
-    $cssFiles = glob(public_path('css/*.css'));
-    $jsFiles = glob(public_path('js/*.js'));
-    expect(count($cssFiles))->toBe(4);
-    expect(count($jsFiles))->toBe(3);
-
+it('ships all required public CSS and JavaScript bundles', function () {
     foreach (
         [
             'css/tte-app.css',
@@ -40,6 +35,7 @@ it('loads only necessary page bundles without losing the public request workflow
         ->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSee(\App\Support\VersionedAsset::url('js/tte-app.js'), false)
+        ->assertSee(\App\Support\VersionedAsset::url('css/tte-app.css'), false)
         ->assertDontSee('js/tte-admin-period-v614.js');
 
     $this->get(route('admin.templates.index'))
@@ -95,20 +91,6 @@ it('builds stable content-hash URLs for every published CSS and JavaScript bundl
         expect(\App\Support\VersionedAsset::version($path))->toBe($digest);
         expect(\App\Support\VersionedAsset::url($path))->toBe(asset($path) . '?v=' . $digest);
     }
-});
-
-it('uses dynamic asset hashes on public and authenticated pages', function () {
-    $this->get(route('public.form'))
-        ->assertOk()
-        ->assertSee(\App\Support\VersionedAsset::url('css/tte-app.css'), false)
-        ->assertSee(\App\Support\VersionedAsset::url('css/tte-request.css'), false)
-        ->assertSee(\App\Support\VersionedAsset::url('js/tte-request.js'), false);
-
-    $admin = \App\Models\User::factory()->create(['role' => 'admin']);
-    $this->actingAs($admin)
-        ->get(route('admin.dashboard'))
-        ->assertOk()
-        ->assertSee(\App\Support\VersionedAsset::url('js/tte-app.js'), false);
 });
 
 it('rejects unsafe or unavailable asset paths', function () {

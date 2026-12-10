@@ -35,7 +35,6 @@ it('renders the viewport shell for guest pages', function (string $routeName) {
 
 it('retains the canonical asset bundles and scroll pane helper', function () {
     expect(file_get_contents(public_path('css/tte-app.css')))
-        ->toContain('TTE_UIUX_WARM_OLIVE_V180')
         ->toContain('100dvh')
         ->toContain('overflow-y: auto');
     expect(file_get_contents(public_path('js/tte-app.js')))
