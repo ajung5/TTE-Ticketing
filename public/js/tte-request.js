@@ -26,19 +26,40 @@
     const consent = form.querySelector('[name="persetujuan"]');
     const terms = document.getElementById('terms-content');
     const termsStatus = document.getElementById('terms-read-status');
+    // TTE_UI_HOTFIX_TERMS_AMS_V180
+    const termsDialog = document.getElementById('terms-dialog');
+    const termsOpen = document.getElementById('terms-open');
+    const termsClose = document.getElementById('terms-close');
+    const termsDone = document.getElementById('terms-done');
+    const termsModalStatus = document.getElementById('terms-modal-status');
     let termsRead = false;
     consent.checked = false;
     consent.disabled = true;
 
     function checkTermsEnd() {
         // Hidden form sections have zero dimensions and must never unlock consent.
-        if (termsRead || !terms || terms.clientHeight <= 0) return;
+        if (termsRead || !termsDialog.open || !terms || terms.clientHeight <= 0) return;
         if (terms.scrollHeight - terms.scrollTop - terms.clientHeight > 2) return;
         termsRead = true;
         consent.disabled = false;
+        termsDone.disabled = false;
+        termsModalStatus.textContent = 'Seluruh ketentuan telah ditampilkan. Kembali ke formulir untuk memberikan persetujuan.';
         termsStatus.textContent = 'Seluruh Syarat dan Ketentuan telah ditampilkan. Centang persetujuan untuk melanjutkan.';
         refreshSubmit();
     }
+    termsOpen.addEventListener('click', () => {
+        if (termsDialog.open) return;
+        termsDialog.showModal();
+        terms.focus({ preventScroll: true });
+        requestAnimationFrame(checkTermsEnd);
+    });
+    termsClose.addEventListener('click', () => termsDialog.close());
+    termsDone.addEventListener('click', () => {
+        if (termsRead) termsDialog.close();
+    });
+    termsDialog.addEventListener('close', () => {
+        if (termsOpen.getClientRects().length) termsOpen.focus({ preventScroll: true });
+    });
     terms?.addEventListener('scroll', checkTermsEnd, { passive: true });
     if (terms && typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(checkTermsEnd).observe(terms);

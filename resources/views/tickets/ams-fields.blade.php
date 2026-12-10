@@ -117,22 +117,22 @@
 </section>
 {{-- TTE_AMS_AUTO_TRIGGER_V2 --}}
 @if ($ticket->source !== 'simulated' && app(\App\Services\AmsWhatsAppNotifier::class)->enabled())
-    <div class="note-box mt">
-        <strong>Konfirmasi tindakan pelayanan AMS</strong>
-        <label class="small" for="ams-action-confirmed">
+    {{-- TTE_UI_HOTFIX_TERMS_AMS_V180 --}}
+    <section class="ams-confirmation mt" aria-labelledby="ams-confirmation-title">
+        <h3 id="ams-confirmation-title">Konfirmasi tindakan pelayanan AMS</h3>
+        <label class="ams-confirmation-choice" for="ams-action-confirmed">
             <input
                 type="checkbox"
                 id="ams-action-confirmed"
                 name="ams_action_confirmed"
-                value="1" />
-            Saya telah melakukan tindakan {{ $ticket->service_label }} melalui AMS BSrE sesuai hasil
-            pemeriksaan ini.
+                value="1" aria-describedby="ams-confirmation-help" />
+            <span>Saya telah melakukan tindakan <strong>{{ $ticket->service_label }}</strong> melalui AMS BSrE sesuai hasil pemeriksaan ini.</span>
         </label>
-        <p class="small muted">Centang hanya jika tindakan benar-benar sudah diproses. Saat hasil disimpan, pesan Reset, Pembaruan atau Pendaftaran Diproses akan masuk antrean Fonnte otomatis bila sesuai keputusan AMS. Hasil faktual (misalnya WA belum terverifikasi atau SE belum terbit) tetap dikirim otomatis tanpa centang. Tidak perlu membuka WhatsApp lagi untuk pengiriman yang sudah masuk antrean.</p>
+        <p class="ams-confirmation-help" id="ams-confirmation-help">Centang hanya jika tindakan benar-benar sudah diproses. Saat hasil disimpan, pesan Reset, Pembaruan atau Pendaftaran Diproses akan masuk antrean Fonnte otomatis bila sesuai keputusan AMS. Hasil faktual (misalnya WA belum terverifikasi atau SE belum terbit) tetap dikirim otomatis tanpa centang. Tidak perlu membuka WhatsApp lagi untuk pengiriman yang sudah masuk antrean.</p>
         @error ('ams_action_confirmed')
             <p class="small" role="alert">{{ $message }}</p>
         @enderror
-    </div>
+    </section>
 @endif
 <div class="ams-actions">
     <button type="button" class="btn btn-ghost" data-ams-restart hidden>Mulai dari awal</button>

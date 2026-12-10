@@ -176,9 +176,8 @@
     flex: 1 1 110px;
 }
 .tte-compact-workspace .ams-actions {
-    position: sticky;
-    bottom: 12px;
-    z-index: 3;
+    position: static;
+    z-index: auto;
     padding: 12px;
     background: var(--card-bg, #292e37);
     border: 1px solid var(--border, #484e5a);
@@ -205,9 +204,6 @@
 @media (max-width: 720px) {
     .tte-ams-compact-grid {
         grid-template-columns: 1fr;
-    }
-    .tte-compact-workspace .ams-actions {
-        bottom: 6px;
     }
 }
 
@@ -252,5 +248,53 @@
     @media (max-width:860px) {
         .tte-compact-workspace { grid-template-columns:minmax(0,1fr); grid-template-areas:'applicant' 'overview' 'workflow' 'history'; }
         .tte-compact-workspace .ticket-applicant { position:static; }
+    }
+}
+
+/* TTE_UI_HOTFIX_TERMS_AMS_V180 */
+@media screen {
+    #ams-verification-form .ams-confirmation {
+        padding: 16px; background: var(--tte-panel, #fff);
+        color: var(--ink, #253247); border: 1px solid var(--tte-control-border, #8a887e);
+        border-radius: 10px; min-width: 0;
+    }
+    #ams-verification-form .ams-confirmation h3 {
+        margin: 0 0 12px; font-size: 15px; font-weight: 750; color: inherit;
+    }
+    #ams-verification-form .ams-confirmation-choice {
+        display: grid; grid-template-columns: 22px minmax(0,1fr); align-items: start; gap: 12px;
+        padding: 14px; min-height: 48px; border: 1px solid var(--tte-control-border, #8a887e);
+        border-radius: 8px; background: var(--tte-raised, #f4f5f6); color: inherit;
+        font-size: 14px; font-weight: 500; line-height: 1.55; cursor: pointer;
+    }
+    #ams-verification-form #ams-action-confirmed {
+        appearance: auto; width: 22px; height: 22px; min-height: 0; margin: 0;
+        padding: 0; box-shadow: none; accent-color: var(--tte-primary, #17654e); cursor: pointer;
+    }
+    #ams-verification-form .ams-confirmation-choice:has(input:checked) {
+        background: #e1ebdb; color: #23452d; border-color: #527148;
+    }
+    html[data-theme='dark'] #ams-verification-form .ams-confirmation {
+        color: var(--catalog-text); background: var(--catalog-panel);
+    }
+    html[data-theme='dark'] #ams-verification-form .ams-confirmation-choice {
+        background: var(--catalog-raised);
+    }
+    html[data-theme='dark'] #ams-verification-form .ams-confirmation-choice:has(input:checked) {
+        background: #233c57; color: #e1e9ff; border-color: #a5b4fc;
+    }
+    #ams-verification-form .ams-confirmation-choice:focus-within {
+        outline: 2px solid var(--tte-focus-ring, #435237); outline-offset: 3px;
+    }
+    #ams-verification-form .ams-confirmation-help {
+        margin: 12px 0 0; color: inherit; font-size: 12px; line-height: 1.65;
+    }
+    #ams-verification-form .ams-actions {
+        position: static; inset: auto; z-index: auto; margin-top: 16px;
+        justify-content: flex-end; gap: 10px;
+    }
+    #ams-verification-form .ams-actions [hidden] { display: none !important; }
+    @media (max-width: 540px) {
+        #ams-verification-form .ams-actions .btn { flex: 1 1 100%; }
     }
 }

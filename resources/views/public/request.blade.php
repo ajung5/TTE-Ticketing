@@ -270,16 +270,25 @@
                         <h2 id="terms-title" class="terms-title">Syarat dan Ketentuan</h2>
                         <div class="terms-divider"></div>
                         <p class="terms-intro">Kami menghargai privasi Anda dan berkomitmen untuk melindungi data pribadi yang Anda berikan kepada kami. <span class="required-mark">*</span></p>
-                        <div
-                            class="terms-content"
-                            id="terms-content"
-                            aria-describedby="terms-read-status"
-                            tabindex="0"
-                            role="region"
-                            aria-label="Isi syarat dan ketentuan">
-                            @include ('public.terms')
-                        </div>
-                        <p id="terms-read-status" class="terms-read-status" role="status" aria-live="polite">Gulir isi Syarat dan Ketentuan sampai akhir untuk mengaktifkan persetujuan.</p>
+                        {{-- TTE_UI_HOTFIX_TERMS_AMS_V180 --}}
+                        <button type="button" id="terms-open" class="btn terms-open"
+                            aria-haspopup="dialog" aria-controls="terms-dialog">Baca Syarat dan Ketentuan</button>
+                        <p id="terms-read-status" class="terms-read-status" role="status" aria-live="polite">Buka Syarat dan Ketentuan, lalu gulir sampai akhir untuk mengaktifkan persetujuan.</p>
+                        <dialog id="terms-dialog" class="terms-dialog" aria-labelledby="terms-dialog-title">
+                            <header class="terms-dialog-header">
+                                <h2 id="terms-dialog-title">Syarat dan Ketentuan</h2>
+                                <button type="button" id="terms-close" class="btn terms-close" aria-label="Tutup Syarat dan Ketentuan">Tutup</button>
+                            </header>
+                            <div class="terms-content" id="terms-content" tabindex="0" autofocus
+                                role="region" aria-label="Isi syarat dan ketentuan"
+                                aria-describedby="terms-modal-status">
+                                @include ('public.terms')
+                            </div>
+                            <footer class="terms-dialog-footer">
+                                <p id="terms-modal-status" role="status" aria-live="polite">Gulir isi Syarat dan Ketentuan sampai akhir.</p>
+                                <button type="button" id="terms-done" class="btn terms-done" disabled>Selesai membaca</button>
+                            </footer>
+                        </dialog>
                         <noscript><p>Aktifkan JavaScript untuk membaca dan menyetujui Syarat dan Ketentuan.</p></noscript>
                         <label class="public-check terms-agreement">
                             <input
