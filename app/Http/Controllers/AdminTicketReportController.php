@@ -44,6 +44,7 @@ class AdminTicketReportController extends Controller {
             'layanan' => ['nullable', Rule::in(['Reset Passphrase', 'Pembaruan', 'Pendaftaran'])],
             'verifier' => ['nullable', 'integer', 'min:1'],
             'display' => ['nullable', Rule::in(['compact', 'full'])],
+            'per_page' => ['nullable', 'integer', Rule::in([10, 20, 50, 100])],
             'closure' => ['nullable', Rule::in(['manual', 'automatic', 'historical'])],
         ]);
         $mode = $data['mode'] ?? 'month';
@@ -80,7 +81,7 @@ class AdminTicketReportController extends Controller {
         }
         $filters['status'] = $data['status'] ?? '';
         $filters += array_filter(
-            \Illuminate\Support\Arr::only($data, ['q', 'opd', 'layanan', 'verifier', 'display', 'closure']),
+            \Illuminate\Support\Arr::only($data, ['q', 'opd', 'layanan', 'verifier', 'display', 'closure', 'per_page']),
             static fn($value) => $value !== null && $value !== '',
         );
         return [$from->utc(), $to->addDay()->utc(), $filters, $label];
@@ -217,7 +218,7 @@ class AdminTicketReportController extends Controller {
             ->with('claimant:id,name,initials')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate((int) ($filters['per_page'] ?? 20))
             ->withQueryString()
             ->fragment('tte-report-details');
         return response()

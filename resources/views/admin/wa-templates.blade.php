@@ -1,5 +1,8 @@
 @extends ('layouts.app')
 @section ('title', 'Preset WhatsApp')
+@push ('page-styles')
+    <link rel="stylesheet" href="{{ \App\Support\VersionedAsset::url('admin-overview/preset-report.css') }}" />
+@endpush
 @section ('content')
     <div class="page-heading">
         <div>
@@ -33,11 +36,18 @@
     <div class="tte-notification-center">
         <nav class="card tte-preset-nav" aria-label="Daftar preset" data-preset-nav hidden>
             @foreach ($presetGroups as $group => $events)
-                <div data-preset-nav-group="{{ $group }}"><strong>{{ $group }}</strong>
-                @foreach ($events as $code)
-                    <button type="button" class="btn btn-ghost tte-preset-nav-button" data-preset-select="{{ $code }}" data-preset-group="{{ $group }}" aria-pressed="{{ $selectedPreset === $code ? 'true' : 'false' }}">{{ \App\Models\WaMessageTemplate::EVENTS[$code] }}</button>
-                @endforeach
-                </div>
+                <details class="tte-preset-group" name="tte-wa-group" data-preset-nav-group="{{ $group }}" @if(in_array($selectedPreset, $events, true)) open @endif>
+                    <summary class="tte-preset-group-summary">
+                        <strong>{{ $group }}</strong>
+                        <span class="tte-preset-group-count">{{ count($events) }}</span>
+                        <svg class="tte-preset-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <div class="tte-preset-group-items">
+                        @foreach ($events as $code)
+                            <button type="button" class="btn btn-ghost tte-preset-nav-button" data-preset-select="{{ $code }}" data-preset-group="{{ $group }}" aria-pressed="{{ $selectedPreset === $code ? 'true' : 'false' }}">{{ \App\Models\WaMessageTemplate::EVENTS[$code] }}</button>
+                        @endforeach
+                    </div>
+                </details>
             @endforeach
         </nav>
         <section class="stack">
@@ -153,15 +163,31 @@
                                 <button class="btn btn-primary" type="submit">Simpan Preset</button>
                             </div>
                         </form>
-                        <details class="mt">
-                            <summary>Uji pengiriman preset tersimpan (opsional)</summary>
-                            <form method="post" action="{{ route('admin.templates.test', $template) }}" class="stack mt">
+                        <details class="tte-preset-test">
+                            <summary class="tte-preset-test-summary">
+                                <div>
+                                    <strong>Uji pengiriman preset tersimpan (opsional)</strong>
+                                    <span class="small muted">Kirim satu pesan nyata ke nomor uji yang Anda kuasai.</span>
+                                </div>
+                                <svg class="tte-preset-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <form method="post" action="{{ route('admin.templates.test', $template) }}" class="tte-preset-test-form">
                                 @csrf
                                 <input type="hidden" name="return_preset" value="{{ $eventCode }}" />
-                                <label>Nomor WhatsApp uji (628...) <input type="tel" name="to" required pattern="628[0-9]{8,12}" maxlength="15" autocomplete="off" /></label>
-                                <label><input type="checkbox" name="confirm_test" value="1" required /> Saya menguasai nomor uji dan memahami satu pesan nyata akan dikirim. Gunakan preset tersimpan, bukan draft.</label>
-                                <p class="small muted">Placeholder memakai data contoh; periksa teks literal preset sebelum mengirim. Tautan placeholder survei/permohonan fiktif. Jangan gunakan nomor pemohon. Maksimal 3 permintaan dalam 5 menit.</p>
-                                <button type="submit" class="btn btn-outline">Kirim satu pesan uji</button>
+                                <label class="tte-preset-test-phone" for="preset-test-to-{{ $eventCode }}">Nomor WhatsApp uji (628...)
+                                    <input id="preset-test-to-{{ $eventCode }}" type="tel" name="to" required pattern="628[0-9]{8,12}" maxlength="15" autocomplete="off" inputmode="tel" placeholder="628xxxxxxxxxx" />
+                                </label>
+                                <div class="tte-preset-test-note">
+                                    <strong>Gunakan nomor uji, bukan nomor pemohon.</strong>
+                                    <p class="small muted">Placeholder memakai data contoh dan tautan fiktif. Periksa teks literal preset sebelum mengirim. Maksimal 3 permintaan dalam 5 menit.</p>
+                                </div>
+                                <label class="tte-preset-test-confirm" for="preset-test-confirm-{{ $eventCode }}">
+                                    <input id="preset-test-confirm-{{ $eventCode }}" type="checkbox" name="confirm_test" value="1" required />
+                                    <span>Saya menguasai nomor uji dan memahami satu pesan nyata akan dikirim menggunakan preset tersimpan, bukan draft.</span>
+                                </label>
+                                <div class="tte-preset-test-actions">
+                                    <button type="submit" class="btn btn-outline">Kirim satu pesan uji</button>
+                                </div>
                             </form>
                         </details>
                     @else

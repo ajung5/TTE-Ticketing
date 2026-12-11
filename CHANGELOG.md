@@ -8,6 +8,18 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.12.1] - 2026-12-11
+
+**Preset & Report Refinement**
+
+### Diubah
+- Accordion grup preset WhatsApp membuka hanya satu grup; editor, pencarian, kategori, dan draft dipertahankan.
+- Form uji pengiriman memiliki padding, peringatan, dan checkbox sejajar.
+- Tabel rincian tiket mendukung 10/20/50/100 baris per halaman, indikator rentang, serta filter yang tetap berlaku saat pagination.
+
+### Kompatibilitas
+- Ekspor CSV tetap mencakup semua data sesuai filter; tidak mengubah logika pengiriman pesan, workflow tiket, skema atau dependensi.
+
 ## [1.12.0] - 2026-12-11
 
 **Survey Export & Layout Refinement**

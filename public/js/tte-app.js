@@ -590,6 +590,7 @@ document.addEventListener('submit', (event) => {
     if (!root || !toolbar) return;
     const nav = root.querySelector('[data-preset-nav]');
     const buttons = [...nav.querySelectorAll('[data-preset-select]')];
+    const groups = [...nav.querySelectorAll('[data-preset-nav-group]')];
     const panels = [...root.querySelectorAll('[data-preset-code]')];
     const search = toolbar.querySelector('[data-preset-search]');
     const category = toolbar.querySelector('[data-preset-category]');
@@ -600,6 +601,11 @@ document.addEventListener('submit', (event) => {
         active = code;
         panels.forEach(p => { p.open = p.dataset.presetCode === code; });
         buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.presetSelect === code)));
+        const selected = buttons.find(b => b.dataset.presetSelect === code);
+        groups.forEach(g => {
+            const shouldOpen = !!selected && g.contains(selected);
+            if (g.open !== shouldOpen) g.open = shouldOpen;
+        });
     }
     function filter() {
         const q = search.value.trim().toLowerCase();
@@ -607,7 +613,11 @@ document.addEventListener('submit', (event) => {
         nav.querySelectorAll('[data-preset-nav-group]').forEach(g => { g.hidden = ![...g.querySelectorAll('button')].some(b => !b.hidden); });
         const visible = buttons.filter(b => !b.hidden);
         toolbar.querySelector('[data-preset-empty]').hidden = visible.length !== 0;
-        if (visible.length && !visible.some(b => b.dataset.presetSelect === active)) select(visible[0].dataset.presetSelect);
+        if (visible.length) {
+            select(visible.some(b => b.dataset.presetSelect === active) ? active : visible[0].dataset.presetSelect);
+        } else {
+            groups.forEach(g => { g.open = false; });
+        }
     }
     panels.forEach(p => {
         const editor = p.querySelector('textarea[name="body"]');
@@ -632,6 +642,12 @@ document.addEventListener('submit', (event) => {
         p.querySelector('summary')?.addEventListener('click', e => { if (root.classList.contains('is-enhanced')) e.preventDefault(); });
         update();
     });
+    groups.forEach(g => g.addEventListener('toggle', () => {
+        if (!g.open || g.hidden) return;
+        groups.forEach(other => { if (other !== g && other.open) other.open = false; });
+        const visible = buttons.filter(b => g.contains(b) && !b.hidden);
+        if (visible.length && !visible.some(b => b.dataset.presetSelect === active)) select(visible[0].dataset.presetSelect);
+    }));
     buttons.forEach(b => b.addEventListener('click', () => select(b.dataset.presetSelect)));
     search.addEventListener('input', filter); category.addEventListener('change', filter);
     window.addEventListener('beforeunload', event => { if (dirty.size) { event.preventDefault(); event.returnValue = ''; } });

@@ -1,5 +1,8 @@
 @extends ('layouts.app')
 @section ('title', 'Laporan Tiket')
+@push ('page-styles')
+    <link rel="stylesheet" href="{{ \App\Support\VersionedAsset::url('admin-overview/preset-report.css') }}" />
+@endpush
 @section ('content')
     <style>
         .report-page {
@@ -471,6 +474,7 @@
                 <button type="submit" class="btn btn-primary report-action">
                     Tampilkan Laporan
                 </button>
+                <input type="hidden" name="per_page" value="{{ $tickets->perPage() }}" />
             </form>
             <p class="report-period-note" id="report-status-help">Filter status berlaku untuk rincian tiket dan unduhan CSV. Pencarian, OPD, layanan, dan verifikator juga membatasi keduanya. Ringkasan serta tabel rekap tetap menampilkan semua status dalam periode.</p>
         </section>
@@ -755,8 +759,25 @@
             <p class="report-period-note">Status rincian: <strong>{{
                 $statusLabels[$filters['status']] ??
                     'Semua Status'
-            }}</strong>. Menampilkan 20 baris per halaman. <strong>Unduh CSV Lengkap</strong> memuat seluruh baris sesuai periode dan filter rincian, termasuk halaman berikutnya. NIK, email, dan nomor WA tidak dimasukkan dalam laporan.</p>
-            <div class="table-scroll">
+            }}</strong>. Menampilkan {{ $tickets->perPage() }} baris per halaman. <strong>Unduh CSV Lengkap</strong> memuat seluruh baris sesuai periode dan filter rincian, termasuk halaman berikutnya. NIK, email, dan nomor WA tidak dimasukkan dalam laporan.</p>
+            <div class="tte-report-table-controls">
+                <form method="get" action="{{ route('admin.reports.tickets.index') }}#tte-report-details" class="tte-report-page-size">
+                    @foreach (\Illuminate\Support\Arr::except($filters, ['per_page', 'page']) as $key => $value)
+                        <input type="hidden" name="{{ $key }}" value="{{ $value }}" />
+                    @endforeach
+                    <label for="report-per-page">Tampilkan
+                        <select id="report-per-page" name="per_page">
+                            @foreach ([10, 20, 50, 100] as $size)
+                                <option value="{{ $size }}" @selected($tickets->perPage() === $size)>{{ $size }}</option>
+                            @endforeach
+                        </select>
+                        baris
+                    </label>
+                    <button type="submit" class="btn btn-outline">Terapkan</button>
+                </form>
+                <p class="small muted" id="tte-report-range">Menampilkan {{ $tickets->firstItem() ?? 0 }}–{{ $tickets->lastItem() ?? 0 }} dari {{ number_format($tickets->total(), 0, ',', '.') }} tiket</p>
+            </div>
+            <div class="table-scroll tte-report-detail-scroll" tabindex="0" role="region" aria-label="Tabel rincian tiket masuk">
                 <table
                     @class ([ 'report-table', 'report-compact' => ($filters['display'] ?? 'compact') === 'compact' ])>
                     <thead>
@@ -831,7 +852,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="pagination">{{ $tickets->links() }}</div>
+            <div class="pagination tte-report-detail-pagination">{{ $tickets->onEachSide(1)->links() }}</div>
         </section>
     </div>
     <script>

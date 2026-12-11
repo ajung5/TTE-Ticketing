@@ -1,0 +1,172 @@
+/* Admin preset groups and report detail controls. Scoped to their own pages. */
+.tte-preset-nav .tte-preset-group {
+    display: block;
+    border: 1px solid var(--line, var(--catalog-border, #d1c9ba));
+    border-radius: 10px;
+    overflow: hidden;
+}
+.tte-preset-nav .tte-preset-group[hidden] {
+    display: none !important;
+}
+.tte-preset-group-summary,
+.tte-preset-test-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+    padding: 12px;
+    min-width: 0;
+}
+.tte-preset-group-summary::-webkit-details-marker,
+.tte-preset-test-summary::-webkit-details-marker {
+    display: none;
+}
+.tte-preset-group-summary strong {
+    flex: 1;
+    min-width: 0;
+}
+.tte-preset-group-count {
+    font-size: 12px;
+    color: var(--tte-readable-muted, var(--catalog-muted, #525b4e));
+}
+.tte-preset-chevron {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.tte-preset-group[open] > .tte-preset-group-summary .tte-preset-chevron,
+.tte-preset-test[open] > .tte-preset-test-summary .tte-preset-chevron {
+    transform: rotate(180deg);
+}
+.tte-preset-group[open] > .tte-preset-group-summary {
+    background: var(--tte-raised, #eee9df);
+}
+.tte-preset-group-items {
+    display: grid;
+    gap: 5px;
+    padding: 8px;
+}
+.tte-preset-group:not([open]) > .tte-preset-group-items {
+    display: none;
+}
+.tte-preset-group .tte-preset-nav-button {
+    padding: 9px 10px;
+    border-radius: 7px;
+}
+.tte-preset-group .tte-preset-nav-button[aria-pressed='true'] {
+    background: var(--tte-primary, #536442);
+    color: #fff !important;
+    border-color: transparent;
+}
+.tte-preset-test {
+    margin: 18px 0 2px;
+    border: 1px solid var(--line, var(--catalog-border, #d1c9ba));
+    background: var(--tte-raised, #eee9df);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.tte-preset-test-summary {
+    justify-content: space-between;
+    padding: 14px 16px;
+}
+.tte-preset-test-summary strong,
+.tte-preset-test-summary span {
+    display: block;
+}
+.tte-preset-test-summary span {
+    margin-top: 4px;
+}
+.tte-preset-test-form {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border-top: 1px solid var(--line, var(--catalog-border, #d1c9ba));
+    background: var(--tte-panel, #f7f2eb);
+}
+.tte-preset-test .tte-preset-test-phone {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+}
+.tte-preset-test .tte-preset-test-phone input {
+    width: 100%;
+    max-width: 420px;
+}
+.tte-preset-test-note {
+    border: 1px solid var(--line, var(--catalog-border, #d1c9ba));
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: var(--tte-raised, #eee9df);
+}
+.tte-preset-test-note p {
+    margin: 4px 0 0;
+}
+.tte-preset-test .tte-preset-test-confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--line, var(--catalog-border, #d1c9ba));
+    border-radius: 8px;
+    cursor: pointer;
+}
+html[data-theme] .tte-preset-test .tte-preset-test-confirm input[type='checkbox'] {
+    width: 18px !important;
+    height: 18px !important;
+    min-height: 18px !important;
+    min-width: 18px !important;
+    flex: 0 0 18px;
+    margin: 2px 0 0 !important;
+    padding: 0;
+    accent-color: var(--tte-primary, #536442);
+}
+.tte-preset-test-confirm span {
+    min-width: 0;
+    line-height: 1.5;
+}
+.tte-preset-test-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+.tte-report-table-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+}
+.tte-report-page-size,
+.tte-report-page-size label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+.tte-report-page-size select {
+    width: auto;
+    min-width: 72px;
+    min-height: 36px;
+}
+.tte-report-table-controls p {
+    margin: 0;
+}
+.tte-report-detail-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+.tte-report-detail-pagination {
+    margin-top: 14px;
+}
+@media (max-width: 600px) {
+    .tte-preset-test-summary,
+    .tte-preset-test-form {
+        padding: 12px;
+    }
+    .tte-preset-test-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
