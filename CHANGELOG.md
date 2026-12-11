@@ -8,6 +8,16 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.12.3] - 2026-12-11
+
+### Ditambahkan
+- Edit profil pimpinan khusus admin melalui modal: nama, email, inisial, validasi unik dan audit log.
+- Pengamanan perubahan email dengan invalidasi token reset dan remember token, serta sesi database apabila digunakan.
+- Regression test perubahan profil dan batas otorisasi.
+
+### Kompatibilitas
+- Tidak mengubah password, role, alur tiket, migration atau dependensi.
+
 ## [1.12.2] - 2026-12-11
 
 ### Diperbaiki

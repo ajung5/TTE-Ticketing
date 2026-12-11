@@ -16,7 +16,7 @@ class LeaderManagementController extends Controller {
         abort_unless(
             $request->user()?->isAdmin(),
             403,
-            'Hanya admin yang dapat menambahkan akun pimpinan.',
+            'Hanya admin yang dapat mengelola akun pimpinan.',
         );
     }
 
@@ -79,5 +79,62 @@ class LeaderManagementController extends Controller {
                 'success',
                 'Akun pimpinan berhasil ditambahkan. Pimpinan dapat login untuk melihat dashboard dan mengelola profilnya.',
             );
+    }
+
+    public function update(Request $request, User $leader): RedirectResponse {
+        $this->authorizeAdmin($request);
+        abort_unless($leader->isLeader(), 404, 'Akun pimpinan tidak ditemukan.');
+
+        $request->merge([
+            '_leader_edit_id' => $leader->id,
+            'name' => is_string($request->input('name')) ? trim($request->input('name')) : $request->input('name'),
+            'email' => is_string($request->input('email')) ? Str::lower(trim($request->input('email'))) : $request->input('email'),
+        ]);
+        if (is_string($request->input('initials'))) {
+            $request->merge(['initials' => trim($request->input('initials')) ?: null]);
+        }
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:160'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($leader->id)],
+            'initials' => ['nullable', 'string', 'max:12', 'regex:/\A[^\p{C}\p{Zl}\p{Zp}]+\z/u'],
+        ], [
+            'email.unique' => 'Email ini sudah digunakan akun lain, termasuk akun nonaktif.',
+            'initials.regex' => 'Inisial tidak boleh mengandung karakter kontrol atau baris baru.',
+        ]);
+
+        DB::transaction(function () use ($request, $leader, $data): void {
+            $account = User::whereKey($leader->id)->where('role', 'leader')->lockForUpdate()->firstOrFail();
+            $oldEmail = $account->email;
+            $emailChanged = $oldEmail !== $data['email'];
+
+            // Only profile fields may be changed here; never accept role or password.
+            $account->fill($data);
+            if ($emailChanged) {
+                $account->email_verified_at = null;
+                $account->remember_token = Str::random(60);
+            }
+            $account->save();
+
+            if ($emailChanged) {
+                DB::table('password_reset_tokens')->whereIn('email', [$oldEmail, $account->email])->delete();
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table', 'sessions'))->where('user_id', $account->id)->delete();
+                }
+            }
+
+            DB::table('audit_logs')->insert([
+                'actor_id' => $request->user()->id,
+                'action' => 'admin_updated_leader',
+                'target_type' => 'user',
+                'target_id' => $account->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        $page = max(1, $request->integer('page', 1));
+        return redirect()
+            ->route('admin.leaders.index', $page > 1 ? ['page' => $page] : [])
+            ->with('success', 'Profil pimpinan berhasil diperbarui.');
     }
 }

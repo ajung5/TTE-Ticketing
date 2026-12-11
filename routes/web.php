@@ -205,6 +205,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/pimpinan', [LeaderManagementController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('admin.leaders.store');
+    Route::put('/admin/pimpinan/{leader}', [LeaderManagementController::class, 'update'])
+        ->middleware('throttle:20,1')
+        ->name('admin.leaders.update');
     Route::get('/admin/verifiers', [VerifierManagementController::class, 'index'])->name(
         'admin.verifiers.index',
     );
