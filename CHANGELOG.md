@@ -8,6 +8,15 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.12.4] - 2026-12-11
+
+### Ditambahkan
+- Perubahan password pimpinan oleh admin, opsional dan wajib dikonfirmasi jika diisi.
+- Invalidasi token reset, remember token dan sesi database saat password berubah; audit log serta regression test.
+
+### Kompatibilitas
+- Password lama tetap jika kolom kosong; role, alur tiket, skema dan dependensi tidak berubah.
+
 ## [1.12.3] - 2026-12-11
 
 ### Ditambahkan

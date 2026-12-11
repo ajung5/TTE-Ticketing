@@ -96,6 +96,7 @@ class LeaderManagementController extends Controller {
         $data = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:160'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($leader->id)],
+            'password' => ['nullable', 'required_with:password_confirmation', 'string', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
             'initials' => ['nullable', 'string', 'max:12', 'regex:/\A[^\p{C}\p{Zl}\p{Zp}]+\z/u'],
         ], [
             'email.unique' => 'Email ini sudah digunakan akun lain, termasuk akun nonaktif.',
@@ -107,15 +108,21 @@ class LeaderManagementController extends Controller {
             $oldEmail = $account->email;
             $emailChanged = $oldEmail !== $data['email'];
 
-            // Only profile fields may be changed here; never accept role or password.
-            $account->fill($data);
+            $passwordChanged = isset($data['password']) && $data['password'] !== '';
+            // Explicit allowlist; role and other account attributes are never accepted.
+            $account->fill(\Illuminate\Support\Arr::only($data, ['name', 'email', 'initials']));
+            if ($passwordChanged) {
+                $account->password = $data['password']; // hashed by the User model cast
+            }
             if ($emailChanged) {
                 $account->email_verified_at = null;
+            }
+            if ($emailChanged || $passwordChanged) {
                 $account->remember_token = Str::random(60);
             }
             $account->save();
 
-            if ($emailChanged) {
+            if ($emailChanged || $passwordChanged) {
                 DB::table('password_reset_tokens')->whereIn('email', [$oldEmail, $account->email])->delete();
                 if (config('session.driver') === 'database') {
                     DB::table(config('session.table', 'sessions'))->where('user_id', $account->id)->delete();
@@ -124,7 +131,7 @@ class LeaderManagementController extends Controller {
 
             DB::table('audit_logs')->insert([
                 'actor_id' => $request->user()->id,
-                'action' => 'admin_updated_leader',
+                'action' => $passwordChanged ? 'admin_changed_leader_password' : 'admin_updated_leader',
                 'target_type' => 'user',
                 'target_id' => $account->id,
                 'created_at' => now(),
@@ -135,6 +142,6 @@ class LeaderManagementController extends Controller {
         $page = max(1, $request->integer('page', 1));
         return redirect()
             ->route('admin.leaders.index', $page > 1 ? ['page' => $page] : [])
-            ->with('success', 'Profil pimpinan berhasil diperbarui.');
+            ->with('success', !empty($data['password']) ? 'Profil pimpinan berhasil diperbarui dan password diganti.' : 'Profil pimpinan berhasil diperbarui.');
     }
 }

@@ -136,7 +136,19 @@
                         @if($editing) @error('initials') <span class="small" role="alert">{{ $message }}</span> @enderror @endif
                     </label>
                 </div>
-                <p class="small muted">Password dan hak akses tidak berubah. Jika email diubah, akun menggunakan email baru saat login dan tautan reset lama dibatalkan.</p>
+                <p class="small muted">Kosongkan kedua kolom password jika hanya mengubah profil. Password baru minimal 12 karakter, dengan huruf besar, huruf kecil, angka, dan simbol.</p>
+                <div class="tte-leader-form-grid">
+                    <label for="edit-leader-password-{{ $leader->id }}">Password baru (opsional)
+                        <input id="edit-leader-password-{{ $leader->id }}" type="password" name="password"
+                            minlength="12" autocomplete="new-password" placeholder="Kosongkan jika tidak diganti" />
+                        @if($editing) @error('password') <span class="small" role="alert">{{ $message }}</span> @enderror @endif
+                    </label>
+                    <label for="edit-leader-password-confirmation-{{ $leader->id }}">Konfirmasi password baru
+                        <input id="edit-leader-password-confirmation-{{ $leader->id }}" type="password" name="password_confirmation"
+                            minlength="12" autocomplete="new-password" />
+                    </label>
+                </div>
+                <p class="small muted">Hak akses tetap. Jika email atau password diubah, token login tersimpan dan tautan reset lama dibatalkan.</p>
                 <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
             </form>
         </dialog>

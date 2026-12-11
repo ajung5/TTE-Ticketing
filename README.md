@@ -4,9 +4,15 @@
 
 Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direktori email dinas dari Google Sheets, antrean **self-claim**, pemeriksaan manual AMS BSrE, komunikasi WhatsApp Web (desktop) / aplikasi WhatsApp native (mobile), email pemberitahuan ke inbox operasional, tanda terima otomatis WhatsApp Fonnte + SMTP untuk pemohon, tracking publik, dashboard pimpinan, laporan, dan survei kepuasan layanan. Tampilan admin/verifikator menggunakan panel **Tindakan Berikutnya**, Monitoring & Audit Center *read-only*, serta footer copyright dan versi aplikasi yang konsisten.
 
-> Dokumentasi disiapkan untuk **v1.12.3 — 11 Desember 2026 (Leader Profile Management)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
+> Dokumentasi disiapkan untuk **v1.12.4 — 11 Desember 2026 (Leader Password Management)**. Status deployment dan kelulusan UAT perlu diverifikasi sebelum rilis production.
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
+
+<!-- TTE_RELEASE_1_12_4 -->
+## Baru pada v1.12.4 — Leader Password Management
+
+- Admin dapat mengganti password pimpinan secara opsional melalui Edit Profil, dengan konfirmasi dan kebijakan password yang sama seperti pembuatan akun.
+- Password di-hash; remember token dan token reset lama dibatalkan, sesi database akun dihapus apabila driver database digunakan. Audit log mencatat perubahan tanpa menyimpan password.
 
 <!-- TTE_RELEASE_1_12_3 -->
 ## Baru pada v1.12.3 — Leader Profile Management
@@ -109,7 +115,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 
 ## Versi rilis, perubahan fitur, dan perbaikan bug
 
-Versi aplikasi adalah **v1.12.3**. Footer menampilkan versi dari [file `VERSION`](VERSION).
+Versi aplikasi adalah **v1.12.4**. Footer menampilkan versi dari [file `VERSION`](VERSION).
 
 | Perubahan sejak v1.3.0 | Cara menggunakan |
 | --- | --- |

@@ -3,6 +3,7 @@
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
@@ -17,7 +18,7 @@ it('allows administrators to edit leader profile only and records an audit event
         ->assertSee('Edit Profil')->assertSee('tte-edit-leader-' . $leader->id);
     $this->put(route('admin.leaders.update', $leader), [
         'name' => ' Pimpinan Baru ', 'email' => 'UPPER@example.test', 'initials' => 'PB',
-        'role' => 'admin', 'password' => 'IgnoredPassword123!',
+        'role' => 'admin', 'password' => null, 'password_confirmation' => null,
     ])->assertRedirect(route('admin.leaders.index'));
 
     $leader->refresh();
@@ -49,4 +50,30 @@ it('rejects unauthorized edits, non-leader targets, and emails used by inactive 
     $this->from(route('admin.leaders.index'))->put($url, $data)
         ->assertRedirect(route('admin.leaders.index'))->assertSessionHasErrors('email');
     $this->assertDatabaseHas('users', ['id' => $leader->id, 'email' => $leader->email]);
+});
+
+it('allows admin to replace a leader password with confirmation and invalidates old reset tokens', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $leader = User::factory()->create(['role' => 'leader', 'remember_token' => 'old-token']);
+    $oldHash = $leader->password;
+    $url = route('admin.leaders.update', $leader);
+    $data = ['name' => $leader->name, 'email' => $leader->email];
+    DB::table('password_reset_tokens')->insert(['email' => $leader->email, 'token' => 'reset-token', 'created_at' => now()]);
+    $this->actingAs($admin)->from(route('admin.leaders.index'))
+        ->put($url, $data + ['password' => 'Weak', 'password_confirmation' => 'Weak'])
+        ->assertSessionHasErrors('password');
+    $this->put($url, $data + ['password' => 'StrongExample123!', 'password_confirmation' => 'Different123!'])
+        ->assertSessionHasErrors('password');
+    $this->put($url, $data + ['password_confirmation' => 'StrongExample123!'])
+        ->assertSessionHasErrors('password');
+    expect($leader->fresh()->password)->toBe($oldHash);
+    $this->put($url, $data + ['password' => 'StrongExample123!', 'password_confirmation' => 'StrongExample123!'])
+        ->assertRedirect(route('admin.leaders.index'));
+    $leader->refresh();
+    expect(Hash::check('StrongExample123!', $leader->password))->toBeTrue()
+        ->and($leader->password)->not->toBe($oldHash)
+        ->and($leader->remember_token)->not->toBe('old-token')
+        ->and($leader->role)->toBe('leader');
+    $this->assertDatabaseMissing('password_reset_tokens', ['email' => $leader->email]);
+    $this->assertDatabaseHas('audit_logs', ['actor_id' => $admin->id, 'action' => 'admin_changed_leader_password', 'target_id' => $leader->id]);
 });
