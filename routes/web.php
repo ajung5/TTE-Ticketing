@@ -181,6 +181,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/survei', [AdminSurveyController::class, 'index'])->name(
         'admin.surveys.index',
     );
+    Route::post('/admin/survei/export', [AdminSurveyController::class, 'export'])
+        ->middleware('throttle:5,1')
+        ->name('admin.surveys.export');
     Route::get('/admin/laporan-tiket', [AdminTicketReportController::class, 'index'])->name(
         'admin.reports.tickets.index',
     );

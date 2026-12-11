@@ -8,6 +8,22 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.12.0] - 2026-12-11
+
+**Survey Export & Layout Refinement**
+
+### Ditambahkan
+- Ekspor CSV seluruh respons survei, khusus Admin, POST/CSRF, rate limit dan audit log; UTF-8 BOM serta proteksi formula spreadsheet.
+- Regression test ekspor, otorisasi, dan perapian Statistik Layanan.
+
+### Diubah
+- Jarak kartu Dashboard, Statistik Layanan dan Hasil Survei konsisten.
+- Tombol pengalihan tiket memiliki jarak dari tabel verifikator.
+- Card Pusat Pengaturan dihapus dari Statistik Layanan; menu pengaturan tetap tersedia.
+
+### Kompatibilitas
+- Tanpa migration, dependensi atau perubahan alur tiket.
+
 ## [1.11.0] - 2026-12-11
 
 **Admin Dashboard & Statistics**

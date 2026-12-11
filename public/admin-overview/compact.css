@@ -1,0 +1,18 @@
+/* Compact admin-only analytics pages; do not affect public or verifier layouts. */
+.tte-admin-compact{display:grid;gap:12px;min-width:0}
+.tte-admin-compact>.card,.tte-admin-compact>.stat-grid,.tte-admin-compact>.page-heading,.tte-admin-compact>.tte-queue-tabs,.tte-admin-compact>.tte-ux-lifetime-label{margin:0}
+.tte-admin-compact .stat-grid,.tte-admin-compact .tte-ux-period-grid{gap:12px}
+.tte-admin-compact .stat-grid.admin-statistics{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.tte-admin-compact>.card{min-width:0}
+.tte-statistics-page .tte-verifier-transfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 16px}
+.tte-statistics-page .tte-verifier-transfer p{margin:0;flex:1 1 260px}
+.tte-statistics-page .tte-verifier-transfer .btn{margin:0}
+.tte-survey-admin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tte-survey-admin-actions form{margin:0}
+.tte-survey-admin-actions button{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:600px){
+    .tte-survey-admin-actions{width:100%}
+    .tte-survey-admin-actions form,.tte-survey-admin-actions>a{flex:1 1 auto}
+    .tte-survey-admin-actions button{width:100%;justify-content:center}
+    .tte-statistics-page .tte-verifier-transfer .btn{width:100%;justify-content:center}
+}

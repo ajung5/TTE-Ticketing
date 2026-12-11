@@ -1,4 +1,4 @@
-.tte-overview{display:grid;gap:16px;min-width:0;--incoming:#536442;--completed:#285d91}
+.tte-overview{display:grid;gap:12px;min-width:0;--incoming:#536442;--completed:#285d91}
 html[data-theme=dark] .tte-overview{--incoming:#a5b4fc;--completed:#7ce4bd}
 .tte-overview .page-heading{margin-bottom:0}
 .tte-overview-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
