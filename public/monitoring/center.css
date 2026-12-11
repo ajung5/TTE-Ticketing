@@ -5,3 +5,24 @@ html[data-theme=light] .tte-monitor .tte-monitor-tabs .tte-monitor-tab.is-curren
 html[data-theme=light] .tte-monitor .tte-monitor-tabs .tte-monitor-tab.is-current:hover,
 html[data-theme=light] .tte-monitor .tte-monitor-tabs .tte-monitor-tab.is-current:focus-visible {background:#435237;color:#fff!important;text-decoration:none}
 html[data-theme=light] .tte-monitor .tte-monitor-tabs .tte-monitor-tab:focus-visible {outline:2px solid #435237;outline-offset:2px}
+
+
+/* Monitoring table layout: separate export toolbar and keep short badges/actions on one line. */
+.tte-monitor .tte-monitor-table-heading{margin-bottom:16px;align-items:flex-start}
+.tte-monitor .tte-monitor-table-heading p{margin:0}
+.tte-monitor .tte-monitor-table-heading form{margin:0;flex:0 0 auto}
+.tte-monitor .tte-monitor-table td[data-monitor-label="HTTP"],
+.tte-monitor .tte-monitor-table td[data-monitor-label="Level"]{
+    white-space:nowrap;overflow-wrap:normal;word-break:normal;vertical-align:middle
+}
+.tte-monitor .tte-monitor-table td[data-monitor-label="HTTP"] .tte-monitor-badge,
+.tte-monitor .tte-monitor-table td[data-monitor-label="Level"] .tte-monitor-badge{
+    display:inline-flex;align-items:center;white-space:nowrap;overflow-wrap:normal;word-break:normal
+}
+.tte-monitor .tte-monitor-table td:last-child{vertical-align:middle}
+.tte-monitor .tte-monitor-row-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;width:max-content}
+.tte-monitor .tte-monitor-row-actions .btn{
+    flex:0 0 auto;width:auto;min-height:36px;align-items:center;justify-content:center;
+    white-space:nowrap;overflow-wrap:normal;word-break:normal
+}
+.tte-monitor .tte-monitor-table-scroll{overflow-x:auto}
