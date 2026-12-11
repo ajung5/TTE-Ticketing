@@ -39,7 +39,9 @@ it('paginates filtered incoming tickets with a bounded page size without restric
             && $tickets->total() === 23 && $tickets->currentPage() === 2
             && $tickets->count() === 10 && str_contains($tickets->nextPageUrl(), 'per_page=10')
             && str_contains($tickets->nextPageUrl(), 'q=TTE-PAGE-'))
-        ->assertSee('Menampilkan 11–20 dari 23 tiket');
+        ->assertSee('Menampilkan 11–20 dari 23 tiket')
+        ->assertSee('name="per_page" data-auto-page-size', false)
+        ->assertDontSee('>Terapkan</button>', false);
     $this->get(route('admin.reports.tickets.index', array_replace($filters, ['per_page' => 100])))
         ->assertOk()->assertViewHas('tickets', fn ($tickets) => $tickets->perPage() === 100 && $tickets->count() === 23);
     $this->getJson(route('admin.reports.tickets.index', array_replace($filters, ['per_page' => 999])))

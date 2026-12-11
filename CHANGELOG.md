@@ -8,6 +8,12 @@ tidak dengan sendirinya menjadi rilis production.
 
 Belum ada catatan perubahan untuk rilis berikutnya.
 
+## [1.12.2] - 2026-12-11
+
+### Diperbaiki
+- Pilihan jumlah baris Rincian Tiket Masuk memuat ulang tabel otomatis, tanpa tombol Terapkan saat JavaScript aktif. Filter dipertahankan dan halaman kembali ke awal.
+- Tidak mengubah ekspor CSV, filter lainnya, atau alur tiket.
+
 ## [1.12.1] - 2026-12-11
 
 **Preset & Report Refinement**

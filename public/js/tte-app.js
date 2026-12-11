@@ -654,3 +654,12 @@ document.addEventListener('submit', (event) => {
     root.classList.add('is-enhanced'); nav.hidden = false; toolbar.hidden = false;
     select(active); filter();
 })();
+
+/* TTE_AUTO_PAGE_SIZE: opt-in for GET table pagination controls only. */
+document.addEventListener('change', (event) => {
+    const select = event.target;
+    if (!(select instanceof HTMLSelectElement) || !select.hasAttribute('data-auto-page-size')) return;
+    const form = select.form;
+    if (!form || form.method.toLowerCase() !== 'get') return;
+    form.requestSubmit();
+});

@@ -766,14 +766,14 @@
                         <input type="hidden" name="{{ $key }}" value="{{ $value }}" />
                     @endforeach
                     <label for="report-per-page">Tampilkan
-                        <select id="report-per-page" name="per_page">
+                        <select id="report-per-page" name="per_page" data-auto-page-size>
                             @foreach ([10, 20, 50, 100] as $size)
                                 <option value="{{ $size }}" @selected($tickets->perPage() === $size)>{{ $size }}</option>
                             @endforeach
                         </select>
                         baris
                     </label>
-                    <button type="submit" class="btn btn-outline">Terapkan</button>
+                    <noscript><button type="submit" class="btn btn-outline">Muat data</button></noscript>
                 </form>
                 <p class="small muted" id="tte-report-range">Menampilkan {{ $tickets->firstItem() ?? 0 }}–{{ $tickets->lastItem() ?? 0 }} dari {{ number_format($tickets->total(), 0, ',', '.') }} tiket</p>
             </div>
