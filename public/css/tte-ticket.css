@@ -298,3 +298,39 @@
         #ams-verification-form .ams-actions .btn { flex: 1 1 100%; }
     }
 }
+
+/* TTE_AMS_ACTIVATION_CARD_ALIGNMENT */
+#ams-verification-form .tte-ams-compact-grid .ams-field[data-ams-field='activation_status'] {
+    grid-column: 1 / -1;
+    container: tte-activation-status / inline-size;
+}
+#ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    grid-auto-rows: 1fr;
+}
+#ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choice {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: 100%;
+    margin: 0;
+}
+#ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choice span {
+    min-width: 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+@container tte-activation-status (min-width: 280px) {
+    #ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choices:not(:has(input[value='registered_new'])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container tte-activation-status (min-width: 440px) {
+    #ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choices:has(input[value='registered_new']) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+/* END TTE_AMS_ACTIVATION_CARD_ALIGNMENT */
