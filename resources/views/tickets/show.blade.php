@@ -466,6 +466,11 @@
                                 bukan menyatakan SE sudah terbit.
                             </p>
                         </div>
+                    @elseif ($serviceEvent === 'activation_required' && $ticket->activation_status === 'registered_new')
+                        <div class="note-box">
+                            <strong>Akun sudah terdaftar (NEW) — menunggu aktivasi.</strong>
+                            <p>Jangan lakukan pendaftaran ulang. Kirim notifikasi Aktivasi Akun Diperlukan dan konfirmasikan tindak lanjut. Tiket tetap diproses sambil menunggu tindakan pemohon. Jika tautan aktivasi belum diterima, gunakan pengiriman ulang tautan aktivasi setelah melakukan tindakan tersebut di AMS. Periksa ulang melalui tiket yang sama sebelum menyelesaikannya.</p>
+                        </div>
                     @elseif ($serviceEvent === 'certificate_revoked')
                         <div class="note-box">
                             <strong>SE telah dicabut (Revoke).</strong>

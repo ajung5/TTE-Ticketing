@@ -3,7 +3,13 @@
         'activation_status' => [
             '1. Status aktivasi akun pada AMS BSrE',
             'Aktivasi',
-            ['activated' => 'Sudah aktivasi', 'not_activated' => 'Belum aktivasi'],
+            $ticket->layanan === 'Pendaftaran'
+                ? [
+                    'activated' => 'Sudah aktivasi',
+                    'not_activated' => 'Belum terdaftar (pendaftaran baru)',
+                    'registered_new' => 'Sudah terdaftar sebelumnya (NEW), belum aktivasi',
+                ]
+                : ['activated' => 'Sudah aktivasi', 'not_activated' => 'Belum aktivasi'],
         ],
         'wa_verification_status' => [
             '2. Status verifikasi nomor WhatsApp',
@@ -90,6 +96,9 @@
                     </label>
                 @endforeach
             </div>
+            @if ($name === 'activation_status' && $ticket->layanan === 'Pendaftaran')
+                <p class="small muted">Gunakan pilihan NEW jika akun sudah terdaftar sebelum penanganan tiket ini. Jangan mendaftarkan akun yang sama lagi. Pilihan pendaftaran baru tetap digunakan jika verifikator memang harus melakukan pendaftaran pada tiket ini.</p>
+            @endif
             @if ($name === 'service_alignment_status')
                 <p class="small muted">Pilih “Belum sesuai” jika pemohon perlu mengajukan layanan lain.</p>
             @endif

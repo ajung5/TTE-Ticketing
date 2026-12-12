@@ -6,7 +6,11 @@ tidak dengan sendirinya menjadi rilis production.
 
 ## [Unreleased]
 
-Belum ada catatan perubahan untuk rilis berikutnya.
+### Diperbaiki
+- Pendaftaran: bedakan akun belum terdaftar dari akun sudah terdaftar berstatus NEW di AMS BSrE.
+- Akun NEW menggunakan notifikasi Aktivasi Akun Diperlukan; tidak ada klaim pendaftaran ulang, penutupan administratif, atau survei sebelum hasil aktual dikonfirmasi.
+- Pemeriksaan ulang pada tiket yang sama dapat menyelesaikan layanan saat WA terverifikasi dan SE aktif.
+- Statistik akun belum aktivasi mencakup status NEW. Tidak memerlukan migration atau perubahan template tersimpan.
 
 ## [1.12.4] - 2026-12-11
 

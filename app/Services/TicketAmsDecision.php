@@ -11,12 +11,16 @@ trait TicketAmsDecision {
     private function serviceEvent(Ticket $ticket): ?string {
         if (
             !$ticket->wa_checked_at ||
-            !in_array($ticket->activation_status, ['activated', 'not_activated'], true)
+            !in_array($ticket->activation_status, ['activated', 'not_activated', 'registered_new'], true)
         ) {
             return null;
         }
+        if ($ticket->activation_status === 'registered_new') {
+            // Akun sudah terdaftar sebelum tiket ini diproses. Ini fakta AMS, bukan tindakan pendaftaran baru.
+            return 'activation_required';
+        }
         if ($ticket->activation_status === 'not_activated') {
-            // Penerbitan SE tetap berada pada alur Pendaftaran; aktivasi adalah tahap awal.
+            // Pendaftaran pertama mempertahankan alur administratif yang sudah ada.
             return $ticket->layanan === 'Pendaftaran' ? 'registration' : 'activation_required';
         }
         if (!in_array($ticket->wa_verification_status, ['verified', 'unverified'], true)) {
@@ -91,6 +95,7 @@ trait TicketAmsDecision {
         return $this->hadCertificateState($ticket, 'revoked') ||
             $this->hadCertificateState($ticket, 'not_issued') ||
             ($ticket->layanan === 'Pembaruan' && $this->hadCertificateState($ticket, 'expired')) ||
+            ($ticket->layanan === 'Pendaftaran' && $this->hadRegisteredNew($ticket)) ||
             // Akun awalnya belum aktif, kemudian aktivasi selesai dan SE aktif:
             // cukup Tandai Selesai, tanpa notifikasi Reset/Pembaruan tambahan.
             (in_array($ticket->layanan, ['Reset Passphrase', 'Pembaruan'], true) &&
@@ -99,12 +104,24 @@ trait TicketAmsDecision {
 
     /** Riwayat aktivasi nyata pada tiket yang sama; bukan inferensi dari SE aktif. */
     private function hadActivationFollowUp(Ticket $ticket): bool {
-        return $this->hasConfirmedNotice($ticket, 'activation_required') ||
+        return $this->hadRegisteredNew($ticket) ||
+            $this->hasConfirmedNotice($ticket, 'activation_required') ||
             TicketActivity::query()
                 ->where('ticket_id', $ticket->id)
                 ->where('action', 'ams_checked')
                 ->where('note', 'like', '%Aktivasi: not_activated%')
                 ->exists();
+    }
+
+    /** Bukti status NEW pada pemeriksaan sebelum/selama penanganan tiket yang sama. */
+    private function hadRegisteredNew(Ticket $ticket): bool {
+        return TicketActivity::query()
+            ->where('ticket_id', $ticket->id)
+            ->where('action', 'ams_checked')
+            ->where(fn ($query) => $query
+                ->where('note', 'like', 'Pemeriksaan awal; Aktivasi: registered_new;%')
+                ->orWhere('note', 'like', 'Pemeriksaan ulang; Aktivasi: registered_new;%'))
+            ->exists();
     }
 
     private function hadCertificateState(Ticket $ticket, string $status): bool {
@@ -131,6 +148,9 @@ trait TicketAmsDecision {
     }
 
     private function hasOnboardingHistory(Ticket $ticket): bool {
+        if ($this->hadRegisteredNew($ticket)) {
+            return true;
+        }
         if (
             TicketActivity::query()
                 ->where('ticket_id', $ticket->id)
@@ -160,7 +180,7 @@ trait TicketAmsDecision {
 
     private function actualProcess(Ticket $ticket, ?string $event): ?string {
         // Nama notifikasi Pendaftaran Diproses tidak berarti penerbitan sudah dilakukan.
-        if ($ticket->activation_status === 'not_activated') {
+        if (in_array($ticket->activation_status, ['not_activated', 'registered_new'], true)) {
             return 'account_activation';
         }
         return match ($event) {

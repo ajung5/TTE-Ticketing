@@ -393,7 +393,14 @@ class TicketController extends Controller {
     public function verifyWhatsApp(Request $request, Ticket $ticket) {
         $this->owner($request, $ticket);
         $data = $request->validate([
-            'activation_status' => ['required', Rule::in(['activated', 'not_activated'])],
+            'activation_status' => [
+                'required',
+                Rule::in(
+                    $ticket->layanan === 'Pendaftaran'
+                        ? ['activated', 'not_activated', 'registered_new']
+                        : ['activated', 'not_activated'],
+                ),
+            ],
             'wa_verification_status' => ['nullable', Rule::in(['verified', 'unverified'])],
             'certificate_issuance_status' => ['nullable', Rule::in(['issued', 'not_issued'])],
             'certificate_validity_status' => [
@@ -412,7 +419,7 @@ class TicketController extends Controller {
         $validity = $data['certificate_validity_status'] ?? null;
         $alignment = $data['service_alignment_status'] ?? null;
 
-        if ($activation === 'not_activated') {
+        if (in_array($activation, ['not_activated', 'registered_new'], true)) {
             if (
                 $wa === 'verified' ||
                 $issuance !== null ||

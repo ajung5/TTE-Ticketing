@@ -39,7 +39,16 @@
         let next = 'Periksa status aktivasi akun pemohon di AMS.';
         let autoMatch = '';
         let autoService = '';
-        if (account === 'not_activated') {
+        const activationOnly = account === 'registered_new';
+        const actionConfirmation = form.querySelector('input[name="ams_action_confirmed"]');
+        if (actionConfirmation) {
+            actionConfirmation.disabled = activationOnly;
+            actionConfirmation.closest('.ams-confirmation').hidden = activationOnly;
+            if (activationOnly) actionConfirmation.checked = false;
+        }
+        if (activationOnly) {
+            next = 'Akun sudah terdaftar (NEW). Kirim Aktivasi Akun Diperlukan; tidak perlu pendaftaran ulang. Tunggu aktivasi dan periksa ulang AMS pada tiket ini.';
+        } else if (account === 'not_activated') {
             next = registration
                 ? 'Kirim Notifikasi 4 (Pendaftaran Diproses). Konfirmasi pengiriman menyelesaikan penanganan administratif. Pemohon tetap perlu mengaktifkan akun.'
                 : 'Pandu pemohon mengaktifkan akun, lalu periksa ulang pada tiket ini.';

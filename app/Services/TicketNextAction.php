@@ -127,6 +127,15 @@ class TicketNextAction {
                 3,
             );
         }
+        if ($event === 'activation_required' && $ticket->activation_status === 'registered_new') {
+            return $action(
+                'Menunggu aktivasi akun',
+                'Akun sudah terdaftar (NEW). Tidak perlu pendaftaran ulang. Periksa kembali AMS pada tiket ini setelah pemohon mengaktifkan akun.',
+                '#tte-ams-check',
+                'Pemeriksaan ulang',
+                3,
+            );
+        }
         if (in_array($event, ['service_mismatch', 'issuance_required'], true)) {
             return $action(
                 'Tindak lanjuti pengajuan ulang',

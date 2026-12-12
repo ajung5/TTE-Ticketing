@@ -109,6 +109,7 @@ class Ticket extends Model {
         return match ($this->activation_status) {
             'activated' => 'Sudah aktivasi',
             'not_activated' => 'Belum aktivasi',
+            'registered_new' => 'Sudah terdaftar (NEW), belum aktivasi',
             default => 'Belum diperiksa',
         };
     }
@@ -133,6 +134,9 @@ class Ticket extends Model {
     public function getAmsSummaryLabelAttribute(): string {
         if (!$this->wa_checked_at || !$this->activation_status) {
             return 'Belum diperiksa';
+        }
+        if ($this->activation_status === 'registered_new') {
+            return 'Akun sudah terdaftar (NEW), belum aktivasi';
         }
         if ($this->activation_status === 'not_activated') {
             return 'Akun belum aktivasi';

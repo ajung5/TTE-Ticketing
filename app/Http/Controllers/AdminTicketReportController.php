@@ -150,7 +150,7 @@ class AdminTicketReportController extends Controller {
             ->selectRaw(
                 "COUNT(*) as total,
             SUM(CASE WHEN activation_status = 'activated' THEN 1 ELSE 0 END) as activated,
-            SUM(CASE WHEN activation_status = 'not_activated' THEN 1 ELSE 0 END) as not_activated,
+            SUM(CASE WHEN activation_status IN ('not_activated', 'registered_new') THEN 1 ELSE 0 END) as not_activated,
             SUM(CASE WHEN activation_status = 'activated' AND wa_verification_status = 'unverified' THEN 1 ELSE 0 END) as wa_unverified,
             SUM(CASE WHEN activation_status = 'activated' AND wa_verification_status = 'verified' THEN 1 ELSE 0 END) as wa_verified,
             SUM(CASE WHEN certificate_issuance_status = 'not_issued' THEN 1 ELSE 0 END) as not_issued,

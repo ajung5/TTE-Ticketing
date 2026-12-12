@@ -80,6 +80,14 @@ class WhatsAppMessage {
                 'Sertifikat Elektronik dapat dilanjutkan. Setelah aktivasi berhasil, ' .
                 'hubungi petugas untuk pemeriksaan ulang. Tidak perlu mengajukan tiket baru.';
         }
+        if ($event === 'activation_required' && $ticket->activation_status === 'registered_new') {
+            $templateBody .=
+                "\n\nHasil pemeriksaan AMS: akun berstatus NEW (sudah terdaftar, belum diaktivasi). " .
+                'Pendaftaran ulang tidak diperlukan. Silakan periksa kotak masuk dan folder spam/junk ' .
+                'email dinas {email} untuk petunjuk aktivasi resmi BSrE. ' .
+                'Jika tautan belum diterima atau tidak dapat digunakan, hubungi verifikator ' .
+                'dengan menyebut nomor tiket {nomor_tiket} untuk pengecekan atau pengiriman ulang.';
+        }
         // Preset lama menggunakan {layanan} sebagai nama layanan pengajuan.
         // Untuk tiket baru yang mempunyai hasil aktual, ubah kalimat bakunya
         // agar tidak membentuk frasa rancu seperti 'permohonan sertifikat berhasil terbit'.
