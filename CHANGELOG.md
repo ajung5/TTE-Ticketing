@@ -6,6 +6,9 @@ tidak dengan sendirinya menjadi rilis production.
 
 ## [Unreleased]
 
+### Diubah
+- Redesign card Pemeriksaan AMS: pilihan status Verified, Belum daftar, dan New pada Pendaftaran, pilihan sejajar dan responsif, ringkasan tindak lanjut, catatan, serta tombol Reset/Simpan yang lebih jelas. Nilai status, validasi server, dan mekanisme notifikasi tetap dipertahankan.
+
 ### Diperbaiki
 - Pendaftaran: bedakan akun belum terdaftar dari akun sudah terdaftar berstatus NEW di AMS BSrE.
 - Akun NEW menggunakan notifikasi Aktivasi Akun Diperlukan; tidak ada klaim pendaftaran ulang, penutupan administratif, atau survei sebelum hasil aktual dikonfirmasi.

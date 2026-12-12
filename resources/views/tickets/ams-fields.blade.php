@@ -1,28 +1,28 @@
 @php
     $groups = [
         'activation_status' => [
-            '1. Status aktivasi akun pada AMS BSrE',
-            'Aktivasi',
+            'Status AMS',
+            'Status AMS',
             $ticket->layanan === 'Pendaftaran'
                 ? [
-                    'activated' => 'Sudah aktivasi',
-                    'not_activated' => 'Belum terdaftar (pendaftaran baru)',
-                    'registered_new' => 'Sudah terdaftar sebelumnya (NEW), belum aktivasi',
+                    'activated' => 'Verified',
+                    'not_activated' => 'Belum daftar',
+                    'registered_new' => 'New',
                 ]
-                : ['activated' => 'Sudah aktivasi', 'not_activated' => 'Belum aktivasi'],
+                : ['activated' => 'Verified', 'not_activated' => 'Belum aktivasi'],
         ],
         'wa_verification_status' => [
-            '2. Status verifikasi nomor WhatsApp',
+            'Status verifikasi nomor WhatsApp',
             'WhatsApp',
             ['verified' => 'Sudah terverifikasi', 'unverified' => 'Belum terverifikasi'],
         ],
         'certificate_issuance_status' => [
-            '3. Status penerbitan Sertifikat Elektronik',
+            'Status penerbitan Sertifikat Elektronik',
             'Penerbitan SE',
             ['issued' => 'Sudah Terbit', 'not_issued' => 'Belum Terbit'],
         ],
         'certificate_validity_status' => [
-            '4. Status Sertifikat Elektronik',
+            'Status Sertifikat Elektronik',
             'Status SE',
             [
                 'active' => 'Aktif',
@@ -31,7 +31,7 @@
             ],
         ],
         'service_alignment_status' => [
-            '5. Kesesuaian pilihan layanan',
+            'Kesesuaian pilihan layanan',
             'Kesesuaian',
             [
                 'suitable' => $continuationMismatch ? 'Lanjut pada tiket ini' : 'Sesuai',
@@ -54,8 +54,7 @@
         in_array($ticket->recommended_service, ['Reset Passphrase', 'Pembaruan'], true) &&
         $ticket->recommended_service !== $ticket->layanan;
 @endphp
-<p class="small muted">Pilih satu hasil per pertanyaan sesuai pemeriksaan di AMS BSrE.</p>
-<noscript><p>Aktifkan JavaScript untuk menampilkan tahapan pemeriksaan AMS.</p></noscript>
+<noscript class="tte-ams-noscript"><p>Aktifkan JavaScript untuk menampilkan tahapan pemeriksaan AMS.</p></noscript>
 <div class="tte-ams-compact-grid">
     @foreach ($groups as $name => [$question, $shortLabel, $options])
         @php
@@ -81,49 +80,99 @@
             data-ams-field="{{ $name }}"
             data-summary-label="{{ $shortLabel }}"
             @if (!$first) hidden disabled @endif>
-            <legend>{{ $question }}</legend>
-            <div class="ams-choices">
+            <legend>
+                <span class="tte-ams-step-caption">
+                    <span class="tte-ams-step-title">
+                        <span class="tte-ams-step-number" aria-hidden="true">{{ str_pad((string) min($loop->iteration, 5), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span>{{ $question }}</span>
+                    </span>
+                    @if ($first)
+                        <span class="tte-ams-step-hint">Wajib dipilih</span>
+                    @endif
+                </span>
+            </legend>
+            <div class="ams-choices{{ $first ? ' tte-ams-status-grid' : '' }}">
                 @foreach ($options as $value => $label)
                     @continue ($name === 'recommended_service' && $value === $ticket->layanan)
-                    <label class="ams-choice">
+                    @php
+                        $statusDescription = $first ? match ($value) {
+                            'activated' => 'Akun sudah aktif',
+                            'registered_new' => 'Menunggu aktivasi',
+                            'not_activated' => $ticket->layanan === 'Pendaftaran' ? 'Akun belum tersedia' : 'Akun belum aktif',
+                            default => '',
+                        } : null;
+                        $statusKind = $first ? match ($value) {
+                            'activated' => 'verified',
+                            'registered_new' => 'new',
+                            'not_activated' => $ticket->layanan === 'Pendaftaran' ? 'unregistered' : 'new',
+                            default => '',
+                        } : null;
+                    @endphp
+                    <label class="ams-choice{{ $first ? ' tte-ams-status-choice' : '' }}" @if ($first) data-ams-status-kind="{{ $statusKind }}" @endif>
+                        @if ($first)
+                            <span class="tte-ams-status-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    @if ($statusKind === 'new')
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    @else
+                                        <circle cx="9" cy="7" r="3" />
+                                        <path d="M3 20v-2a6 6 0 0 1 12 0v2" />
+                                        @if ($statusKind === 'verified')
+                                            <path d="m16 10 2 2 4-4" />
+                                        @else
+                                            <path d="M19 8v6m-3-3h6" />
+                                        @endif
+                                    @endif
+                                </svg>
+                            </span>
+                        @endif
                         <input
                             type="radio"
                             name="{{ $name }}"
                             value="{{ $value }}"
+                            data-ams-choice-label="{{ $label }}"
                             @checked ($selected === $value)
                             @required ($first) />
-                        <span>{{ $label }}</span>
+                        @if ($first)
+                            <span class="tte-ams-status-copy">
+                                <strong>{{ $label }}</strong>
+                                <small>{{ $statusDescription }}</small>
+                            </span>
+                        @else
+                            <span>{{ $label }}</span>
+                        @endif
                     </label>
                 @endforeach
             </div>
-            @if ($name === 'activation_status' && $ticket->layanan === 'Pendaftaran')
-                <p class="small muted">Gunakan pilihan NEW jika akun sudah terdaftar sebelum penanganan tiket ini. Jangan mendaftarkan akun yang sama lagi. Pilihan pendaftaran baru tetap digunakan jika verifikator memang harus melakukan pendaftaran pada tiket ini.</p>
-            @endif
             @if ($name === 'service_alignment_status')
                 <p class="small muted">Pilih “Belum sesuai” jika pemohon perlu mengajukan layanan lain.</p>
             @endif
         </fieldset>
     @endforeach
 </div>
-<details class="tte-ams-note" @if ($note || $errors->has('wa_verification_note')) open @endif>
-    <summary>Catatan pemeriksaan (opsional)</summary>
-    <label for="ams-note"
-        >Catatan pemeriksaan (opsional)
-        <textarea
-            id="ams-note"
-            name="wa_verification_note"
-            rows="2"
-            maxlength="500"
-            placeholder="Catatan hasil pemeriksaan tanpa OTP atau passphrase"
-            >{{ is_string($note) ? $note : '' }}</textarea
-        >
-    </label>
-</details>
 <section class="ams-summary" aria-labelledby="ams-summary-heading" hidden>
-    <h3 id="ams-summary-heading">Ringkasan &amp; tindak lanjut</h3>
+    <h3 id="ams-summary-heading">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" />
+        </svg>
+        Ringkasan &amp; tindak lanjut
+    </h3>
     <p id="ams-decision-preview" role="status" aria-live="polite" aria-atomic="true"></p>
     <dl class="ams-recap"></dl>
 </section>
+<div class="tte-ams-note">
+    <label for="ams-note">Catatan pemeriksaan (opsional)</label>
+    <textarea
+        id="ams-note"
+        name="wa_verification_note"
+        rows="2"
+        maxlength="500"
+        placeholder="Tambahkan catatan hasil pemeriksaan AMS tanpa OTP atau passphrase">{{ is_string($note) ? $note : '' }}</textarea>
+    @error ('wa_verification_note')
+        <p class="small" role="alert">{{ $message }}</p>
+    @enderror
+</div>
 {{-- TTE_AMS_AUTO_TRIGGER_V2 --}}
 @if ($ticket->source !== 'simulated' && app(\App\Services\AmsWhatsAppNotifier::class)->enabled())
     {{-- TTE_UI_HOTFIX_TERMS_AMS_V180 --}}
@@ -134,7 +183,8 @@
                 type="checkbox"
                 id="ams-action-confirmed"
                 name="ams_action_confirmed"
-                value="1" aria-describedby="ams-confirmation-help" />
+                value="1"
+                aria-describedby="ams-confirmation-help" />
             <span>Saya telah melakukan tindakan <strong>{{ $ticket->service_label }}</strong> melalui AMS BSrE sesuai hasil pemeriksaan ini.</span>
         </label>
         <p class="ams-confirmation-help" id="ams-confirmation-help">Centang hanya jika tindakan benar-benar sudah diproses. Saat hasil disimpan, pesan Reset, Pembaruan atau Pendaftaran Diproses akan masuk antrean Fonnte otomatis bila sesuai keputusan AMS. Hasil faktual (misalnya WA belum terverifikasi atau SE belum terbit) tetap dikirim otomatis tanpa centang. Tidak perlu membuka WhatsApp lagi untuk pengiriman yang sudah masuk antrean.</p>
@@ -144,6 +194,12 @@
     </section>
 @endif
 <div class="ams-actions">
-    <button type="button" class="btn btn-ghost" data-ams-restart hidden>Mulai dari awal</button>
-    <button type="submit" class="btn btn-primary" disabled>Simpan Hasil Pemeriksaan AMS</button>
+    <button type="button" class="btn btn-outline" data-ams-restart aria-label="Reset hasil pemeriksaan AMS">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2.7 6.4M3 4v6h6" /></svg>
+        Reset
+    </button>
+    <button type="submit" class="btn btn-primary" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2zM7 3v6h10V3M7 21v-8h10v8" /></svg>
+        Simpan Hasil Pemeriksaan AMS
+    </button>
 </div>

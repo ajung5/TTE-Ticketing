@@ -353,12 +353,19 @@
                         ])
                         ->isNotEmpty();
                 @endphp
-                <section class="card" id="tte-ams-check" data-ticket-panel="ams">
-                    <div class="section-heading">
-                        <div>
-                            <div class="eyebrow">LANGKAH 1 / PEMERIKSAAN AMS</div>
-                            <h2>Pemeriksaan Akun, WhatsApp, Sertifikat, dan Layanan</h2>
+                <section class="card tte-ams-redesign" id="tte-ams-check" data-ticket-panel="ams" aria-labelledby="tte-ams-check-title">
+                    <div class="tte-ams-redesign-heading">
+                        <span class="tte-ams-heading-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="5" y="4" width="14" height="17" rx="2" />
+                                <path d="M9 4V2h6v2M8.5 13l2.5 2.5 5-5" />
+                            </svg>
+                        </span>
+                        <div class="tte-ams-heading-copy">
+                            <div class="eyebrow">LANGKAH 1</div>
+                            <h2 id="tte-ams-check-title">Pemeriksaan AMS</h2>
                         </div>
+                        <span class="tte-ams-ticket-state">Dalam proses</span>
                     </div>
                     <div
                         class="tte-ams-requested-service"
@@ -370,27 +377,29 @@
                             <strong
                                 class="tte-ams-requested-name">{{ $ticket->service_label }}</strong>
                         </div>
-                        <p>Bandingkan pilihan layanan pemohon dengan hasil pemeriksaan AMS. Jenis layanan yang diajukan tidak berubah otomatis.</p>
                     </div>
-                    <div class="verification-panel">
-                        <div class="verification-tag">
-                            <strong class="verification-status">
-                                Akun: {{ $ticket->activation_label }} · WA: {{ $ticket->wa_verification_label }} · {{ $ticket->certificate_status_label }}
-                            </strong>
+                    <div class="verification-panel tte-ams-redesign-panel">
+                        <div class="tte-ams-redesign-meta">
                             @if ($ticket->wa_checked_at)
-                                <div class="small muted">
-                                    Pemeriksaan terakhir: {{
-                                        $ticket->wa_checked_at
-                                            ->timezone('Asia/Jakarta')
-                                            ->format('d M Y H:i')
-                                    }}
-                                </div>
+                                <details class="tte-ams-last-check">
+                                    <summary>Pemeriksaan terakhir: {{ $ticket->wa_checked_at->timezone('Asia/Jakarta')->format('d M Y H:i') }}</summary>
+                                    <p class="small muted">Akun: {{
+                                            match ($ticket->activation_status) {
+                                                'activated' => 'Verified',
+                                                'registered_new' => 'New',
+                                                'not_activated' => $ticket->layanan === 'Pendaftaran' ? 'Belum daftar' : 'Belum aktivasi',
+                                                default => 'Belum diperiksa',
+                                            }
+                                        }} · WA: {{ $ticket->wa_verification_label }} · {{ $ticket->certificate_status_label }}</p>
+                                </details>
+                            @else
+                                <span class="small muted">Belum ada pemeriksaan tersimpan</span>
                             @endif
+                            <details class="tte-ams-help">
+                                <summary>Panduan pemeriksaan</summary>
+                                <p class="small muted">Periksa akun, verifikasi WhatsApp, penerbitan SE, status SE (Aktif, Expired, Revoke), dan kesesuaian layanan. Bandingkan hasil AMS dengan layanan yang diajukan pemohon; jenis layanan awal tidak berubah otomatis. Sudah terbit tidak otomatis berarti SE aktif. Pada Pendaftaran: pilih Belum daftar jika akun harus didaftarkan pertama kali pada tiket ini; pilih New jika akun sudah terdaftar sebelumnya tetapi belum diaktivasi.</p>
+                            </details>
                         </div>
-                        <details class="tte-ams-help">
-                            <summary class="small muted">Panduan urutan pemeriksaan AMS</summary>
-                            <p class="small muted">Urutan pemeriksaan pada <strong>AMS BSrE</strong>: <strong>1. Aktivasi akun</strong>, <strong>2. Verifikasi WhatsApp</strong>, <strong>3. Penerbitan Sertifikat Elektronik</strong>, <strong>4. Status SE (Aktif, Expired, Revoke)</strong>, dan <strong>5. Kesesuaian pilihan layanan</strong>. Status sudah terbit tidak otomatis berarti sertifikat aktif.</p>
-                        </details>
                         <form
                             method="post"
                             action="{{ route('tickets.verify-whatsapp', $ticket) }}"

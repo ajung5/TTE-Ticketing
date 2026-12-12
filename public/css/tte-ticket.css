@@ -299,38 +299,405 @@
     }
 }
 
-/* TTE_AMS_ACTIVATION_CARD_ALIGNMENT */
-#ams-verification-form .tte-ams-compact-grid .ams-field[data-ams-field='activation_status'] {
-    grid-column: 1 / -1;
-    container: tte-activation-status / inline-size;
+/* TTE_AMS_CHECK_REDESIGN – scoped to Step 1; existing workflow and theme remain intact. */
+#tte-ams-check.tte-ams-redesign {
+    --ams-panel: var(--tte-panel, #fff);
+    --ams-raised: var(--tte-raised, #f4f5f1);
+    --ams-border: var(--line, #d5dad1);
+    --ams-control: var(--tte-control-border, #aeb8aa);
+    --ams-text: var(--ink, #293126);
+    --ams-muted: var(--tte-readable-muted, #525b4e);
+    --ams-accent: var(--tte-primary, #526545);
+    --ams-selected: var(--tte-good-bg, #edf2e8);
+    --ams-selected-text: var(--tte-good-fg, #315b37);
+    --ams-warning-bg: var(--tte-warn-bg, #f4e8d5);
+    --ams-warning: var(--tte-warn-fg, #79521b);
+    color: var(--ams-text);
+    min-width: 0;
 }
-#ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choices {
+html[data-theme='dark'] #tte-ams-check.tte-ams-redesign {
+    --ams-panel: var(--catalog-panel, #23272f);
+    --ams-raised: var(--catalog-raised, #292e38);
+    --ams-border: var(--catalog-border, #3f444d);
+    --ams-control: var(--tte-control-border, #626d7c);
+    --ams-text: var(--catalog-text, #f5f6fa);
+    --ams-muted: var(--catalog-muted, #a2a6ad);
+    --ams-accent: var(--catalog-success, #78dfb5);
+    --ams-selected: var(--catalog-success-bg, #153c32);
+    --ams-selected-text: var(--catalog-success, #78dfb5);
+    --ams-warning-bg: var(--catalog-warning-bg, #403421);
+    --ams-warning: var(--catalog-warning, #f0ca83);
+}
+#tte-ams-check.tte-ams-redesign .tte-ams-redesign-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+#tte-ams-check .tte-ams-heading-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--ams-accent);
+    background: var(--ams-selected);
+}
+#tte-ams-check .tte-ams-heading-icon svg { width: 24px; height: 24px; }
+#tte-ams-check .tte-ams-heading-copy {
+    flex: 1 1 120px;
+    min-width: 0;
+}
+#tte-ams-check .tte-ams-heading-copy .eyebrow {
+    margin: 0 0 3px;
+    color: var(--ams-muted);
+    font-size: 10px;
+    letter-spacing: .08em;
+}
+#tte-ams-check .tte-ams-heading-copy h2 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--ams-text);
+    letter-spacing: -.02em;
+}
+#tte-ams-check .tte-ams-ticket-state,
+#tte-ams-check .ams-recap dd[data-ams-waiting] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--ams-warning-bg);
+    color: var(--ams-warning);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: normal;
+}
+#tte-ams-check.tte-ams-redesign .tte-ams-requested-service {
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    border: 1px solid var(--ams-border);
+    border-radius: 10px;
+    background: var(--ams-raised);
+    color: var(--ams-text);
+}
+#tte-ams-check.tte-ams-redesign .tte-ams-requested-label {
+    color: var(--ams-muted);
+    font-size: 10px;
+    letter-spacing: .07em;
+    margin-bottom: 4px;
+}
+#tte-ams-check.tte-ams-redesign .tte-ams-requested-name {
+    color: var(--ams-text);
+    font-size: 15px;
+    line-height: 1.4;
+}
+#tte-ams-check.tte-ams-redesign .verification-panel {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+#tte-ams-check .tte-ams-redesign-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    row-gap: 6px;
+    color: var(--ams-muted);
+    font-size: 11px;
+    margin: 0 0 16px;
+}
+#tte-ams-check .tte-ams-redesign-meta details { min-width: 0; max-width: 100%; }
+#tte-ams-check .tte-ams-redesign-meta summary { cursor: pointer; color: var(--ams-muted); }
+#tte-ams-check .tte-ams-redesign-meta details p { margin: 6px 0 0; line-height: 1.5; }
+#tte-ams-check #ams-verification-form { min-width: 0; gap: 16px; }
+#tte-ams-check #ams-verification-form .tte-ams-compact-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-items: stretch;
-    grid-auto-rows: 1fr;
+    gap: 16px;
+    container: tte-ams-redesign / inline-size;
+    min-width: 0;
 }
-#ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choice {
-    box-sizing: border-box;
+#tte-ams-check #ams-verification-form .ams-field {
+    min-width: 0;
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+#tte-ams-check #ams-verification-form .ams-field legend {
+    color: var(--ams-text);
     width: 100%;
+    padding: 0;
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+#tte-ams-check .tte-ams-step-caption,
+#tte-ams-check .tte-ams-step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+#tte-ams-check .tte-ams-step-caption {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+#tte-ams-check .tte-ams-step-title { flex: 1 1 auto; }
+#tte-ams-check .tte-ams-step-number {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 7px;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    color: var(--ams-accent);
+    background: var(--ams-selected);
+    font-size: 11px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+#tte-ams-check .tte-ams-step-hint {
+    color: var(--ams-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+#tte-ams-check #ams-verification-form .ams-choices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 8px;
+    margin-top: 0;
+    align-items: stretch;
+}
+#tte-ams-check #ams-verification-form .ams-choice {
     min-width: 0;
     min-height: 44px;
+    box-sizing: border-box;
     height: 100%;
+    width: 100%;
     margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--ams-control);
+    border-radius: 10px;
+    color: var(--ams-text);
+    background: var(--ams-panel);
+    line-height: 1.4;
+    transition: border-color .15s ease, background-color .15s ease;
 }
-#ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choice span {
+#tte-ams-check #ams-verification-form .ams-choice:hover {
+    border-color: var(--ams-accent);
+}
+#tte-ams-check #ams-verification-form .ams-choice:has(input:checked) {
+    border-color: var(--ams-accent);
+    box-shadow: inset 0 0 0 1px var(--ams-accent);
+    color: var(--ams-selected-text);
+    background: var(--ams-selected);
+}
+#tte-ams-check #ams-verification-form .ams-choice:has(input:focus-visible) {
+    outline: 2px solid var(--ams-accent);
+    outline-offset: 3px;
+}
+#tte-ams-check #ams-verification-form .ams-choice input[type='radio'] {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    margin: 0;
+    accent-color: var(--ams-accent);
+}
+#tte-ams-check #ams-verification-form .ams-choice span {
     min-width: 0;
-    line-height: 1.45;
     overflow-wrap: anywhere;
 }
-@container tte-activation-status (min-width: 280px) {
-    #ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choices:not(:has(input[value='registered_new'])) {
+#tte-ams-check #ams-verification-form .tte-ams-status-choice {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 17px;
+    grid-template-areas: "icon text radio";
+    align-items: center;
+    gap: 10px;
+    min-height: 70px;
+}
+#tte-ams-check .tte-ams-status-icon {
+    grid-area: icon;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ams-muted);
+}
+#tte-ams-check .tte-ams-status-icon svg { width: 25px; height: 25px; }
+#tte-ams-check .tte-ams-status-choice[data-ams-status-kind='verified'] .tte-ams-status-icon {
+    color: var(--ams-selected-text);
+}
+#tte-ams-check .tte-ams-status-choice[data-ams-status-kind='new'] .tte-ams-status-icon {
+    color: var(--ams-warning);
+}
+#tte-ams-check .tte-ams-status-choice input { grid-area: radio; order: 3; }
+#tte-ams-check .tte-ams-status-copy {
+    grid-area: text;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    order: 2;
+    min-width: 0;
+}
+#tte-ams-check .tte-ams-status-copy strong {
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 750;
+    color: inherit;
+}
+#tte-ams-check .tte-ams-status-copy small {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--ams-muted);
+    font-weight: 500;
+}
+@container tte-ams-redesign (min-width: 260px) {
+    #tte-ams-check #ams-verification-form .ams-choices:has(> .ams-choice:nth-child(2)):not(:has(> .ams-choice:nth-child(3))) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
-@container tte-activation-status (min-width: 440px) {
-    #ams-verification-form .ams-field[data-ams-field='activation_status'] .ams-choices:has(input[value='registered_new']) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    #tte-ams-check #ams-verification-form .tte-ams-status-grid:has(> .ams-choice:nth-child(2)):not(:has(> .ams-choice:nth-child(3))) .tte-ams-status-choice {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+        min-height: 116px;
+        padding: 12px 8px;
+        gap: 8px;
     }
 }
-/* END TTE_AMS_ACTIVATION_CARD_ALIGNMENT */
+@container tte-ams-redesign (min-width: 360px) {
+    #tte-ams-check #ams-verification-form .ams-choices:has(> .ams-choice:nth-child(3)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #tte-ams-check #ams-verification-form .tte-ams-status-choice {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+        min-height: 116px;
+        padding: 12px 8px;
+        gap: 8px;
+    }
+}
+#tte-ams-check #ams-verification-form .ams-summary {
+    padding: 15px;
+    border: 1px solid var(--ams-border);
+    background: var(--ams-selected);
+    color: var(--ams-text);
+    border-radius: 10px;
+}
+#tte-ams-check #ams-summary-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ams-text);
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+#tte-ams-check #ams-summary-heading svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    color: var(--ams-accent);
+}
+#tte-ams-check #ams-decision-preview {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ams-text);
+    font-size: 13px;
+    line-height: 1.55;
+}
+#tte-ams-check .ams-recap {
+    border-top: 1px solid var(--ams-border);
+    padding-top: 6px;
+}
+#tte-ams-check .ams-recap div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    padding: 5px 0;
+}
+#tte-ams-check .ams-recap dt { color: var(--ams-muted); font-size: 12px; }
+#tte-ams-check .ams-recap dd {
+    margin: 0 0 0 auto;
+    color: var(--ams-text);
+    font-size: 12px;
+    font-weight: 700;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+#tte-ams-check .ams-recap dd[data-ams-account-state] {
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: var(--ams-text);
+    background: var(--ams-raised);
+    font-size: 11px;
+}
+#tte-ams-check .ams-recap dd[data-ams-account-state='activated'] {
+    color: var(--ams-selected-text);
+    background: var(--ams-panel);
+}
+#tte-ams-check .ams-recap dd[data-ams-account-state='registered_new'] {
+    color: var(--ams-warning);
+    background: var(--ams-warning-bg);
+}
+#tte-ams-check .tte-ams-note {
+    display: grid;
+    gap: 6px;
+}
+#tte-ams-check .tte-ams-note label {
+    color: var(--ams-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+#tte-ams-check .tte-ams-note textarea {
+    max-width: 100%;
+    min-height: 66px;
+    resize: vertical;
+    margin: 0;
+}
+#tte-ams-check #ams-verification-form .ams-confirmation {
+    margin: 0;
+}
+#tte-ams-check #ams-verification-form .ams-actions {
+    padding: 14px 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--ams-border);
+    border-radius: 0;
+    margin: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+}
+#tte-ams-check #ams-verification-form .ams-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: normal;
+    min-height: 44px;
+    min-width: 0;
+}
+#tte-ams-check .ams-actions .btn svg { width: 16px; height: 16px; flex: 0 0 16px; }
+#tte-ams-check .ams-actions .btn:disabled { opacity: .6; cursor: not-allowed; }
+@media (max-width: 540px) {
+    #tte-ams-check #ams-verification-form .ams-actions .btn { flex: 1 1 100%; }
+}
+/* END TTE_AMS_CHECK_REDESIGN */

@@ -27,7 +27,10 @@ it('keeps an already registered NEW account on the same ticket until AMS confirm
     $ticket = registeredNewActivationTicket($owner);
     $this->actingAs($owner)
         ->get(route('tickets.show', $ticket))
-        ->assertSee('Sudah terdaftar sebelumnya (NEW), belum aktivasi');
+        ->assertSee('data-ams-choice-label="Verified"', false)
+        ->assertSee('data-ams-choice-label="Belum daftar"', false)
+        ->assertSee('data-ams-choice-label="New"', false)
+        ->assertSee('Menunggu aktivasi');
     $this->post(route('tickets.verify-whatsapp', $ticket), ['activation_status' => 'registered_new'])
         ->assertSessionHasNoErrors();
     expect($ticket->fresh()->activation_status)->toBe('registered_new')

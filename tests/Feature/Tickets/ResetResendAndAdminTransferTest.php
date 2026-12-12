@@ -228,7 +228,7 @@ it('accepts only resends and confirms the notice independently for each link typ
     $store = route('tickets.ams-links.store', $ticket);
     $page = $this->get($show)
         ->assertOk()
-        ->assertSeeInOrder(['LANGKAH 1 / PEMERIKSAAN AMS', 'Kirim Ulang Tautan AMS BSrE'])
+        ->assertSeeInOrder(['LANGKAH 1', 'Kirim Ulang Tautan AMS BSrE'])
         ->assertDontSee('value="initial"', false)
         ->assertSee('value="' . $type . '"', false);
     $document = new DOMDocument();
@@ -482,7 +482,7 @@ it(
         $this->get(route('tickets.show', $ticket))
             ->assertOk()
             ->assertSeeInOrder([
-                'LANGKAH 1 / PEMERIKSAAN AMS',
+                'LANGKAH 1',
                 'LANGKAH 2 / NOTIFIKASI SESUAI AMS',
                 'Kirim Ulang Tautan AMS BSrE',
             ]);

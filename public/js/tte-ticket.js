@@ -12,6 +12,8 @@
     const decision = form.querySelector('#ams-decision-preview');
     const recap = form.querySelector('.ams-recap');
     const restart = form.querySelector('[data-ams-restart]');
+    const submit = form.querySelector('button[type=submit]');
+    const actionConfirmation = form.querySelector('input[name="ams_action_confirmed"]');
     const requested = form.dataset.requestedService;
     const registration = requested === 'Pendaftaran';
 
@@ -40,11 +42,16 @@
         let autoMatch = '';
         let autoService = '';
         const activationOnly = account === 'registered_new';
-        const actionConfirmation = form.querySelector('input[name="ams_action_confirmed"]');
+        // Display confirmation only for a possible service action. The server remains authoritative.
+        const actionRelevant =
+            (registration && account === 'not_activated') ||
+            (account === 'activated' && wa === 'verified' && se === 'issued' &&
+                ((status === 'expired' && requested === 'Pembaruan') ||
+                 (verifiedActive && !registrationMismatch && match !== 'unsuitable')));
         if (actionConfirmation) {
-            actionConfirmation.disabled = activationOnly;
-            actionConfirmation.closest('.ams-confirmation').hidden = activationOnly;
-            if (activationOnly) actionConfirmation.checked = false;
+            actionConfirmation.disabled = !actionRelevant;
+            actionConfirmation.closest('.ams-confirmation').hidden = !actionRelevant;
+            if (!actionRelevant) actionConfirmation.checked = false;
         }
         if (activationOnly) {
             next = 'Akun sudah terdaftar (NEW). Kirim Aktivasi Akun Diperlukan; tidak perlu pendaftaran ulang. Tunggu aktivasi dan periksa ulang AMS pada tiket ini.';
@@ -108,40 +115,61 @@
             term.textContent = field.dataset.summaryLabel;
             value.textContent =
                 automatic ||
-                selected?.labels[0].textContent.trim() ||
+                selected?.dataset.amsChoiceLabel ||
                 (field === alignment ? 'Otomatis saat disimpan' : 'Belum dipilih');
+            if (field === activation && selected) value.dataset.amsAccountState = selected.value;
             row.append(term, value);
             rows.push(row);
         }
+        if (activationOnly) {
+            for (const [label, detail] of [
+                ['Notifikasi yang digunakan', 'Aktivasi Akun Diperlukan'],
+                ['Tindak lanjut tiket', 'Menunggu pemohon'],
+            ]) {
+                const row = document.createElement('div');
+                const term = document.createElement('dt');
+                const value = document.createElement('dd');
+                term.textContent = label;
+                value.textContent = detail;
+                if (label === 'Tindak lanjut tiket') value.dataset.amsWaiting = 'true';
+                row.append(term, value);
+                rows.push(row);
+            }
+        }
         recap.replaceChildren(...rows);
         summary.hidden = false;
-        restart.hidden = !account && !form.elements.wa_verification_note.value;
+        restart.disabled = !account && !form.elements.wa_verification_note.value;
+        submit.disabled = !(
+            account && (account !== 'activated' ||
+            (wa && se && (se !== 'issued' || status) && (recommendation.hidden || service)))
+        );
     }
 
     form.addEventListener('change', (event) => {
         if (event.target.type !== 'radio') return;
         const index = fields.indexOf(event.target.closest('fieldset'));
         if (index < 0) return;
+        if (actionConfirmation) actionConfirmation.checked = false;
         for (const field of fields.slice(index + 1)) {
             for (const choice of field.querySelectorAll('input:checked')) choice.checked = false;
         }
         refresh();
     });
     form.elements.wa_verification_note.addEventListener('input', () => {
-        restart.hidden =
+        restart.disabled =
             !activation.querySelector(':checked') && !form.elements.wa_verification_note.value;
     });
     restart.addEventListener('click', () => {
         for (const choice of form.querySelectorAll('input[type=radio]:checked'))
             choice.checked = false;
         form.elements.wa_verification_note.value = '';
+        if (actionConfirmation) actionConfirmation.checked = false;
         form.elements.wa_verification_note.dispatchEvent(new Event('input', { bubbles: true }));
         refresh();
         activation.querySelector('input').focus();
     });
 
     refresh();
-    form.querySelector('button[type=submit]').disabled = false;
 })();
 /* ===== END public/js/ams-workflow.js ===== */
 
