@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Ticket extends Model {
     use HasFactory;
 
+    public const AMS_ACCOUNT_STATUSES = [
+        'activated' => 'Sudah Aktivasi',
+        'registered_new' => 'NEW',
+        'not_registered' => 'Belum Daftar',
+    ];
+
     protected $fillable = [
         'nama_user',
         'no_wa',
@@ -106,10 +112,8 @@ class Ticket extends Model {
     }
 
     public function getActivationLabelAttribute(): string {
-        return match ($this->activation_status) {
-            'activated' => 'Sudah aktivasi',
-            'not_activated' => 'Belum aktivasi',
-            'registered_new' => 'Sudah terdaftar (NEW), belum aktivasi',
+        return self::AMS_ACCOUNT_STATUSES[$this->activation_status] ?? match ($this->activation_status) {
+            'not_activated' => 'Belum aktivasi (data lama; perlu pemeriksaan ulang)',
             default => 'Belum diperiksa',
         };
     }
@@ -138,8 +142,11 @@ class Ticket extends Model {
         if ($this->activation_status === 'registered_new') {
             return 'Akun sudah terdaftar (NEW), belum aktivasi';
         }
+        if ($this->activation_status === 'not_registered') {
+            return 'Akun belum pernah didaftarkan';
+        }
         if ($this->activation_status === 'not_activated') {
-            return 'Akun belum aktivasi';
+            return 'Akun belum aktivasi (data lama)';
         }
         if ($this->wa_verification_status === 'unverified') {
             return 'WA belum terverifikasi';
@@ -170,6 +177,7 @@ class Ticket extends Model {
     public function getActualProcessLabelAttribute(): string {
         return match ($this->actual_process) {
             'account_activation' => 'Aktivasi akun',
+            'account_registration' => 'Pendaftaran akun AMS',
             'whatsapp_verification' => 'Verifikasi WhatsApp',
             'set_passphrase' => 'Set Passphrase / Penerbitan SE',
             'reset_passphrase' => 'Reset Passphrase',

@@ -48,7 +48,7 @@ class WhatsAppMessage {
             'activation_required' =>
                 "Yth. Bapak/Ibu {nama_pemohon},\n\nAkun AMS BSrE Anda belum diaktivasi. Mohon lakukan aktivasi sesuai petunjuk resmi BSrE, kemudian hubungi petugas untuk pemeriksaan ulang pada tiket yang sama: {nomor_tiket}.\n\nJangan membagikan OTP, password, atau passphrase.",
             'unregistered' =>
-                "Yth. Bapak/Ibu {nama_pemohon},\n\nBerdasarkan pemeriksaan AMS BSrE, sertifikat elektronik aktif belum ditemukan untuk NIK Anda. Silakan hubungi petugas untuk tindak lanjut.\nTiket: {nomor_tiket}\nPetugas: {nama_verifikator}",
+                "Yth. Bapak/Ibu {nama_pemohon},\n\nHasil pemeriksaan AMS BSrE: akun Anda belum pernah didaftarkan. Mohon hubungi petugas untuk pendaftaran akun pertama kali pada tiket ini.\nTiket: {nomor_tiket}\nPetugas: {nama_verifikator}",
             'reset' =>
                 "Yth. Bapak/Ibu {nama_pemohon},\n\nPermohonan Reset Passphrase nomor tiket {nomor_tiket} telah diproses. Silakan periksa Inbox/Spam pada email dinas {email} untuk instruksi resmi BSrE.\nPetugas: {nama_verifikator}",
             'reset_resend' =>
@@ -71,7 +71,7 @@ class WhatsAppMessage {
         $templateBody =
             $template?->body ??
             ($fallback[$event] ?? WaMessageTemplate::defaultLinkNotices()[$event]);
-        if ($event === 'registration' && $ticket->activation_status === 'not_activated') {
+        if ($event === 'registration' && in_array($ticket->activation_status, ['not_activated', 'not_registered'], true)) {
             // Tahapan aktivasi disampaikan di dalam notifikasi Pendaftaran Diproses,
             // bukan mengganti jenis notifikasi ataupun mengklaim SE sudah terbit.
             $templateBody .=
@@ -108,6 +108,15 @@ class WhatsAppMessage {
         if ($event === 'certificate_revoked' && $ticket->wa_verification_status === 'unverified') {
             $templateBody .=
                 "\n\nNomor WhatsApp Anda juga belum terverifikasi. Selesaikan verifikasi WA sebelum penutupan tiket.";
+        }
+        if ($event === 'unregistered' && $ticket->activation_status === 'not_registered') {
+            // Default preset already in production may predate the explicit Belum Daftar state.
+            $templateBody = str_replace(
+                'Hasil pemeriksaan AMS BSrE menunjukkan akun belum diaktivasi. Mohon ikuti petunjuk pendaftaran dan konfirmasi kembali kepada petugas.',
+                'Hasil pemeriksaan AMS BSrE: akun Anda belum pernah didaftarkan. Mohon hubungi petugas untuk pendaftaran akun pertama kali pada tiket ini.',
+                $templateBody,
+            );
+            $templateBody .= "\n\nHasil AMS: akun belum pernah didaftarkan. Pendaftaran akun diperlukan terlebih dahulu. Setelah akun terdaftar (NEW), lakukan aktivasi melalui tautan resmi BSrE di email dinas {email}. Hubungi petugas untuk tindak lanjut tiket {nomor_tiket}.";
         }
         if ($event === 'unregistered' && $ticket->activation_status === 'not_activated') {
             $templateBody .=

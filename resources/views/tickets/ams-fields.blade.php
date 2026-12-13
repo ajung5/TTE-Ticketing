@@ -3,13 +3,7 @@
         'activation_status' => [
             'Status AMS',
             'Status AMS',
-            $ticket->layanan === 'Pendaftaran'
-                ? [
-                    'activated' => 'Verified',
-                    'not_activated' => 'Belum daftar',
-                    'registered_new' => 'New',
-                ]
-                : ['activated' => 'Verified', 'not_activated' => 'Belum aktivasi'],
+            \App\Models\Ticket::AMS_ACCOUNT_STATUSES,
         ],
         'wa_verification_status' => [
             'Status verifikasi nomor WhatsApp',
@@ -96,15 +90,15 @@
                     @continue ($name === 'recommended_service' && $value === $ticket->layanan)
                     @php
                         $statusDescription = $first ? match ($value) {
-                            'activated' => 'Akun sudah aktif',
-                            'registered_new' => 'Menunggu aktivasi',
-                            'not_activated' => $ticket->layanan === 'Pendaftaran' ? 'Akun belum tersedia' : 'Akun belum aktif',
+                            'activated' => 'Sudah aktivasi akun TTE melalui email',
+                            'registered_new' => 'Sudah terdaftar, menunggu aktivasi',
+                            'not_registered' => 'Belum pernah didaftarkan pada AMS',
                             default => '',
                         } : null;
                         $statusKind = $first ? match ($value) {
                             'activated' => 'verified',
                             'registered_new' => 'new',
-                            'not_activated' => $ticket->layanan === 'Pendaftaran' ? 'unregistered' : 'new',
+                            'not_registered' => 'unregistered',
                             default => '',
                         } : null;
                     @endphp
@@ -145,6 +139,9 @@
                     </label>
                 @endforeach
             </div>
+            @if ($first && $selected === 'not_activated')
+                <p class="small muted">Status lama belum membedakan NEW dan Belum Daftar. Periksa kembali AMS, lalu pilih status aktual.</p>
+            @endif
             @if ($name === 'service_alignment_status')
                 <p class="small muted">Pilih “Belum sesuai” jika pemohon perlu mengajukan layanan lain.</p>
             @endif

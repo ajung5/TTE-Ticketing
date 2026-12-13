@@ -218,7 +218,7 @@ Tiket mempunyai nomor unik. Tombol **Lepas Tiket** hanya dapat digunakan sebelum
 
    | Urutan | Pemeriksaan | Kapan dijawab |
    | --- | --- | --- |
-   | 1 | Aktivasi akun | Selalu. Jika akun belum aktif, simpan hasil ini untuk menampilkan tindak lanjut aktivasi atau pendaftaran. |
+   | 1 | Status AMS | Semua jenis layanan: **Sudah Aktivasi**, **NEW** (terdaftar, belum aktivasi), **Belum Daftar** (belum pernah didaftarkan). Hanya Sudah Aktivasi membuka pemeriksaan lanjutan. |
    | 2 | Verifikasi nomor WhatsApp | Setelah memilih **Sudah aktivasi**. |
    | 3 | Penerbitan SE | Setelah status WhatsApp dipilih, termasuk jika nomor belum terverifikasi. |
    | 4 | Status SE | Jika SE sudah terbit, pilih **Aktif**, **Kedaluwarsa**, atau **Dicabut**. |
@@ -232,7 +232,7 @@ Tiket mempunyai nomor unik. Tombol **Lepas Tiket** hanya dapat digunakan sebelum
 
 ### Aturan khusus: Penerbitan SE (`Pendaftaran`)
 
-1. Jika pada AMS akun **belum diaktivasi** (`not_activated`), sistem memilih **Notifikasi 4 — Pendaftaran Diproses**, **bukan** `Aktivasi Akun Diperlukan`.
+1. Jika pada AMS akun **Belum Daftar** (`not_registered`), verifikator mendaftarkan akun terlebih dahulu; sistem memilih **Notifikasi 4 — Pendaftaran Diproses**, **bukan** `Aktivasi Akun Diperlukan`.
 2. Pesan Pendaftaran Diproses memberikan arahan aktivasi kepada pemohon, tanpa menyatakan SE sudah terbit.
 3. Setelah Notifikasi 4 dikirim melalui Fonnte (diterima penyedia) atau jalur manual, verifikator menggunakan **Konfirmasi Tindak Lanjut & Selesaikan Administrasi** (API) atau **Konfirmasi WA & Selesaikan Administrasi** (manual); sistem **otomatis menutup tiket sebagai `Done`** dalam transaksi yang sama.
 4. Hasil tersimpan sebagai `actual_process = registration_followup` dan `service_outcome = registration_processed`.
@@ -244,7 +244,7 @@ Alur di atas juga berlaku saat event yang dipilih adalah `registration` pada tik
 ### Reset Passphrase dan Pembaruan
 
 - Hasil pemeriksaan dimulai dari status **aktivasi akun**, kemudian **WA**, lalu **penerbitan dan keaktifan sertifikat**; tidak boleh langsung menyimpulkan SE aktif hanya dari riwayat pernah terbit.
-- Akun belum aktif pada permohonan Reset/Pembaruan menghasilkan notifikasi `Aktivasi Akun Diperlukan`. **Jika setelah tindak lanjut akun telah aktif, WA terverifikasi, dan SE terbit serta aktif**, sistem mengenali riwayat aktivasi pada tiket yang sama dan mengarahkan langsung ke **Tandai Selesai → Notifikasi Selesai + Survei**, tanpa notifikasi Reset/Pembaruan tambahan. Status akhirnya mencatat hasil aktual `certificate_issued`, bukan otomatis `passphrase_reset`/`certificate_renewed`.
+- Akun berstatus **NEW** pada semua jenis layanan menghasilkan notifikasi WhatsApp `Aktivasi Akun Diperlukan` yang mengarahkan aktivasi melalui email dinas dan tetap pada tiket yang sama. **Belum Daftar** pada Reset/Pembaruan menghasilkan notifikasi `User Belum Terdaftar` agar pendaftaran pertama dikoordinasikan; tiket tidak ditutup otomatis. Data historis `not_activated` dipertahankan tanpa migrasi dan perlu diperiksa ulang sebelum memilih NEW atau Belum Daftar. **Jika setelah tindak lanjut akun telah aktif, WA terverifikasi, dan SE terbit serta aktif**, sistem mengenali riwayat aktivasi pada tiket yang sama dan mengarahkan langsung ke **Tandai Selesai → Notifikasi Selesai + Survei**, tanpa notifikasi Reset/Pembaruan tambahan. Status akhirnya mencatat hasil aktual `certificate_issued`, bukan otomatis `passphrase_reset`/`certificate_renewed`.
 - Jika akun sudah aktif tetapi SE **belum terbit**, proses *set passphrase* dan pemeriksaan ulang dilakukan pada **nomor tiket yang sama**. Setelah SE dinyatakan terbit dan aktif serta WA terverifikasi, petugas langsung **Tandai Selesai → Notifikasi Selesai + Survei**.
 - Dua jalur tersebut tidak membolehkan penyelesaian jika WA belum terverifikasi atau SE masih belum terbit, expired, atau revoked; keputusan hanya berasal dari pemeriksaan AMS yang dicatat oleh verifikator.
 - Jika SE belum terbit, verifikator mengarahkan tindak lanjut *set passphrase* melalui petunjuk resmi BSrE dan dapat melakukan pemeriksaan ulang pada tiket yang sama.

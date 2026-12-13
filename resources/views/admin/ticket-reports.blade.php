@@ -589,7 +589,9 @@
             <div class="report-metrics">
                 @foreach ([
                         'Akun Sudah Aktivasi' => $amsSummary->activated,
-                        'Akun Belum Aktivasi' => $amsSummary->not_activated,
+                        'Akun NEW' => $amsSummary->registered_new,
+                        'Akun Belum Daftar' => $amsSummary->not_registered,
+                        'Belum Aktivasi (Data Lama)' => $amsSummary->not_activated,
                         'WA Terverifikasi' => $amsSummary->wa_verified,
                         'WA Belum Terverifikasi' => $amsSummary->wa_unverified,
                         'SE Belum Terbit' => $amsSummary->not_issued,

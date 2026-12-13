@@ -11,13 +11,17 @@ trait TicketAmsDecision {
     private function serviceEvent(Ticket $ticket): ?string {
         if (
             !$ticket->wa_checked_at ||
-            !in_array($ticket->activation_status, ['activated', 'not_activated', 'registered_new'], true)
+            !in_array($ticket->activation_status, [...array_keys(Ticket::AMS_ACCOUNT_STATUSES), 'not_activated'], true)
         ) {
             return null;
         }
         if ($ticket->activation_status === 'registered_new') {
-            // Akun sudah terdaftar sebelum tiket ini diproses. Ini fakta AMS, bukan tindakan pendaftaran baru.
+            // Akun sudah terdaftar, tetapi belum diaktivasi. Tidak perlu pendaftaran ulang.
             return 'activation_required';
+        }
+        if ($ticket->activation_status === 'not_registered') {
+            // Notifikasi 4 is reserved for a confirmed registration action on a registration ticket.
+            return $ticket->layanan === 'Pendaftaran' ? 'registration' : 'unregistered';
         }
         if ($ticket->activation_status === 'not_activated') {
             // Pendaftaran pertama mempertahankan alur administratif yang sudah ada.
@@ -109,7 +113,11 @@ trait TicketAmsDecision {
             TicketActivity::query()
                 ->where('ticket_id', $ticket->id)
                 ->where('action', 'ams_checked')
-                ->where('note', 'like', '%Aktivasi: not_activated%')
+                ->where(fn ($query) => $query
+                    ->where('note', 'like', 'Pemeriksaan awal; Aktivasi: not_activated;%')
+                    ->orWhere('note', 'like', 'Pemeriksaan ulang; Aktivasi: not_activated;%')
+                    ->orWhere('note', 'like', 'Pemeriksaan awal; Aktivasi: not_registered;%')
+                    ->orWhere('note', 'like', 'Pemeriksaan ulang; Aktivasi: not_registered;%'))
                 ->exists();
     }
 
@@ -174,12 +182,19 @@ trait TicketAmsDecision {
             TicketActivity::query()
                 ->where('ticket_id', $ticket->id)
                 ->where('action', 'ams_checked')
-                ->where('note', 'like', '%Aktivasi: not_activated%')
+                ->where(fn ($query) => $query
+                    ->where('note', 'like', 'Pemeriksaan awal; Aktivasi: not_activated;%')
+                    ->orWhere('note', 'like', 'Pemeriksaan ulang; Aktivasi: not_activated;%')
+                    ->orWhere('note', 'like', 'Pemeriksaan awal; Aktivasi: not_registered;%')
+                    ->orWhere('note', 'like', 'Pemeriksaan ulang; Aktivasi: not_registered;%'))
                 ->exists();
     }
 
     private function actualProcess(Ticket $ticket, ?string $event): ?string {
         // Nama notifikasi Pendaftaran Diproses tidak berarti penerbitan sudah dilakukan.
+        if ($ticket->activation_status === 'not_registered') {
+            return 'account_registration';
+        }
         if (in_array($ticket->activation_status, ['not_activated', 'registered_new'], true)) {
             return 'account_activation';
         }

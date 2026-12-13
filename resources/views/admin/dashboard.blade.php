@@ -258,7 +258,9 @@
             <div class="stat-grid admin-statistics">
                 @foreach ([
                         'Akun Sudah Aktivasi' => $ams->activated,
-                        'Akun Belum Aktivasi' => $ams->not_activated,
+                        'Akun NEW' => $ams->registered_new,
+                        'Akun Belum Daftar' => $ams->not_registered,
+                        'Belum Aktivasi (Data Lama)' => $ams->not_activated,
                         'WA Belum Terverifikasi' => $ams->wa_unverified,
                         'WA Terverifikasi' => $ams->wa_verified,
                         'SE Belum Terbit' => $ams->not_issued,

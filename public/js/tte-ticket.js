@@ -44,7 +44,7 @@
         const activationOnly = account === 'registered_new';
         // Display confirmation only for a possible service action. The server remains authoritative.
         const actionRelevant =
-            (registration && account === 'not_activated') ||
+            (registration && account === 'not_registered') ||
             (account === 'activated' && wa === 'verified' && se === 'issued' &&
                 ((status === 'expired' && requested === 'Pembaruan') ||
                  (verifiedActive && !registrationMismatch && match !== 'unsuitable')));
@@ -54,11 +54,11 @@
             if (!actionRelevant) actionConfirmation.checked = false;
         }
         if (activationOnly) {
-            next = 'Akun sudah terdaftar (NEW). Kirim Aktivasi Akun Diperlukan; tidak perlu pendaftaran ulang. Tunggu aktivasi dan periksa ulang AMS pada tiket ini.';
-        } else if (account === 'not_activated') {
+            next = 'Akun sudah terdaftar (NEW). Arahkan aktivasi akun TTE melalui email dinas; tidak perlu pendaftaran ulang. Kirim Aktivasi Akun Diperlukan, lalu periksa ulang AMS pada tiket ini.';
+        } else if (account === 'not_registered') {
             next = registration
-                ? 'Kirim Notifikasi 4 (Pendaftaran Diproses). Konfirmasi pengiriman menyelesaikan penanganan administratif. Pemohon tetap perlu mengaktifkan akun.'
-                : 'Pandu pemohon mengaktifkan akun, lalu periksa ulang pada tiket ini.';
+                ? 'Daftarkan akun di AMS terlebih dahulu. Setelah pendaftaran benar-benar diproses, kirim Notifikasi 4. Konfirmasi pengiriman menyelesaikan penanganan administratif; pemohon tetap perlu aktivasi.'
+                : 'Akun belum pernah didaftarkan. Kirim User Belum Terdaftar dan koordinasikan pendaftaran pertama dengan petugas pada tiket ini; jangan arahkan aktivasi sebelum akun terdaftar.';
         } else if (account === 'activated' && !wa) {
             next = 'Periksa status verifikasi nomor WhatsApp di AMS.';
         } else if (wa && !se) {

@@ -288,7 +288,9 @@ it(
             ->and($xpath->query('.//fieldset/legend', $form)->length)
             ->toBe(6)
             ->and($xpath->query('.//label/input[@type="radio"]', $form)->length)
-            ->toBe(12)
+            ->toBe(13)
+            ->and($xpath->query('.//input[@type="radio" and @name="activation_status"]', $form)->length)
+            ->toBe(3)
             ->and(
                 $xpath->query(
                     './/input[@name="recommended_service" and @value="Reset Passphrase"]',

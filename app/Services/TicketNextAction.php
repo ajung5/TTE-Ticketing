@@ -136,6 +136,15 @@ class TicketNextAction {
                 3,
             );
         }
+        if ($event === 'unregistered' && $ticket->activation_status === 'not_registered') {
+            return $action(
+                'Tindak lanjuti pendaftaran akun',
+                'Akun belum pernah didaftarkan. Koordinasikan pendaftaran pertama dan periksa ulang AMS pada tiket ini.',
+                '#tte-ams-check',
+                'Pemeriksaan ulang',
+                3,
+            );
+        }
         if (in_array($event, ['service_mismatch', 'issuance_required'], true)) {
             return $action(
                 'Tindak lanjuti pengajuan ulang',

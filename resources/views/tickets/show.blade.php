@@ -383,21 +383,14 @@
                             @if ($ticket->wa_checked_at)
                                 <details class="tte-ams-last-check">
                                     <summary>Pemeriksaan terakhir: {{ $ticket->wa_checked_at->timezone('Asia/Jakarta')->format('d M Y H:i') }}</summary>
-                                    <p class="small muted">Akun: {{
-                                            match ($ticket->activation_status) {
-                                                'activated' => 'Verified',
-                                                'registered_new' => 'New',
-                                                'not_activated' => $ticket->layanan === 'Pendaftaran' ? 'Belum daftar' : 'Belum aktivasi',
-                                                default => 'Belum diperiksa',
-                                            }
-                                        }} · WA: {{ $ticket->wa_verification_label }} · {{ $ticket->certificate_status_label }}</p>
+                                    <p class="small muted">Akun: {{ $ticket->activation_label }} · WA: {{ $ticket->wa_verification_label }} · {{ $ticket->certificate_status_label }}</p>
                                 </details>
                             @else
                                 <span class="small muted">Belum ada pemeriksaan tersimpan</span>
                             @endif
                             <details class="tte-ams-help">
                                 <summary>Panduan pemeriksaan</summary>
-                                <p class="small muted">Periksa akun, verifikasi WhatsApp, penerbitan SE, status SE (Aktif, Expired, Revoke), dan kesesuaian layanan. Bandingkan hasil AMS dengan layanan yang diajukan pemohon; jenis layanan awal tidak berubah otomatis. Sudah terbit tidak otomatis berarti SE aktif. Pada Pendaftaran: pilih Belum daftar jika akun harus didaftarkan pertama kali pada tiket ini; pilih New jika akun sudah terdaftar sebelumnya tetapi belum diaktivasi.</p>
+                                <p class="small muted">Periksa akun, verifikasi WhatsApp, penerbitan SE, status SE (Aktif, Expired, Revoke), dan kesesuaian layanan. Bandingkan hasil AMS dengan layanan yang diajukan pemohon; jenis layanan awal tidak berubah otomatis. Sudah terbit tidak otomatis berarti SE aktif. Untuk semua layanan: pilih Sudah Aktivasi jika pemohon sudah mengaktifkan akun TTE via email, NEW jika akun sudah terdaftar tetapi belum diaktivasi, atau Belum Daftar jika akun belum pernah didaftarkan.</p>
                             </details>
                         </div>
                         <form
@@ -462,12 +455,12 @@
                         <div class="note-box">
                             <strong>Pendaftaran Diproses — penutupan administratif.</strong>
                             <p>
-                                Kirim Notifikasi 4 melalui WhatsApp. Setelah benar-benar mengirim
+                                Pastikan pendaftaran telah diproses di AMS sebelum mengirim Notifikasi 4 melalui WhatsApp. Setelah benar-benar mengirim
                                 pesan, klik
                                 <strong>Konfirmasi WA &amp; Selesaikan Administrasi</strong>. Tiket
                                 otomatis menjadi <strong>Selesai</strong>, lalu tersedia Notifikasi
                                 Selesai + Survei.
-                                @if ($ticket->activation_status === 'not_activated')
+                                @if (in_array($ticket->activation_status, ['not_activated', 'not_registered'], true))
                                     Pemohon masih perlu mengaktifkan akun sesuai petunjuk BSrE.
                                 @endif
                                 Status Selesai berarti
@@ -479,6 +472,11 @@
                         <div class="note-box">
                             <strong>Akun sudah terdaftar (NEW) — menunggu aktivasi.</strong>
                             <p>Jangan lakukan pendaftaran ulang. Kirim notifikasi Aktivasi Akun Diperlukan dan konfirmasikan tindak lanjut. Tiket tetap diproses sambil menunggu tindakan pemohon. Jika tautan aktivasi belum diterima, gunakan pengiriman ulang tautan aktivasi setelah melakukan tindakan tersebut di AMS. Periksa ulang melalui tiket yang sama sebelum menyelesaikannya.</p>
+                        </div>
+                    @elseif ($serviceEvent === 'unregistered' && $ticket->activation_status === 'not_registered')
+                        <div class="note-box">
+                            <strong>Akun belum pernah didaftarkan di AMS.</strong>
+                            <p>Koordinasikan pendaftaran akun pertama kali. Jangan melakukan Reset Passphrase, Pembaruan, atau mengarahkan aktivasi sebelum akun terdaftar. Tiket tetap diproses; periksa ulang AMS setelah tindak lanjut.</p>
                         </div>
                     @elseif ($serviceEvent === 'certificate_revoked')
                         <div class="note-box">

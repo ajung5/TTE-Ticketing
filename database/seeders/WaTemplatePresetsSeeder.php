@@ -24,7 +24,7 @@ class WaTemplatePresetsSeeder extends Seeder {
             'completed' =>
                 "Yth. Bapak/Ibu {nama_pemohon},\n\nPenanganan nomor tiket {nomor_tiket} telah selesai. Hasil pelayanan: {hasil_aktual}. Mohon isi survei kepuasan layanan: {survey_url}\nPetugas: {nama_verifikator}",
             'unregistered' =>
-                "Yth. Bapak/Ibu {nama_pemohon},\n\nHasil pemeriksaan AMS BSrE menunjukkan akun belum diaktivasi. Mohon ikuti petunjuk pendaftaran dan konfirmasi kembali kepada petugas.\nTiket: {nomor_tiket}\nPetugas: {nama_verifikator}",
+                "Yth. Bapak/Ibu {nama_pemohon},\n\nHasil pemeriksaan AMS BSrE: akun Anda belum pernah didaftarkan. Mohon hubungi petugas untuk pendaftaran akun pertama kali pada tiket ini.\nTiket: {nomor_tiket}\nPetugas: {nama_verifikator}",
             'activation_required' =>
                 "Yth. Bapak/Ibu {nama_pemohon},\n\nAkun AMS BSrE Anda sudah terdaftar tetapi belum diaktivasi. Mohon lakukan aktivasi akun sesuai petunjuk BSrE, lalu hubungi petugas untuk pemeriksaan ulang pada nomor tiket {nomor_tiket}.\n\nStatus WhatsApp dan Sertifikat Elektronik akan diperiksa setelah aktivasi. Tidak perlu membuat pengajuan baru hanya karena aktivasi belum selesai.\n\nPetugas: {nama_verifikator}\n{nama_instansi}\n\nJangan membagikan OTP, password, atau passphrase.",
             'certificate_not_issued' =>

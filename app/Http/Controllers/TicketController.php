@@ -395,11 +395,8 @@ class TicketController extends Controller {
         $data = $request->validate([
             'activation_status' => [
                 'required',
-                Rule::in(
-                    $ticket->layanan === 'Pendaftaran'
-                        ? ['activated', 'not_activated', 'registered_new']
-                        : ['activated', 'not_activated'],
-                ),
+                // Keep API compatibility with older forms without reclassifying historical data.
+                Rule::in([...array_keys(Ticket::AMS_ACCOUNT_STATUSES), 'not_activated']),
             ],
             'wa_verification_status' => ['nullable', Rule::in(['verified', 'unverified'])],
             'certificate_issuance_status' => ['nullable', Rule::in(['issued', 'not_issued'])],
@@ -419,16 +416,16 @@ class TicketController extends Controller {
         $validity = $data['certificate_validity_status'] ?? null;
         $alignment = $data['service_alignment_status'] ?? null;
 
-        if (in_array($activation, ['not_activated', 'registered_new'], true)) {
+        if ($activation !== 'activated') {
             if (
-                $wa === 'verified' ||
+                ($activation === 'not_activated' ? $wa === 'verified' : $wa !== null) ||
                 $issuance !== null ||
                 $validity !== null ||
                 $alignment !== null
             ) {
                 throw ValidationException::withMessages([
                     'activation_status' =>
-                        'Akun belum aktivasi: pemeriksaan lanjutan belum dapat disimpulkan.',
+                        'Akun belum aktif atau belum terdaftar: pemeriksaan lanjutan belum dapat disimpulkan.',
                 ]);
             }
             $wa = 'unchecked';
