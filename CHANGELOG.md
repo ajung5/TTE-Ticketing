@@ -10,6 +10,7 @@ tidak dengan sendirinya menjadi rilis production.
 - Redesign card Pemeriksaan AMS: pilihan status Verified, Belum daftar, dan New pada Pendaftaran, pilihan sejajar dan responsif, ringkasan tindak lanjut, catatan, serta tombol Reset/Simpan yang lebih jelas. Nilai status, validasi server, dan mekanisme notifikasi tetap dipertahankan.
 
 ### Diperbaiki
+- Pendaftaran: pemeriksaan ulang Belum Daftar menjadi akun aktif, WA terverifikasi, dan SE aktif pada tiket yang sama mengaktifkan Tandai Selesai; hasil aktual tercatat sebagai SE berhasil diterbitkan tanpa mewajibkan Notifikasi 4.
 - Pendaftaran: bedakan akun belum terdaftar dari akun sudah terdaftar berstatus NEW di AMS BSrE.
 - Akun NEW menggunakan notifikasi Aktivasi Akun Diperlukan; tidak ada klaim pendaftaran ulang, penutupan administratif, atau survei sebelum hasil aktual dikonfirmasi.
 - Pemeriksaan ulang pada tiket yang sama dapat menyelesaikan layanan saat WA terverifikasi dan SE aktif.

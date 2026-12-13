@@ -425,7 +425,7 @@
                     </div>
                     <div class="note-box">
                         <strong>Sertifikat Elektronik telah dikonfirmasi aktif.</strong>
-                        <p class="small muted">Notifikasi tindak lanjut sebelumnya sudah dikonfirmasi. Anda dapat menekan <strong>Tandai Selesai</strong> tanpa mengirim notifikasi antara lagi. Hasil akhir akan mengikuti proses aktual, bukan otomatis nama layanan awal. Setelah selesai, notifikasi <strong>Selesai + Survei</strong> tersedia.</p>
+                        <p class="small muted">Riwayat pemeriksaan atau tindak lanjut sebelumnya tersedia dan hasil AMS terbaru sudah memenuhi syarat. Anda dapat menekan <strong>Tandai Selesai</strong> tanpa mengirim notifikasi antara lagi. Hasil akhir akan mengikuti proses aktual, bukan otomatis nama layanan awal. Setelah selesai, notifikasi <strong>Selesai + Survei</strong> tersedia.</p>
                     </div>
                 </section>
             @endif

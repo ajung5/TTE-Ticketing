@@ -95,10 +95,10 @@ trait TicketAmsDecision {
         return $this->hadCertificateState($ticket, 'revoked') ||
             $this->hadCertificateState($ticket, 'not_issued') ||
             ($ticket->layanan === 'Pembaruan' && $this->hadCertificateState($ticket, 'expired')) ||
-            ($ticket->layanan === 'Pendaftaran' && $this->hadRegisteredNew($ticket)) ||
-            // Akun awalnya belum aktif, kemudian aktivasi selesai dan SE aktif:
-            // cukup Tandai Selesai, tanpa notifikasi Reset/Pembaruan tambahan.
-            (in_array($ticket->layanan, ['Reset Passphrase', 'Pembaruan'], true) &&
+            // Riwayat Belum Daftar/NEW/belum aktivasi pada tiket yang sama,
+            // lalu akun aktif, WA verified dan SE aktif: selesaikan hasil aktual.
+            // Jangan lagi arahkan ke penutupan administratif Pendaftaran.
+            (in_array($ticket->layanan, ['Pendaftaran', 'Reset Passphrase', 'Pembaruan'], true) &&
                 $this->hadActivationFollowUp($ticket));
     }
 
