@@ -73,10 +73,16 @@ class ServiceGuide {
                     'Panduan penerbitan TTE setelah permohonan baru diproses',
             ],
             'service_mismatch' => self::correctionLinks($ticket, $activated, $setPassphrase),
-            'completed' => $ticket->service_outcome === 'registration_processed'
-                ? [($activated ? $setPassphrase : $issuance) =>
-                    'Panduan tindak lanjut penerbitan (SE belum dikonfirmasi terbit)']
-                : [],
+            'completed' => match ($ticket->service_outcome) {
+                'registration_processed' => [($activated ? $setPassphrase : $issuance) =>
+                    'Panduan tindak lanjut penerbitan (SE belum dikonfirmasi terbit)'],
+                Ticket::OUTCOME_AUTO_CLOSED_UNCONFIRMED => self::pendingClosureLinks($ticket),
+                'passphrase_reset' => $ticket->closed_by_type === 'automatic'
+                    ? [$reset => 'Panduan Reset Passphrase (bila masih diperlukan)'] : [],
+                'certificate_renewed' => $ticket->closed_by_type === 'automatic'
+                    ? [$renewal => 'Panduan pembaruan Sertifikat Elektronik (bila masih diperlukan)'] : [],
+                default => [],
+            },
             default => [],
         };
         if (
@@ -93,6 +99,29 @@ class ServiceGuide {
         }
 
         return $message;
+    }
+
+    /** Reference only: an administrative closure must not imply an AMS action was performed. */
+    private static function pendingClosureLinks(Ticket $ticket): array {
+        $url = match (true) {
+            in_array($ticket->activation_status, ['not_registered', 'not_activated', 'registered_new'], true)
+                => self::url('penerbitan'),
+            $ticket->activation_status === 'activated' &&
+                $ticket->certificate_issuance_status === 'not_issued'
+                => self::url('penerbitan', '#penerbitan-sertifikat'),
+            $ticket->certificate_validity_status === 'revoked'
+                => self::url('penerbitan', '#penerbitan-sertifikat'),
+            $ticket->certificate_validity_status === 'expired'
+                => self::url('pembaruan'),
+            default => self::urlForService($ticket->recommended_service ?: $ticket->layanan),
+        };
+        $links = $url === null ? [] : [
+            $url => 'Referensi panduan (ikuti sesuai arahan petugas setelah status layanan dikonfirmasi)',
+        ];
+        if ($ticket->wa_verification_status === 'unverified') {
+            $links[self::url('verifikasi-whatsapp')] = 'Panduan verifikasi nomor WhatsApp';
+        }
+        return $links;
     }
 
     private static function correctionLinks(Ticket $ticket, bool $activated, string $setPassphrase): array {

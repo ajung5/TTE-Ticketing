@@ -71,6 +71,13 @@ class WhatsAppMessage {
         $templateBody =
             $template?->body ??
             ($fallback[$event] ?? WaMessageTemplate::defaultLinkNotices()[$event]);
+        if ($event === 'completed' && $ticket->service_outcome === Ticket::OUTCOME_AUTO_CLOSED_UNCONFIRMED) {
+            $templateBody = "Yth. Bapak/Ibu {nama_pemohon},\n\n" .
+                "Tiket layanan {layanan_diajukan} nomor {nomor_tiket} telah ditutup otomatis karena batas waktu penanganan tercapai. " .
+                "Penutupan administratif ini bukan konfirmasi bahwa layanan TTE berhasil diselesaikan. " .
+                "Apabila layanan masih diperlukan atau belum berhasil, silakan hubungi petugas atau ajukan permohonan kembali melalui {form_url}.\n\n" .
+                "Petugas: {nama_verifikator}\nJangan membagikan OTP, password, atau passphrase.";
+        }
         if ($event === 'registration' && in_array($ticket->activation_status, ['not_activated', 'not_registered'], true)) {
             // Tahapan aktivasi disampaikan di dalam notifikasi Pendaftaran Diproses,
             // bukan mengganti jenis notifikasi ataupun mengklaim SE sudah terbit.
@@ -128,7 +135,7 @@ class WhatsAppMessage {
         }
         if ($event === 'renewal' && $ticket->certificate_validity_status === 'expired') {
             $templateBody .=
-                "\n\nStatus sertifikat masih kedaluwarsa. Penutupan tiket menunggu pemeriksaan ulang sampai sertifikat aktif.";
+                "\n\nStatus sertifikat masih kedaluwarsa. Keberhasilan pembaruan perlu diperiksa ulang sampai sertifikat aktif.";
         }
         $verifier = $ticket->claimant;
         // Jangan menyebut layanan awal sebagai hasil selesai. Pada tiket historis tanpa outcome,

@@ -15,7 +15,7 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 - `/panduan/pembaruan` — pembaruan Sertifikat Elektronik.
 - `/panduan/verifikasi-whatsapp` — verifikasi nomor dari pesan resmi BSrE.
 
-Tautan disisipkan otomatis pada pesan WhatsApp baru (manual maupun Fonnte), sesuai event, kondisi AMS, dan rekomendasi layanan. Tidak perlu reseed preset atau mengirim ulang pesan yang sudah diterima. URL memakai `APP_URL` dan tidak memuat identitas pemohon; username ditampilkan sebagai instruksi memakai email dinas sendiri, bukan data tiket pada halaman publik. Notifikasi selesai tetap memiliki survei, dengan panduan lanjutan hanya jika hasil aktual masih sebatas pendaftaran diproses. Tautan penerbitan ulang hanyalah referensi set passphrase setelah petugas memberikan arahan, bukan panduan penerbitan ulang lengkap.
+Tautan disisipkan otomatis pada pesan WhatsApp baru (manual maupun Fonnte), sesuai event, kondisi AMS, dan rekomendasi layanan. Tidak perlu reseed preset atau mengirim ulang pesan yang sudah diterima. URL memakai `APP_URL` dan tidak memuat identitas pemohon; username ditampilkan sebagai instruksi memakai email dinas sendiri, bukan data tiket pada halaman publik. Notifikasi selesai tetap memiliki survei, dengan panduan lanjutan jika pendaftaran baru diproses atau auto-close tanpa hasil terkonfirmasi; auto-close reset/pembaruan menyertakan referensi jika masih diperlukan. Tautan penerbitan ulang hanyalah referensi set passphrase setelah petugas memberikan arahan, bukan panduan penerbitan ulang lengkap.
 
 <!-- TTE_RELEASE_1_12_4 -->
 ## Baru pada v1.12.4 — Leader Password Management
@@ -94,7 +94,7 @@ Tautan disisipkan otomatis pada pesan WhatsApp baru (manual maupun Fonnte), sesu
 - **Notifikasi AMS via Fonnte:** hasil faktual AMS dapat langsung masuk outbox; Reset Passphrase, Pembaruan dan Pendaftaran memerlukan konfirmasi tindakan layanan. Tindakan resmi tetap dilakukan melalui AMS BSrE. Pengiriman ulang tautan dan Selesai + Survei mengikuti workflow yang berlaku; WhatsApp manual tetap menjadi fallback terkontrol.
 - **Observabilitas notifikasi:** metadata ID pesan/request, respons awal provider, status HTTP, jumlah percobaan, dan waktu penerimaan; command pemeriksaan, diagnosis, recovery antrean dan uji pengiriman tersedia. `provider_accepted` bukan bukti pesan diterima pemohon.
 - **Notification Management Center:** kategori, pencarian, editor preset, placeholder, live preview dengan data fiktif serta uji pengiriman preset tersimpan oleh admin dengan konfirmasi, rate limit dan audit log. Preset yang sudah dikustomisasi tetap dipertahankan.
-- **Smart Auto-Close:** batas penanganan awal 24 jam, peringatan 4 jam sebelumnya, syarat AMS dan bukti tindakan/notifikasi, scheduler setiap menit, monitoring serta filter metode penutupan. Nonaktif secara default; hanya tiket baru diambil atau dialihkan setelah pengaktifan yang memperoleh deadline. Tiket belum tuntas tetap Diproses. Tidak ada backfill otomatis.
+- **Smart Auto-Close:** batas penanganan awal 24 jam, peringatan 4 jam sebelumnya, penutupan berdasarkan deadline tanpa syarat hasil AMS atau status notifikasi, scheduler setiap menit, monitoring serta filter metode penutupan. Nonaktif secara default; hanya tiket baru diambil atau dialihkan setelah pengaktifan yang memperoleh deadline. Tiket belum tuntas tetap Diproses. Tidak ada backfill otomatis.
 - **Filtering permohonan:** Issued/Aktif diarahkan ke Reset Passphrase; Expired atau Revoke diarahkan ke Pembaruan. Tanggal berakhir SE ditampilkan pada warning; validasi ulang dilakukan di server. Status Revoke tetap membutuhkan pemeriksaan kebutuhan penerbitan ulang oleh petugas AMS.
 - **Kualitas dan UX:** perbaikan tampilan akun/formulir, kompatibilitas formatting Blade/PHP dan assertion tema yang tidak bergantung pada whitespace.
 
@@ -1091,14 +1091,13 @@ php artisan tte:notification-test whatsapp --to=628XXXXXXXXXX --send
 
 | Kondisi setelah deadline | Keputusan |
 | --- | --- |
-| Reset/Pembaruan, tindakan untuk revisi AMS saat ini dikonfirmasi, akun aktif, WA verified, SE issued/active, notifikasi diterima Fonnte atau konfirmasi manual sah | Selesai otomatis |
-| Pendaftaran Diproses, tindakan dikonfirmasi dan notifikasi diterima Fonnte atau konfirmasi manual sah | Selesai administratif, bukan bukti SE terbit |
-| Pemeriksaan ulang `ready_for_completion`, hasil AMS memenuhi syarat dan terdapat bukti notifikasi tindak lanjut sebelumnya | Selesai otomatis dengan hasil aktual |
-| Belum diperiksa, WA belum verified, SE belum terbit/expired/revoke, salah layanan, tindakan belum dikonfirmasi | Tetap Diproses, alasan ditampilkan |
-| Notifikasi queued/sending/unknown atau belum memiliki bukti pengiriman yang memenuhi syarat | Penutupan ditahan |
+| Tiket Diproses terdaftar, hasil AMS dan tindakan terkonfirmasi | Selesai otomatis, hasil aktual tetap tercatat |
+| Pendaftaran diproses dan tindakan terkonfirmasi | Selesai administratif, bukan bukti SE terbit |
+| Belum diperiksa, hasil AMS belum tuntas atau tindakan belum dikonfirmasi | Selesai otomatis dengan hasil `auto_closed_unconfirmed` (bukan keberhasilan layanan) |
+| Notifikasi pending, gagal, tidak pasti, atau Fonnte nonaktif | Tetap Selesai otomatis; notifikasi akhir mengikuti ketersediaan kanal |
 | Tiket simulasi, Open, Returned, Done, atau tanpa deadline | Tidak diproses |
 
-Konfirmasi tindakan tersimpan untuk revisi AMS yang berlaku. Perubahan revisi menghapus bukti konfirmasi tersebut. Sistem tidak menyatakan `provider_accepted` sebagai delivery. Penutupan otomatis memakai transaksi, row lock, pencatatan aktivitas dan audit log dengan actor sistem (null), dan outbox existing untuk Selesai + Survei. Tombol penyelesaian manual serta aturan Pendaftaran existing tetap tersedia. Laporan memiliki filter manual/otomatis/historis (juga berlaku pada CSV); format kolom CSV tetap. Hasil administratif dan metode penutupan merupakan atribut berbeda.
+Konfirmasi tindakan tersimpan untuk revisi AMS yang berlaku. Perubahan revisi menghapus bukti konfirmasi tersebut. Sistem tidak menyatakan `provider_accepted` sebagai delivery. Penutupan otomatis hanya memperhatikan deadline tiket terdaftar dan status kebijakan aktif. Bukti AMS/tindakan membedakan hasil aktual dari penutupan administratif, bukan penghalang penutupan; notifikasi akhir yang nonaktif tersimpan untuk pengiriman ulang manual. Penutupan otomatis memakai transaksi, row lock, pencatatan aktivitas dan audit log dengan actor sistem (null), dan outbox existing untuk Selesai + Survei. Tombol penyelesaian manual serta aturan Pendaftaran existing tetap tersedia. Laporan memiliki filter manual/otomatis/historis (juga berlaku pada CSV); format kolom CSV tetap. Hasil administratif dan metode penutupan merupakan atribut berbeda.
 
 ```bash
 # Setelah backup dan pemeriksaan migration pending (jangan migrate:fresh).

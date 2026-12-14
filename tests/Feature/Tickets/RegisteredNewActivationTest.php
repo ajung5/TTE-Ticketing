@@ -74,7 +74,7 @@ it('rejects downstream certificate claims for registered NEW across services', f
     expect($ticket->fresh()->wa_checked_at)->toBeNull();
 })->with(['Pendaftaran', 'Reset Passphrase', 'Pembaruan']);
 
-it('queues the factual activation notice only once through Fonnte and blocks auto-close while NEW', function (string $service) {
+it('queues the factual activation notice only once through Fonnte and allows deadline-based auto-close while NEW', function (string $service) {
     Queue::fake();
     Http::preventStrayRequests();
     config([
@@ -93,7 +93,7 @@ it('queues the factual activation notice only once through Fonnte and blocks aut
     expect($notice->payload['event'])->toBe('activation_required')
         ->and($notice->payload['message'])->toContain('NEW', 'ams-new@example.test')
         ->and($ticket->fresh()->ams_action_confirmed_at)->toBeNull();
-    expect(app(TicketCompletionService::class)->eligibility($ticket->fresh()))->toBe('ams_requires_followup');
+    expect(app(TicketCompletionService::class)->eligibility($ticket->fresh()))->toBeNull();
     Http::assertNothingSent();
 })->with(['Pendaftaran', 'Reset Passphrase', 'Pembaruan']);
 
@@ -185,6 +185,6 @@ it('queues only factual unregistered notice for Reset or Pembaruan without claim
     expect($notice->payload['event'])->toBe('unregistered')
         ->and($notice->payload['message'])->toContain('belum pernah didaftarkan')
         ->and($ticket->fresh()->status)->toBe('In Progress');
-    expect(app(TicketCompletionService::class)->eligibility($ticket->fresh()))->toBe('ams_requires_followup');
+    expect(app(TicketCompletionService::class)->eligibility($ticket->fresh()))->toBeNull();
     Http::assertNothingSent();
 })->with(['Reset Passphrase', 'Pembaruan']);

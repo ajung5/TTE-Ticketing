@@ -11,6 +11,6 @@
     <div class="note-box {{ $autoWarning ? 'notice-blue' : '' }}" role="status">
         <strong>{{ !$automationPolicy->enabled ? 'Auto-close dijeda' : ($autoSeconds === 0 ? 'Deadline auto-close terlewati' : 'Deadline auto-close') }}</strong>
         <p>{{ $ticket->auto_close_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB · {{ intdiv($autoSeconds,3600) }}j {{ intdiv($autoSeconds % 3600,60) }}m tersisa (saat halaman dimuat).</p>
-        <p>{{ $autoCompletion->reasonLabel($autoReason) }}. {{ $autoReason ? 'Tiket tidak akan ditutup sampai syarat terpenuhi.' : 'Scheduler akan mengevaluasi setelah deadline.' }}</p>
+        <p>{{ $autoCompletion->reasonLabel($autoReason) }}. {{ !$automationPolicy->enabled ? 'Penutupan dijeda hingga otomatisasi diaktifkan kembali.' : ($autoReason ? 'Tiket di luar lingkup otomatisasi.' : 'Tiket ditutup tanpa menunggu konfirmasi atau hasil AMS.') }}</p>
     </div>
 @endif

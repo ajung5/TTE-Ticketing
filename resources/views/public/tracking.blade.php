@@ -67,7 +67,7 @@
                     </li>
                     @if ($ticket->status === 'Done')
                         <li>
-                            <strong>Layanan selesai</strong><span>{{
+                            <strong>{{ $ticket->service_outcome === \App\Models\Ticket::OUTCOME_AUTO_CLOSED_UNCONFIRMED ? 'Tiket ditutup otomatis' : 'Layanan selesai' }}</strong><span>{{
                                 $ticket->completed_at
                                     ?->timezone('Asia/Jakarta')
                                     ->format('d M Y, H:i')

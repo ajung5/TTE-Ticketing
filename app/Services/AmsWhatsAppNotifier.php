@@ -89,9 +89,9 @@ class AmsWhatsAppNotifier {
         return $this->queue($ticket, $this->serviceKey($ticket), $event, $message);
     }
 
-    public function queueFinal(Ticket $ticket): ?ApplicantNotification {
+    public function queueFinal(Ticket $ticket, bool $keepDisabled = false): ?ApplicantNotification {
         if (
-            !$this->enabled() ||
+            (!$this->enabled() && !$keepDisabled) ||
             $ticket->source === 'simulated' ||
             $this->manualEvidence($ticket, 'completed')
         ) {
@@ -102,6 +102,7 @@ class AmsWhatsAppNotifier {
             'completed',
             'completed',
             app(WhatsAppMessage::class)->forCompletedTicket($ticket->load('claimant')),
+            $keepDisabled,
         );
     }
 
@@ -126,8 +127,10 @@ class AmsWhatsAppNotifier {
         string $key,
         string $event,
         string $message,
+        bool $keepDisabled = false,
     ): ?ApplicantNotification {
-        if (!$this->enabled() || $ticket->source === 'simulated') {
+        $enabled = $this->enabled();
+        if ((!$enabled && !$keepDisabled) || $ticket->source === 'simulated') {
             return null;
         }
         $notice = ApplicantNotification::firstOrCreate(
@@ -139,7 +142,7 @@ class AmsWhatsAppNotifier {
             [
                 'recipient' => (string) $ticket->no_wa,
                 'payload' => ['event' => $event, 'message' => $message],
-                'status' => 'queued',
+                'status' => $enabled ? 'queued' : 'disabled',
             ],
         );
         if ($notice->status === 'queued') {

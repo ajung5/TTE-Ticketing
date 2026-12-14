@@ -318,7 +318,7 @@
             <summary class="section-heading tte-disclosure-heading">
                 <div>
                     <div class="eyebrow">HASIL AKTUAL</div>
-                    <h2>Pelayanan yang Benar-Benar Diselesaikan</h2>
+                    <h2>Hasil Aktual dan Penutupan Administratif</h2>
                     <p class="small muted">Dihitung berdasarkan hasil akhir pelayanan, bukan jenis layanan awal pemohon. Tiket lama tanpa hasil terstruktur tidak disimpulkan otomatis.</p>
                 </div>
             </summary>
@@ -328,7 +328,8 @@
                         'SE Baru Terbit' => $outcomes['certificate_issued'] ?? 0,
                         'SE Diperbarui' => $outcomes['certificate_renewed'] ?? 0,
                         'SE Diterbitkan Ulang' => $outcomes['certificate_reissued'] ?? 0,
-                        'Pendaftaran Diproses (Administratif)' => $outcomes['registration_processed'] ?? 0
+                        'Pendaftaran Diproses (Administratif)' => $outcomes['registration_processed'] ?? 0,
+                        'Auto-close tanpa Konfirmasi' => $outcomes[\App\Models\Ticket::OUTCOME_AUTO_CLOSED_UNCONFIRMED] ?? 0
                     ]
                     as $label => $total)
                     <div class="stat-card">
@@ -343,7 +344,7 @@
                                 )
                             }}
                         </div>
-                        <div class="stat-foot">Hasil terkonfirmasi pada tiket selesai</div>
+                        <div class="stat-foot">{{ $label === 'Auto-close tanpa Konfirmasi' ? 'Penutupan administratif; bukan keberhasilan layanan' : 'Hasil terkonfirmasi pada tiket selesai' }}</div>
                     </div>
                 @endforeach
             </div>

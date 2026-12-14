@@ -12,13 +12,14 @@ tidak dengan sendirinya menjadi rilis production.
 - Tautan memakai `APP_URL`, tanpa data pribadi pada URL. Preset yang sudah dikustomisasi, bukti notifikasi dan payload outbox historis tetap dipertahankan. Tidak ada migration atau perubahan paket Fonnte.
 
 ### Diubah
+- Auto-close berbasis deadline untuk semua tiket Diproses terdaftar, tanpa menunggu konfirmasi tindakan, hasil AMS, atau status Fonnte. Tiket belum terkonfirmasi dicatat sebagai penutupan administratif terpisah, dengan notifikasi akhir netral, referensi panduan, dan survei; aturan penyelesaian manual tetap. Kanal nonaktif menyimpan notifikasi akhir berstatus disabled.
 - Redesign card Pemeriksaan AMS: pilihan status Verified, Belum daftar, dan New pada Pendaftaran, pilihan sejajar dan responsif, ringkasan tindak lanjut, catatan, serta tombol Reset/Simpan yang lebih jelas. Nilai status, validasi server, dan mekanisme notifikasi tetap dipertahankan.
 
 ### Diperbaiki
 - Status AMS untuk seluruh jenis layanan sekarang sama: Sudah Aktivasi, NEW, Belum Daftar. Validasi, tindak lanjut, notifikasi dan ringkasan laporan membedakan akun NEW dari akun belum pernah didaftarkan. Data historis `not_activated` tetap tersedia dan tidak dipetakan otomatis.
 - Pendaftaran: pemeriksaan ulang Belum Daftar menjadi akun aktif, WA terverifikasi, dan SE aktif pada tiket yang sama mengaktifkan Tandai Selesai; hasil aktual tercatat sebagai SE berhasil diterbitkan tanpa mewajibkan Notifikasi 4.
 - Pendaftaran: bedakan akun belum terdaftar dari akun sudah terdaftar berstatus NEW di AMS BSrE.
-- Akun NEW menggunakan notifikasi Aktivasi Akun Diperlukan; tidak ada klaim pendaftaran ulang, penutupan administratif, atau survei sebelum hasil aktual dikonfirmasi.
+- Akun NEW menggunakan notifikasi Aktivasi Akun Diperlukan; alur manual tidak mengklaim pendaftaran ulang atau menutup layanan sebelum hasil aktual dikonfirmasi. Penutupan deadline otomatis tetap berlaku sebagai penutupan administratif.
 - Pemeriksaan ulang pada tiket yang sama dapat menyelesaikan layanan saat WA terverifikasi dan SE aktif.
 - Statistik akun belum aktivasi mencakup status NEW. Tidak memerlukan migration atau perubahan template tersimpan.
 

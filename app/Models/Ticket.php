@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Ticket extends Model {
     use HasFactory;
 
+    public const OUTCOME_AUTO_CLOSED_UNCONFIRMED = 'auto_closed_unconfirmed';
+
     public const AMS_ACCOUNT_STATUSES = [
         'activated' => 'Sudah Aktivasi',
         'registered_new' => 'NEW',
@@ -192,6 +194,7 @@ class Ticket extends Model {
 
     public function getServiceOutcomeLabelAttribute(): string {
         return match ($this->service_outcome) {
+            self::OUTCOME_AUTO_CLOSED_UNCONFIRMED => 'Ditutup otomatis (hasil layanan belum terkonfirmasi)',
             'passphrase_reset' => 'Reset Passphrase selesai',
             'certificate_issued' => 'Sertifikat Elektronik berhasil diterbitkan',
             'registration_processed'
