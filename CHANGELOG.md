@@ -6,6 +6,11 @@ tidak dengan sendirinya menjadi rilis production.
 
 ## [Unreleased]
 
+### Ditambahkan
+- Empat halaman panduan publik responsif untuk penerbitan, reset passphrase, pembaruan dan verifikasi WhatsApp, dengan gambar dari juknis atau ilustrasi berlabel.
+- Tautan panduan otomatis sesuai event WA (termasuk kirim ulang, koreksi layanan dan tanda terima); SE belum terbit langsung menuju set passphrase. Notifikasi selesai tetap menyertakan survei, dengan panduan lanjutan hanya jika hasil aktual masih sebatas pendaftaran diproses.
+- Tautan memakai `APP_URL`, tanpa data pribadi pada URL. Preset yang sudah dikustomisasi, bukti notifikasi dan payload outbox historis tetap dipertahankan. Tidak ada migration atau perubahan paket Fonnte.
+
 ### Diubah
 - Redesign card Pemeriksaan AMS: pilihan status Verified, Belum daftar, dan New pada Pendaftaran, pilihan sejajar dan responsif, ringkasan tindak lanjut, catatan, serta tombol Reset/Simpan yang lebih jelas. Nilai status, validasi server, dan mekanisme notifikasi tetap dipertahankan.
 

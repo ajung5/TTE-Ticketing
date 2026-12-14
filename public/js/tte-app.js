@@ -296,9 +296,15 @@
         const preview = details.querySelector('[data-tte-preset-preview]');
         if (!editor || !preview) return;
         const update = () => {
-            preview.textContent = editor.value.replace(/\{([a-z_]+)\}/g, (whole, key) =>
+            const rendered = editor.value.replace(/\{([a-z_]+)\}/g, (whole, key) =>
                 Object.prototype.hasOwnProperty.call(samples, key) ? samples[key] : whole,
             );
+            const suffix = preview.dataset.guideSuffix || '';
+            const additions = suffix.split(/\n\n/).filter((block) => {
+                const url = block.split(/\n/).at(-1);
+                return url && !rendered.includes(url);
+            });
+            preview.textContent = rendered + (additions.length ? '\n\n' + additions.join('\n\n') : '');
         };
         editor.addEventListener('input', update);
         details.addEventListener('toggle', () => {

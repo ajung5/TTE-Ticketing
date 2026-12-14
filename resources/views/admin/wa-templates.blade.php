@@ -146,10 +146,11 @@
                             </div>
                             <div class="tte-preset-sample tte-preset-chat">
                                 <strong>Pratinjau dengan data contoh</strong>
-                                <p class="tte-preview-caption">Contoh fiktif di browser, tanpa mengambil identitas pemohon atau mengirim pesan.</p>
+                                <p class="tte-preview-caption">Contoh fiktif di browser, tanpa mengambil identitas pemohon atau mengirim pesan. Tautan panduan ditambahkan otomatis sesuai status aktual; contoh di bawah mengikuti skenario uji.</p>
                                 <div
                                     class="tte-preset-preview"
                                     data-tte-preset-preview
+                                    data-guide-suffix="{{ \App\Services\ServiceGuide::sampleSuffix($eventCode) }}"
                                     aria-live="off"></div>
                             </div>
                             </div>
@@ -179,7 +180,7 @@
                                 </label>
                                 <div class="tte-preset-test-note">
                                     <strong>Gunakan nomor uji, bukan nomor pemohon.</strong>
-                                    <p class="small muted">Placeholder memakai data contoh dan tautan fiktif. Periksa teks literal preset sebelum mengirim. Maksimal 3 permintaan dalam 5 menit.</p>
+                                    <p class="small muted">Placeholder memakai data contoh dan tautan formulir/survei fiktif. Tautan panduan menggunakan APP_URL. Periksa teks literal preset sebelum mengirim. Maksimal 3 permintaan dalam 5 menit.</p>
                                 </div>
                                 <label class="tte-preset-test-confirm" for="preset-test-confirm-{{ $eventCode }}">
                                     <input id="preset-test-confirm-{{ $eventCode }}" type="checkbox" name="confirm_test" value="1" required />

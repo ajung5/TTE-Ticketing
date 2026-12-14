@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\WaMessageTemplate;
+use App\Services\ServiceGuide;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +46,8 @@ class WaTemplateController extends Controller {
         $audit = ['actor_id' => $request->user()->id, 'target_type' => 'wa_message_template',
             'target_id' => $template->id, 'created_at' => now(), 'updated_at' => now()];
         DB::table('audit_logs')->insert($audit + ['action' => 'admin_wa_template_test_requested']);
-        $result = $fonnte->send($data['to'], "[PESAN UJI — bukan permohonan nyata]\n\n" . strtr($template->body, $values));
+        $message = ServiceGuide::append(strtr($template->body, $values), $template->event_type, ServiceGuide::sampleTicket());
+        $result = $fonnte->send($data['to'], "[PESAN UJI — bukan permohonan nyata]\n\n" . $message);
         $status = $result['status'] ?? 'unknown';
         DB::table('audit_logs')->insert($audit + ['action' => 'admin_wa_template_test_' . (in_array($status, ['provider_accepted','failed','unknown'], true) ? $status : 'unknown')]);
         $message = $status === 'provider_accepted' ? 'Pesan uji diterima Fonnte; periksa delivery di perangkat.' : 'Hasil pesan uji: ' . $status . '. Periksa provider sebelum mengulang.';

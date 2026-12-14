@@ -136,7 +136,7 @@ class WhatsAppMessage {
         $completedLabel = $ticket->service_outcome
             ? $ticket->service_outcome_label
             : $ticket->service_label;
-        return strtr($templateBody, [
+        $message = strtr($templateBody, [
             '{nama_pemohon}' => (string) $ticket->nama_user,
             '{nomor_tiket}' => (string) ($ticket->ticket_number ?? '#' . $ticket->id),
             '{layanan}' => $event === 'completed' ? $completedLabel : $ticket->service_label,
@@ -167,6 +167,8 @@ class WhatsAppMessage {
             '{status_verifikasi_wa}' => $ticket->wa_verification_label,
             '{survey_url}' => $event === 'completed' ? $this->surveyUrl($ticket) : '-',
         ]);
+
+        return ServiceGuide::append($message, $event, $ticket);
     }
 
     /** Desktop stays in WhatsApp Web. */

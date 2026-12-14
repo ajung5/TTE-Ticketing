@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LeaderDashboardController;
 use App\Http\Controllers\LeaderManagementController;
+use App\Http\Controllers\PublicGuideController;
 use App\Http\Controllers\PublicSurveyController;
 use App\Http\Controllers\PublicTicketController;
 use App\Http\Controllers\PublicTrackingController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketResetResendController;
 use App\Http\Controllers\VerifierManagementController;
 use App\Http\Controllers\WaTemplateController;
+use App\Services\ServiceGuide;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +33,10 @@ Route::post('/preferensi-tema', function (Request $request) {
         ->json(['theme' => $data['theme']])
         ->header('Cache-Control', 'no-store, private');
 })->name('theme.update');
+// Public guides are static and require no ticket or applicant identity.
+Route::get('/panduan/{guide}', PublicGuideController::class)
+    ->whereIn('guide', array_keys(ServiceGuide::FILES))
+    ->name('public.guide.show');
 Route::get('/tracking', [PublicTrackingController::class, 'show'])->name('public.tracking');
 Route::post('/tracking', [PublicTrackingController::class, 'search'])
     ->middleware('throttle:tte-tracking')

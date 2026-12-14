@@ -8,6 +8,15 @@ Aplikasi **Laravel 13** ini menyediakan formulir permohonan tanpa login, direkto
 >
 > **Perhatian production:** pencarian NIK/NIP pada versi ini **tidak menggunakan OTP/verifikasi email** dan masih dapat menampilkan profil pegawai berdasarkan NIK/NIP yang cocok. Rate limit telah tersedia, tetapi **bukan pembuktian kepemilikan identitas**. Sebelum akses dibuka luas, pastikan pengelola layanan menerima risikonya dan menerapkan pembatasan jaringan/WAF/anti-enumerasi yang memadai.
 
+## Panduan layanan publik (Unreleased)
+
+- `/panduan/penerbitan` — aktivasi akun dan penerbitan, dengan anchor `#penerbitan-sertifikat` untuk tahap set passphrase.
+- `/panduan/reset-passphrase` — reset passphrase.
+- `/panduan/pembaruan` — pembaruan Sertifikat Elektronik.
+- `/panduan/verifikasi-whatsapp` — verifikasi nomor dari pesan resmi BSrE.
+
+Tautan disisipkan otomatis pada pesan WhatsApp baru (manual maupun Fonnte), sesuai event, kondisi AMS, dan rekomendasi layanan. Tidak perlu reseed preset atau mengirim ulang pesan yang sudah diterima. URL memakai `APP_URL` dan tidak memuat identitas pemohon; username ditampilkan sebagai instruksi memakai email dinas sendiri, bukan data tiket pada halaman publik. Notifikasi selesai tetap memiliki survei, dengan panduan lanjutan hanya jika hasil aktual masih sebatas pendaftaran diproses. Tautan penerbitan ulang hanyalah referensi set passphrase setelah petugas memberikan arahan, bukan panduan penerbitan ulang lengkap.
+
 <!-- TTE_RELEASE_1_12_4 -->
 ## Baru pada v1.12.4 — Leader Password Management
 

@@ -42,7 +42,9 @@ class ApplicantNotifier {
                             rtrim((string) config('app.url'), '/') .
                             '/tracking?ticket=' .
                             rawurlencode($ticket->ticket_number),
-                    ],
+                    ] + ($channel === 'whatsapp' ? [
+                        'guide_url' => ServiceGuide::urlForService($ticket->layanan),
+                    ] : []),
                     'status' => $this->enabled($channel) ? 'queued' : 'disabled',
                 ],
             );

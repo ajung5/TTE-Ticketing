@@ -123,6 +123,9 @@ class SendApplicantNotification implements ShouldQueue {
             "Layanan: *{$payload['service']}*\n" .
             "Lacak tiket: {$payload['tracking_url']}\n" .
             "Masukkan *nomor tiket dan email/NIP/NIK pemohon* untuk melihat status Tiket.\n\n" .
+            (!empty($payload['guide_url'])
+                ? "Panduan layanan (ikuti setelah petugas memproses permohonan):\n{$payload['guide_url']}\n\n"
+                : '') .
             "Terima Kasih,\n" .
             "Diskominfo Kabupaten Subang.\n\n" .
             "_*Jangan bagikan passphrase, OTP, atau password kepada siapa pun.*_\n" .
